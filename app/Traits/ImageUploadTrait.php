@@ -2,13 +2,37 @@
 
 namespace App\Traits;
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Image;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 
 trait ImageUploadTrait
 {
+    private const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    private const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+    /**
+     * Validate that an uploaded file is a genuine safe image.
+     */
+    private function validateUploadedImage(UploadedFile $file): string
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+        if (!in_array($ext, self::ALLOWED_IMAGE_EXTENSIONS, true)) {
+            abort(400, 'Invalid and disallowed file extension.');
+        }
+
+        $realPath = $file->getRealPath();
+        $imageInfo = $realPath ? @getimagesize($realPath) : false;
+        $mime = $imageInfo['mime'] ?? $file->getMimeType();
+
+        if (!$imageInfo || !in_array(strtolower((string) $mime), self::ALLOWED_MIME_TYPES, true)) {
+            abort(400, 'Uploaded file is not a valid image.');
+        }
+
+        return $ext;
+    }
+
     /**
      * New image upload
      * @param $file,$folderName,$width,$height
@@ -16,45 +40,38 @@ trait ImageUploadTrait
      */
     protected function imageUpload($file, $folderName, $width, $height)
     {
-        if ($file) {
-            $folder = rtrim('uploads/' . $folderName, '/') . '/';
-            $publicFolder = public_path($folder);
+        if (!$file instanceof UploadedFile) {
+            return null;
+        }
 
-            if (!File::exists($publicFolder)) {
-                File::makeDirectory($publicFolder, 0777, true, true);
-            }
-            if (!File::exists($folder)) {
-                @File::makeDirectory($folder, 0777, true, true);
-            }
+        $ext = $this->validateUploadedImage($file);
+        $safeFolder = trim(preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $folderName), '/');
+        $folder = 'uploads/' . ($safeFolder !== '' ? $safeFolder . '/' : '');
+        $publicFolder = public_path($folder);
 
-            $ext = strtolower($file->getClientOriginalExtension());
-            $dangerousExts = ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'cgi', 'pl', 'exe', 'sh', 'bat', 'cmd', 'js', 'html', 'htm', 'blade.php'];
-            if (in_array($ext, $dangerousExts)) {
-                abort(400, 'Invalid and disallowed file extension.');
-            }
+        if (!File::exists($publicFolder)) {
+            File::makeDirectory($publicFolder, 0755, true, true);
+        }
 
-            $rawBase = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-            $safeBase = Str::slug(substr($rawBase, 0, 50)) ?: 'file';
-            $image = $safeBase . '_' . time() . '_' . rand(100, 999) . '.' . $ext;
+        $rawBase = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeBase = Str::slug(substr($rawBase, 0, 50)) ?: 'file';
+        $image = $safeBase . '_' . time() . '_' . random_int(100, 999) . '.' . $ext;
 
-            if ($width != null && $height != null && class_exists('Image')) {
-                Image::make($file)->resize($width, $height)->save($publicFolder . $image);
-                $path = $folder . $image;
-            } else {
-                $file->move($publicFolder, $image);
-                $path = $folder . $image;
-            }
-
-            // Sync to base_path folder if it is separate from public_path
-            $baseFolder = base_path($folder);
-            if ($baseFolder !== $publicFolder) {
-                if (!File::exists($baseFolder)) {
-                    @File::makeDirectory($baseFolder, 0777, true, true);
-                }
-                @File::copy($publicFolder . $image, $baseFolder . $image);
-            }
+        if ($width != null && $height != null && class_exists('Image')) {
+            Image::make($file)->resize($width, $height)->save($publicFolder . $image);
         } else {
-            $path = null;
+            $file->move($publicFolder, $image);
+        }
+
+        $path = $folder . $image;
+
+        // Sync to base_path folder if it is separate from public_path
+        $baseFolder = base_path($folder);
+        if ($baseFolder !== $publicFolder) {
+            if (!File::exists($baseFolder)) {
+                @File::makeDirectory($baseFolder, 0755, true, true);
+            }
+            @File::copy($publicFolder . $image, $baseFolder . $image);
         }
 
         return $path;
@@ -62,43 +79,35 @@ trait ImageUploadTrait
 
     protected function imageUploadWithCrop($file, $folderName, $width, $height)
     {
-        if ($file) {
-            $folder = rtrim('uploads/' . $folderName, '/') . '/';
-            $publicFolder = public_path($folder);
+        if (!$file instanceof UploadedFile) {
+            return null;
+        }
 
-            if (!File::exists($publicFolder)) {
-                File::makeDirectory($publicFolder, 0777, true, true);
-            }
-            if (!File::exists($folder)) {
-                @File::makeDirectory($folder, 0777, true, true);
-            }
+        $imageExtension = $this->validateUploadedImage($file);
+        $safeFolder = trim(preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $folderName), '/');
+        $folder = 'uploads/' . ($safeFolder !== '' ? $safeFolder . '/' : '');
+        $publicFolder = public_path($folder);
 
-            $imageExtension = strtolower($file->getClientOriginalExtension());
-            $dangerousExts = ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'cgi', 'pl', 'exe', 'sh', 'bat', 'cmd', 'js', 'html', 'htm', 'blade.php'];
-            if (in_array($imageExtension, $dangerousExts)) {
-                abort(400, 'Invalid and disallowed file extension.');
-            }
+        if (!File::exists($publicFolder)) {
+            File::makeDirectory($publicFolder, 0755, true, true);
+        }
 
-            $imageName = Str::uuid() . '.' . $imageExtension;
+        $imageName = Str::uuid() . '.' . $imageExtension;
 
-            if ($width != null && $height != null && class_exists('Image')) {
-                Image::make($file)->resize($width, $height)->save($publicFolder . $imageName);
-                $path = $folder . $imageName;
-            } else {
-                $file->move($publicFolder, $imageName);
-                $path = $folder . $imageName;
-            }
-
-            // Sync to base_path folder if it is separate from public_path
-            $baseFolder = base_path($folder);
-            if ($baseFolder !== $publicFolder) {
-                if (!File::exists($baseFolder)) {
-                    @File::makeDirectory($baseFolder, 0777, true, true);
-                }
-                @File::copy($publicFolder . $imageName, $baseFolder . $imageName);
-            }
+        if ($width != null && $height != null && class_exists('Image')) {
+            Image::make($file)->resize($width, $height)->save($publicFolder . $imageName);
         } else {
-            $path = null;
+            $file->move($publicFolder, $imageName);
+        }
+
+        $path = $folder . $imageName;
+
+        $baseFolder = base_path($folder);
+        if ($baseFolder !== $publicFolder) {
+            if (!File::exists($baseFolder)) {
+                @File::makeDirectory($baseFolder, 0755, true, true);
+            }
+            @File::copy($publicFolder . $imageName, $baseFolder . $imageName);
         }
 
         return $path;
@@ -106,34 +115,38 @@ trait ImageUploadTrait
 
     protected function imageDelete($oldImage)
     {
-        if (!empty($oldImage) && is_string($oldImage)) {
-            // Prevent directory traversal
-            if (str_contains($oldImage, '..')) {
-                return false;
-            }
-            $deleted = false;
-            if (file_exists($oldImage) && is_file($oldImage)) {
-                @unlink($oldImage);
-                $deleted = true;
-            }
-            $publicFile = public_path($oldImage);
-            if (file_exists($publicFile) && is_file($publicFile)) {
-                @unlink($publicFile);
-                $deleted = true;
-            }
-            $baseFile = base_path($oldImage);
-            if (file_exists($baseFile) && is_file($baseFile)) {
-                @unlink($baseFile);
-                $deleted = true;
-            }
-            return $deleted;
+        if (empty($oldImage) || !is_string($oldImage)) {
+            return false;
         }
-        return false;
+
+        $normalized = ltrim(str_replace('\\', '/', $oldImage), '/');
+        if (str_contains($normalized, '..') || str_contains($normalized, "\0")) {
+            return false;
+        }
+
+        // Only allow deleting files inside uploads/ directories
+        if (!str_starts_with($normalized, 'uploads/') && !str_starts_with($normalized, 'public/uploads/')) {
+            return false;
+        }
+
+        $relative = str_starts_with($normalized, 'public/') ? substr($normalized, 7) : $normalized;
+        $deleted = false;
+
+        foreach ([public_path($relative), base_path($relative)] as $candidate) {
+            if (file_exists($candidate) && is_file($candidate)) {
+                @unlink($candidate);
+                $deleted = true;
+            }
+        }
+
+        return $deleted;
     }
 
     protected function duplicatePublicFile(?string $relativePath): ?string
     {
-        if (!$relativePath) return null;
+        if (!$relativePath) {
+            return null;
+        }
 
         $src = public_path($relativePath);
         if (!File::exists($src)) {
@@ -144,16 +157,16 @@ trait ImageUploadTrait
         $dir = public_path($dirRelative);
 
         if (!File::exists($dir)) {
-            File::makeDirectory($dir, 0777, true, true);
+            File::makeDirectory($dir, 0755, true, true);
         }
 
         $base = pathinfo($relativePath, PATHINFO_FILENAME);
-        $ext  = pathinfo($relativePath, PATHINFO_EXTENSION);
-        $newName = $base . '_copy_' . Str::random(6) . '.' . $ext;
+        $ext = pathinfo($relativePath, PATHINFO_EXTENSION);
+        $newName = $base . '_' . Str::random(6) . ($ext ? '.' . $ext : '');
+        $dest = $dir . DIRECTORY_SEPARATOR . $newName;
 
-        $destRelative = $dirRelative . '/' . $newName;
-        $dest = public_path($destRelative);
         File::copy($src, $dest);
-        return $destRelative;
+
+        return trim($dirRelative, '/\\') . '/' . $newName;
     }
 }

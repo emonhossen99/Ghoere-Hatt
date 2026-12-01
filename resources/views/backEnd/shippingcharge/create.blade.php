@@ -7,7 +7,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('shippingcharges.index')}}" class="btn btn-primary waves-effect waves-light btn-sm rounded-pill">Manage</a>
+                    <a href="{{route('shippingcharges.index')}}" class="btn btn-primary waves-effect waves-light btn-sm rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Shipping Charge Create</h4>
             </div>
@@ -23,7 +23,7 @@
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label for="name" class="form-label">Area name</label>
-                                <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" id="name" />
+                                <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" id="name" placeholder="e.g. Inside Dhaka" />
                                 @error('name')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -35,7 +35,7 @@
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label for="amount" class="form-label">Amount</label>
-                                <input type="number" min="0" step="1" class="form-control @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount') }}" id="amount" required />
+                                <input type="number" min="0" step="1" class="form-control @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount') }}" id="amount" required placeholder="Enter amount (e.g. 60)" />
                                 @error('amount')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -60,7 +60,7 @@
                         </div>
                         <!-- col end -->
                         <div>
-                            <input type="submit" class="btn btn-success" value="Submit" />
+                            <button type="submit" class="btn btn-success" /><i class="fe-check-circle me-1"></i> Submit</button>
                         </div>
                     </form>
                 </div>

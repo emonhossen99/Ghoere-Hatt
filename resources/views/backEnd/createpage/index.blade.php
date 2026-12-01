@@ -16,7 +16,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('pages.create')}}" class="btn btn-primary rounded-pill">Create</a>
+                    <a href="{{route('pages.create')}}" class="btn btn-primary rounded-pill"><i class="fe-plus-circle me-1"></i> Create</a>
                 </div>
                 <h4 class="page-title">Page Manage</h4>
             </div>

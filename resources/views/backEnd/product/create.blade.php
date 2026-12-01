@@ -15,7 +15,7 @@
     <div class="col-12">
       <div class="page-title-box">
         <div class="page-title-right">
-          <a href="{{route('products.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+          <a href="{{route('products.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
         </div>
         <h4 class="page-title">Product Create</h4>
       </div>
@@ -31,7 +31,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="name" class="form-label">Product Name *</label>
-                <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" id="name" required="" />
+                <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" id="name" required="" placeholder="Enter product name" />
                 @error('name')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -110,7 +110,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="purchase_price" class="form-label">Purchase Price *</label>
-                <input type="number" min="0" step="1" class="form-control @error('purchase_price') is-invalid @enderror" name="purchase_price" value="{{ old('purchase_price') }}" id="purchase_price" required />
+                <input type="number" min="0" step="1" class="form-control @error('purchase_price') is-invalid @enderror" name="purchase_price" value="{{ old('purchase_price') }}" id="purchase_price" required placeholder="Enter purchase price (e.g. 500)" />
                 @error('purchase_price')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -123,7 +123,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="old_price" class="form-label">Old Price</label>
-                <input type="number" min="0" step="1" class="form-control @error('old_price') is-invalid @enderror" name="old_price" value="{{ old('old_price') }}" id="old_price" />
+                <input type="number" min="0" step="1" class="form-control @error('old_price') is-invalid @enderror" name="old_price" value="{{ old('old_price') }}" id="old_price" placeholder="Enter regular price (optional)" />
                 @error('old_price')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -135,7 +135,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="new_price" class="form-label">New Price *</label>
-                <input type="number" min="0" step="1" class="form-control @error('new_price') is-invalid @enderror" name="new_price" value="{{ old('new_price') }}" id="new_price" required />
+                <input type="number" min="0" step="1" class="form-control @error('new_price') is-invalid @enderror" name="new_price" value="{{ old('new_price') }}" id="new_price" required placeholder="Enter selling price (e.g. 650)" />
                 @error('new_price')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -147,7 +147,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="stock" class="form-label">Stock *</label>
-                <input type="number" min="0" step="1" class="form-control @error('stock') is-invalid @enderror" name="stock" value="{{ old('stock') }}" id="stock" required />
+                <input type="number" min="0" step="1" class="form-control @error('stock') is-invalid @enderror" name="stock" value="{{ old('stock') }}" id="stock" required placeholder="Enter available stock (e.g. 50)" />
                 @error('stock')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -183,7 +183,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="pro_unit" class="form-label">Product Unit (Optional)</label>
-                <input type="text" class="form-control @error('pro_unit') is-invalid @enderror" name="pro_unit" value="{{ old('pro_unit') }}" id="pro_unit" />
+                <input type="text" class="form-control @error('pro_unit') is-invalid @enderror" name="pro_unit" value="{{ old('pro_unit') }}" id="pro_unit" placeholder="e.g. 1 Piece, 1 Kg, 500 ml" />
                 @error('pro_unit')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -194,7 +194,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="pro_video" class="form-label">Product Video (Optional)</label>
-                <input type="text" class="form-control @error('pro_video') is-invalid @enderror" name="pro_video" value="{{ old('pro_video') }}" id="pro_video" />
+                <input type="text" class="form-control @error('pro_video') is-invalid @enderror" name="pro_video" value="{{ old('pro_video') }}" id="pro_video" placeholder="Enter YouTube video ID or URL" />
                 @error('pro_video')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -206,7 +206,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="roles" class="form-label">Size (Option)</label>
-                <select class="form-control select2" name="proSize[]" multiple="multiple">
+                <select class="form-control select2" name="proSize[]" multiple="multiple" data-placeholder="Choose sizes...">
                   @foreach($sizes as $size)
                   <option value="{{$size->id}}">{{$size->sizeName}}</option>
                   @endforeach
@@ -222,7 +222,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="color" class="form-label">Color (Optional)</label>
-                <select class="form-control select2" name="proColor[]" multiple="multiple">
+                <select class="form-control select2" name="proColor[]" multiple="multiple" data-placeholder="Choose colors...">
                   @foreach($colors as $color)
                   <option value="{{$color->id}}">{{$color->colorName}}</option>
                   @endforeach
@@ -238,7 +238,7 @@
             <div class="col-sm-12 mb-3">
               <div class="form-group">
                 <label for="description" class="form-label">Description *</label>
-                <textarea name="description" rows="6" class="summernote form-control @error('description') is-invalid @enderror">{{ old('description') }}</textarea>
+                <textarea name="description" rows="6" class="summernote form-control @error('description') is-invalid @enderror" placeholder="Enter detailed description...">{{ old('description') }}</textarea>
                 @error('description')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -249,6 +249,7 @@
             <!-- col end -->
 
             <!-- col end -->
+            @include('backEnd.partials.seo_fields', ['model' => null])
             <div class="col-sm-3 mb-3">
               <div class="form-group">
                 <label for="status" class="d-block">Status</label>
@@ -281,7 +282,7 @@
             <!-- col end -->
 
             <div>
-              <input type="submit" class="btn btn-success" value="Submit" />
+              <button type="submit" class="btn btn-success" /><i class="fe-check-circle me-1"></i> Submit</button>
             </div>
           </form>
         </div>
@@ -325,7 +326,13 @@
       $(this).parents(".increment_control").remove();
     });
 
-    $(".select2").select2();
+    $(".select2").each(function () {
+      $(this).select2({
+        placeholder: $(this).data("placeholder") || "Choose...",
+        allowClear: true,
+        width: "100%"
+      });
+    });
   });
 
   // category to sub

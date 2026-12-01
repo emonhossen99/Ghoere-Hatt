@@ -47,7 +47,7 @@
                         <div class="col-sm-3">
                             <div class="form-group">
                                <label for="keyword" class="form-label">Keyword</label>
-                                <input type="text" value="{{request()->get('keyword')}}" class="form-control" name="keyword">
+                                <input type="text" value="{{request()->get('keyword')}}" class="form-control" name="keyword" placeholder="Search keyword...">
                             </div>
                         </div>
                         <!--col-sm-3-->
@@ -71,49 +71,42 @@
                         <div class="col-sm-3">
                             <div class="form-group">
                                <label for="start_date" class="form-label">Start Date</label>
-                                <input type="date" value="{{request()->get('start_date')}}"  class="form-control flatdate" name="start_date">
+                                <input type="date" value="{{request()->get('start_date')}}"  class="form-control flatdate" name="start_date" placeholder="Start date">
                             </div>
                         </div>
                         <!--col-sm-3--> 
                         <div class="col-sm-3">
                             <div class="form-group">
                                <label for="end_date" class="form-label">End Date</label>
-                                <input type="date" value="{{request()->get('end_date')}}" class="form-control flatdate" name="end_date">
+                                <input type="date" value="{{request()->get('end_date')}}" class="form-control flatdate" name="end_date" placeholder="End date">
                             </div>
                         </div>
                         <!--col-sm-3-->
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
-                                <button class="btn btn-primary">Submit</button>
-                                <a href="{{route('admin.order_report')}}" class="btn btn-danger">Reset</a>
+                                <button class="btn btn-primary"><i class="fe-check-circle me-1"></i> Submit</button>
+                                <a href="{{route('admin.order_report')}}" class="btn btn-danger"><i class="fe-rotate-ccw me-1"></i> Reset</a>
                             </div>
                         </div>
                         <!-- col end -->
                     </div>  
                 </form>
-                <div class="row mb-3">
-                    <div class="col-sm-6 no-print">
-                         {{$orders->links('pagination::bootstrap-4')}}
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="export-print text-end">
-                            <button onclick="printFunction()"class="no-print btn btn-success"><i class="fa fa-print"></i> Print</button>
-                            <button id="export-excel-button" class="no-print btn btn-info"><i class="fas fa-file-export"></i> Export</button>
-                        </div>
-                    </div>
+                <div class="d-flex justify-content-end align-items-center gap-2 mb-3 no-print">
+                    <button onclick="printFunction()" class="no-print btn btn-sm btn-success rounded-pill px-3"><i class="fa fa-print me-1"></i> Print</button>
+                    <button id="export-excel-button" class="no-print btn btn-sm btn-info rounded-pill px-3"><i class="fas fa-file-export me-1"></i> Export</button>
                 </div>
                 <div id="content-to-export">
                     <div class="table-responsive">
-                        <table class="table nowrap w-100">
+                        <table class="table table-hover sc-pro-table nowrap w-100">
                         <thead>
                             <tr>
-                                <th style="width:5%">Invoice</th>
-                                <th style="width:20%">Customer</th>
-                                <th style="width:20%">Phone</th>
-                                <th style="width:30%">Product</th>
+                                <th style="width:8%">Invoice</th>
+                                <th style="width:18%">Customer</th>
+                                <th style="width:14%">Phone</th>
+                                <th style="width:28%">Product</th>
                                 <th style="width:10%">Purchase</th>
                                 <th style="width:10%">Sale</th>
-                                <th style="width:10%">Qty</th>
+                                <th style="width:6%">Qty</th>
                                 <th style="width:10%">Total</th>
                             </tr>
                         </thead>               
@@ -124,43 +117,58 @@
                                 $total_qty = 0;
                                 $total_sale = 0;
                             @endphp
-                            @foreach($orders as $key=>$value)
+                            @forelse($orders as $key=>$value)
                             
                             <tr>
-                                <td>{{$value->order?$value->order->invoice_id:''}}</td>
+                                <td><span class="badge bg-light text-dark border">#{{$value->order?$value->order->invoice_id:''}}</span></td>
                                 <td>{{$value->shipping?$value->shipping->name:''}}</td>
                                 <td>{{$value->shipping?$value->shipping->phone:''}}</td>
                                 <td>{{$value->product_name}}</td>
-                                <td>{{$value->purchase_price}}</td>
-                                <td>{{$value->sale_price}}</td>
+                                <td>{{ gh_price($value->purchase_price, false) }}</td>
+                                <td>{{ gh_price($value->sale_price, false) }}</td>
                                 <td>{{$value->qty}}</td>
-                                <td>{{$value->qty*$value->sale_price}}</td>
+                                <td class="fw-bold">{{ gh_price($value->qty * $value->sale_price, false) }}</td>
                             </tr>
                             @php
                                 $total_purchase += $value->qty*$value->purchase_price;
                                 $total_qty += $value->qty;
                                 $total_sale += $value->qty * $value->sale_price;
                             @endphp
-                            @endforeach
+                            @empty
+                            <tr class="sc-empty-row">
+                                <td colspan="8">
+                                    <div class="sc-empty-state">
+                                        <span class="sc-empty-emoji" aria-hidden="true">😔</span>
+                                        <h5 class="sc-empty-title">Data Not Found</h5>
+                                        <p class="sc-empty-desc">No order report data found for the selected filter.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
                          </tbody>
                          <tfoot>
                              <tr>
                                  <td colspan="5" class="text-end"><strong>Total</strong></td>
-                                 <td><strong>{{$total_purchase}}</strong></td>
+                                 <td><strong>{{ gh_price($total_purchase, false) }}</strong></td>
                                  <td><strong>{{$total_qty}}</strong></td>
-                                 <td><strong>{{$total_sale}}</strong></td>
+                                 <td><strong>{{ gh_price($total_sale, false) }}</strong></td>
                              </tr>
                              <tr>
                                  <td colspan="8" class="text-center">
-                                     <h5><strong>Total Purchase = {{$total_purchase}}</strong></h5>
-                                     <h5><strong>Total Sales = {{$total_sales}}</strong></h5>
-                                     <h5><strong>Total Profit = {{$total_sales-$total_purchase}}</strong></h5>
+                                     <div class="d-flex flex-wrap justify-content-center gap-4 py-2">
+                                         <span><strong>Total Purchase:</strong> {{ gh_price($total_purchase, false) }}</span>
+                                         <span><strong>Total Sales:</strong> {{ gh_price($total_sales, false) }}</span>
+                                         <span><strong>Total Profit:</strong> {{ gh_price($total_sales - $total_purchase, false) }}</span>
+                                     </div>
                                  </td>
                              </tr>
                          </tfoot>
                         </table>
                     </div>
-
+                </div>
+                <div class="adm-table-footer no-print">
+                    <span class="text-muted small">Showing {{ $orders->firstItem() ?? 0 }} to {{ $orders->lastItem() ?? 0 }} of {{ $orders->total() }} entries</span>
+                    {{ $orders->links('pagination::bootstrap-4') }}
                 </div>
             </div> <!-- end card body-->
         </div> <!-- end card -->

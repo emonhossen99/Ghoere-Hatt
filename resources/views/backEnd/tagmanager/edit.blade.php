@@ -11,7 +11,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('tagmanagers.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('tagmanagers.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Tag Manager Edit</h4>
             </div>
@@ -28,7 +28,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="code" class="form-label">Tag Manager ID *</label>
-                            <input type="text" class="form-control @error('code') is-invalid @enderror" name="code" value="{{ $edit_data->code}}" id="code" required="">
+                            <input type="text" class="form-control @error('code') is-invalid @enderror" name="code" value="{{ $edit_data->code}}" id="code" required="" placeholder="Enter pixel / tracking ID code">
                             @error('code')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -53,7 +53,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

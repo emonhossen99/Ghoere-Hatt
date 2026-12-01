@@ -14,6 +14,15 @@ use Str;
 class CampaignController extends Controller
 {
     use ImageUploadTrait;
+
+    public function __construct()
+    {
+        $this->middleware('permission:product-list|product-create|product-edit|product-delete', ['only' => ['index', 'show']]);
+        $this->middleware('permission:product-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:product-edit', ['only' => ['edit', 'update', 'active', 'inactive']]);
+        $this->middleware('permission:product-delete', ['only' => ['destroy', 'imgdestroy']]);
+    }
+
     public function index(Request $request)
     {
         $show_data = Campaign::orderBy('id','DESC')->get();

@@ -28,7 +28,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="ip_no" class="form-label">IP No *</label>
-                            <input type="text" class="form-control @error('ip_no') is-invalid @enderror" name="ip_no" value="{{ old('ip_no') }}" id="ip_no" required="">
+                            <input type="text" class="form-control @error('ip_no') is-invalid @enderror" name="ip_no" value="{{ old('ip_no') }}" id="ip_no" required="" placeholder="e.g. 192.168.1.1">
                             @error('ip_no')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -40,7 +40,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="reason" class="form-label">Reason *</label>
-                            <textarea type="text" class="form-control @error('reason') is-invalid @enderror" name="reason" value="{{ old('reason') }}" id="reason" required=""></textarea>
+                            <textarea type="text" class="form-control @error('reason') is-invalid @enderror" name="reason" value="{{ old('reason') }}" id="reason" required="" placeholder="Enter reason for blocking IP"></textarea>
                             @error('reason')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -50,7 +50,7 @@
                     </div>
                     <!-- col-end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
                 </form>
                 <table id="datatable-buttons" class="table table-striped dt-responsive nowrap w-100">
@@ -126,7 +126,7 @@
             <div class="col-sm-12">
                 <div class="form-group mb-3">
                     <label for="ip_no" class="form-label">IP No *</label>
-                    <input type="text" class="form-control @error('ip_no') is-invalid @enderror" name="ip_no" value="{{$value->ip_no}}" id="ip_no" required="">
+                    <input type="text" class="form-control @error('ip_no') is-invalid @enderror" name="ip_no" value="{{$value->ip_no}}" id="ip_no" required="" placeholder="e.g. 192.168.1.1">
                     @error('ip_no')
                         <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -138,7 +138,7 @@
             <div class="col-sm-12">
                 <div class="form-group mb-3">
                     <label for="reason" class="form-label">Reason *</label>
-                    <textarea type="text" class="form-control @error('reason') is-invalid @enderror" name="reason" value="{{$value->reason }}" id="reason" required="">{{$value->reason}}</textarea>
+                    <textarea type="text" class="form-control @error('reason') is-invalid @enderror" name="reason" value="{{$value->reason }}" id="reason" required="" placeholder="Enter reason for blocking IP">{{$value->reason}}</textarea>
                     @error('reason')
                         <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -148,7 +148,7 @@
             </div>
             <!-- col-end -->
             <div>
-                <input type="submit" class="btn btn-success" value="Update">
+                <button type="submit" class="btn btn-success"><i class="fe-save me-1"></i> Update</button>
             </div>
         </form>
       </div>

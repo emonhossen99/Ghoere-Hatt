@@ -12,7 +12,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('pixels.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('pixels.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Pixels Create</h4>
             </div>
@@ -25,10 +25,36 @@
             <div class="card-body">
                 <form action="{{route('pixels.store')}}" method="POST" class=row data-parsley-validate=""  enctype="multipart/form-data">
                     @csrf
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label for="platform" class="form-label">Platform *</label>
+                            <select class="form-control form-select @error('platform') is-invalid @enderror" name="platform" id="platform" required>
+                                @foreach(\App\Models\EcomPixel::PLATFORMS as $pKey => $pLabel)
+                                    <option value="{{ $pKey }}" @selected(old('platform', 'facebook') === $pKey)>{{ $pLabel }}</option>
+                                @endforeach
+                            </select>
+                            @error('platform')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label for="name" class="form-label">Label / Account Name (Optional)</label>
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" id="name" placeholder="e.g. Main Ad Account">
+                            @error('name')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
-                            <label for="code" class="form-label">Pixels ID *</label>
-                            <input type="text" class="form-control @error('code') is-invalid @enderror" name="code" value="{{ old('code') }}" id="code" required="">
+                            <label for="code" class="form-label">Pixel / Measurement ID *</label>
+                            <input type="text" class="form-control @error('code') is-invalid @enderror" name="code" value="{{ old('code') }}" id="code" required="" placeholder="e.g. FB Pixel ID, TikTok Pixel ID, G-XXXXXXXXXX, Snapchat/Pinterest ID">
                             @error('code')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -53,7 +79,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

@@ -12,7 +12,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('subcategories.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('subcategories.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Subcategory Edit</h4>
             </div>
@@ -51,7 +51,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="subcategoryName" class="form-label">SubcategoryName *</label>
-                            <input type="text" id="subcategoryName" class="form-control @error('subcategoryName') is-invalid @enderror" name="subcategoryName" value="{{ $edit_data->subcategoryName }}" id="subcategoryName" required="">
+                            <input type="text" id="subcategoryName" class="form-control @error('subcategoryName') is-invalid @enderror" name="subcategoryName" value="{{ $edit_data->subcategoryName }}" id="subcategoryName" required="" placeholder="Enter subcategory name">
                             @error('subcategoryName')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -63,7 +63,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="meta_title" class="form-label">Meta Title</label>
-                            <input type="text" class="form-control @error('meta_title') is-invalid @enderror" name="meta_title" value="{{ $edit_data->meta_title }}" id="meta_title">
+                            <input type="text" class="form-control @error('meta_title') is-invalid @enderror" name="meta_title" value="{{ $edit_data->meta_title }}" id="meta_title" placeholder="Enter SEO meta title">
                             @error('meta_title')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -75,7 +75,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="meta_description" class="form-label">Meta Description</label>
-                            <textarea class="summernote form-control @error('meta_description')  is-invalid @enderror" name="meta_description" rows="6"  id="meta_description" >{!!$edit_data->meta_description!!}</textarea>
+                            <textarea class="summernote form-control @error('meta_description')  is-invalid @enderror" name="meta_description" rows="6"  id="meta_description" placeholder="Enter SEO meta description">{!!$edit_data->meta_description!!}</textarea>
                             @error('meta_description')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -103,7 +103,7 @@
                     
                     
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

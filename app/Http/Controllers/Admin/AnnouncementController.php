@@ -9,6 +9,11 @@ use Toastr;
 
 class AnnouncementController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Admin|Editor');
+    }
+
     public function index()
     {
         $edit_data = Announcement::first();

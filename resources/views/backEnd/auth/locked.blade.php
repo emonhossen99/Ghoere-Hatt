@@ -1,101 +1,188 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-        <meta charset="utf-8" />
-        <title>Locked | MasterEcommerce</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta content="A fully featured admin theme which can be used to build CRM, CMS, etc." name="description" />
-        <meta content="Coderthemes" name="author" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <!-- App favicon -->
-        <link rel="shortcut icon" href="{{asset('public/backEnd/')}}/assets/images/favicon.ico">
-
-        <!-- Bootstrap css -->
-        <link href="{{asset('public/backEnd/')}}/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-        <!-- App css -->
-        <link href="{{asset('public/backEnd/')}}/assets/css/app.min.css" rel="stylesheet" type="text/css" id="app-style"/>
-        <!-- icons -->
-        <link href="{{asset('public/backEnd/')}}/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
-        <!-- Head js -->
-        <script src="{{asset('public/backEnd/')}}/assets/js/head.js"></script>
-
-    </head>
-
-    <body class="authentication-bg authentication-bg-pattern">
-
-        <div class="account-pages mt-5 mb-5">
-            <div class="container">
-                <div class="row justify-content-center">
-                    <div class="col-md-8 col-lg-6 col-xl-4">
-                        <div class="card bg-pattern">
-
-                            <div class="card-body p-4">
-                                
-                                <div class="text-center w-75 m-auto">
-                                    <div class="auth-logo">
-                                        <a href="index.html" class="logo logo-dark text-center">
-                                            <span class="logo-lg">
-                                                <img src="{{asset('public/backEnd/')}}/assets/images/logo-dark.png" alt="" height="22">
-                                            </span>
-                                        </a>
-                    
-                                        <a href="" class="logo logo-light text-center">
-                                            <span class="logo-lg">
-                                                <img src="{{asset('public/backEnd/')}}/assets/images/logo-light.png" alt="" height="22">
-                                            </span>
-                                        </a>
-                                    </div>
-                                    <p class="text-muted mb-4 mt-3">Your panel is not locked password to access unlocked panel.</p>
-                                </div>
-
-                                <form method="POST" action="{{route('unlocked')}}" >
-                                    @csrf
-                                    <div class="mb-3">
-                                        <label for="password" class="form-label">Password</label>
-                                        <div class="input-group input-group-merge">
-                                            <input type="password" id="password" class="form-control @error('password') is-invalid @enderror" name="password" value="{{ old('password') }}" required autocomplete="password" autofocus placeholder="Enter your password">
-                                            <div class="input-group-text" data-password="false">
-                                                <span class="password-eye"></span>
-                                            </div>
-                                            @error('password')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="checkbox-signin" value="1" name="remember" checked>
-                                            <label class="form-check-label" for="checkbox-signin">Remember me</label>
-                                        </div>
-                                    </div>
-
-                                    <div class="text-center d-grid">
-                                        <button class="btn btn-primary" type="submit"> Unlock </button>
-                                    </div>
-
-                                </form>
-
-
-                            </div> <!-- end card-body -->
-                        </div>
-                        <!-- end card -->
-
-                    </div> <!-- end col -->
-                </div>
-                <!-- end row -->
+    <meta charset="utf-8" />
+    <title>Screen Locked | {{ $generalsetting->name ?? config('app.name') }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    @if(!empty($generalsetting->favicon))
+    <link rel="shortcut icon" href="{{ asset($generalsetting->favicon) }}" />
+    @endif
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="{{ asset('public/backEnd/assets/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('public/backEnd/assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
+    <style>
+        * { box-sizing: border-box; font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body.sc-lock-page {
+            min-height: 100vh;
+            margin: 0;
+            background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.28), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(254, 82, 0, 0.16), transparent 45%),
+                        linear-gradient(135deg, #0b1120 0%, #0f172a 55%, #1e293b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #0f172a;
+        }
+        .sc-lock-card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+        .sc-lock-top {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            padding: 26px 24px 22px;
+            text-align: center;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .sc-lock-brand {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 6px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+        .sc-lock-brand img { max-height: 34px; width: auto; }
+        .sc-lock-avatar-wrap {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 10px;
+        }
+        .sc-lock-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.25);
+            background: #334155;
+        }
+        .sc-lock-badge {
+            position: absolute;
+            right: -2px;
+            bottom: -2px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #f59e0b;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            border: 2px solid #0f172a;
+        }
+        .sc-lock-top h4 { font-size: 17px; font-weight: 700; margin: 0 0 3px; color: #ffffff; }
+        .sc-lock-top p { font-size: 13px; color: #94a3b8; margin: 0; }
+        .sc-lock-body { padding: 26px 24px; }
+        .sc-lock-input-group .form-control {
+            height: 44px;
+            border-radius: 6px 0 0 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+        }
+        .sc-lock-input-group .form-control:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+        .sc-lock-eye {
+            border: 1px solid #cbd5e1;
+            border-left: 0;
+            background: #f8fafc;
+            border-radius: 0 6px 6px 0;
+            padding: 0 14px;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .sc-lock-btn {
+            height: 44px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            border: 0;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+            width: 100%;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .sc-lock-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(79, 70, 229, 0.36); }
+        .sc-lock-footer {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body class="sc-lock-page">
+    @php $lockedUser = Auth::user(); @endphp
+    <div class="sc-lock-card">
+        <div class="sc-lock-top">
+            <div class="sc-lock-brand">
+                <img src="{{ asset($generalsetting->dark_logo ?? ($generalsetting->white_logo ?? '')) }}" alt="{{ $generalsetting->name ?? 'Admin Panel' }}" />
             </div>
-            <!-- end container -->
+            <div class="sc-lock-avatar-wrap">
+                <img src="{{ \App\Helpers\MediaHelper::url($lockedUser?->image, 'avatar') }}" alt="{{ $lockedUser?->name ?? 'Admin' }}" class="sc-lock-avatar" />
+                <span class="sc-lock-badge"><i class="fe-lock"></i></span>
+            </div>
+            <h4>{{ $lockedUser?->name ?? 'Administrator' }}</h4>
+            <p>Session locked. Enter your password to unlock.</p>
         </div>
-        <!-- end page -->
 
-        <!-- Vendor js -->
-        <script src="{{asset('public/backEnd/')}}/assets/js/vendor.min.js"></script>
+        <div class="sc-lock-body">
+            <form method="POST" action="{{ route('unlocked') }}">
+                @csrf
+                <div class="mb-3">
+                    <label for="password" class="form-label fw-semibold" style="font-size:13px;">Password</label>
+                    <div class="input-group sc-lock-input-group">
+                        <input type="password" id="password" class="form-control @error('password') is-invalid @enderror" name="password" value="{{ old('password') }}" required autocomplete="current-password" autofocus placeholder="Enter your password" />
+                        <button type="button" class="sc-lock-eye" id="toggleLockPass" aria-label="Show password">
+                            <i class="fe-eye"></i>
+                        </button>
+                    </div>
+                    @error('password')
+                        <span class="invalid-feedback d-block mt-1"><strong>{{ $message }}</strong></span>
+                    @enderror
+                </div>
 
-        <!-- App js -->
-        <script src="{{asset('public/backEnd/')}}/assets/js/app.min.js"></script>
-        
-    </body>
+                <div class="mb-3 d-flex align-items-center justify-content-between">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="checkbox-signin" value="1" name="remember" checked />
+                        <label class="form-check-label text-muted" style="font-size:13px;" for="checkbox-signin">Keep session active</label>
+                    </div>
+                </div>
+
+                <button class="sc-lock-btn" type="submit">
+                    <i class="fe-unlock me-1"></i> Unlock Panel
+                </button>
+            </form>
+
+            <div class="sc-lock-footer">
+                Not {{ $lockedUser?->name ?? 'you' }}?
+                <a href="{{ route('logout') }}" class="fw-semibold text-decoration-none" style="color:#4f46e5;"
+                   onclick="event.preventDefault(); document.getElementById('lock-logout-form').submit();">Sign Out</a>
+                <form id="lock-logout-form" action="{{ route('logout') }}" method="POST" class="d-none">@csrf</form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('toggleLockPass')?.addEventListener('click', function () {
+        var input = document.getElementById('password');
+        var icon = this.querySelector('i');
+        if (!input) return;
+        var isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        if (icon) icon.className = isPass ? 'fe-eye-off' : 'fe-eye';
+    });
+    </script>
+</body>
 </html>

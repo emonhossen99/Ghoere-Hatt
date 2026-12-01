@@ -8,71 +8,64 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
+                    <a href="{{route('products.create')}}" class="btn btn-primary rounded-pill px-3"><i class="fe-plus me-1"></i> Add Now</a>
                 </div>
-                <h4 class="page-title">Product Manage</h4>
+                <h4 class="page-title">Product Manage ({{ $data->total() }})</h4>
             </div>
         </div>
     </div>       
     <!-- end page title --> 
-                    <a href="{{route('products.create')}}" class="btn btn-danger rounded-pill"><i class="fe-shopping-cart"></i> Add Product</a>
    <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="row">
-                    <div class="col-sm-8">
-                        <ul class="action2-btn">
-                            <li><a href="{{route('products.update_deals',['status'=>1])}}" class="btn rounded-pill btn-success hotdeal_update"><i class="fe-thumbs-up"></i> Deal</a></li>
-                            <li><a href="{{route('products.update_deals',['status'=>0])}}" class="btn  rounded-pill btn-danger hotdeal_update"><i class="fe-thumbs-down"></i> Deal</a></li>
-                            
-                            <li><a href="{{route('products.update_status',['status'=>1])}}" class="btn rounded-pill btn-primary update_status"><i class="fe-thumbs-up"></i> Active</a></li>
-                            <li><a href="{{route('products.update_status',['status'=>0])}}" class="btn  rounded-pill btn-warning update_status"><i class="fe-thumbs-down"></i> Inactive</a></li>
-                        </ul>
-                    </div>
-                    <div class="col-sm-4">
-                        <form class="custom_form">
-                            <div class="form-group">
-                                <input type="text" name="keyword" placeholder="Search">
-                                <button class="btn  rounded-pill btn-info">Search</button>
-                            </div>
-                        </form>
-                    </div>
+                <div class="sc-admin-toolbar">
+                    <ul class="adm-action-bar">
+                        <li><a href="{{route('products.update_deals',['status'=>1])}}" class="btn btn-sm rounded-pill btn-success hotdeal_update"><i class="fe-zap me-1"></i> Add Hot Deal</a></li>
+                        <li><a href="{{route('products.update_deals',['status'=>0])}}" class="btn btn-sm rounded-pill btn-outline-danger hotdeal_update"><i class="fe-thumbs-down me-1"></i> Remove Deal</a></li>
+                        <li><a href="{{route('products.update_status',['status'=>1])}}" class="btn btn-sm rounded-pill btn-primary update_status"><i class="fe-check me-1"></i> Active</a></li>
+                        <li><a href="{{route('products.update_status',['status'=>0])}}" class="btn btn-sm rounded-pill btn-warning update_status"><i class="fe-pause me-1"></i> Inactive</a></li>
+                    </ul>
+                    <form class="adm-search-form">
+                        <div class="form-group">
+                            <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Search product name or code...">
+                            <button class="btn btn-sm rounded-pill btn-primary px-3"><i class="fe-search me-1"></i> Search</button>
+                        </div>
+                    </form>
                 </div>
                 <div class="table-responsive">
-                    <table class="table nowrap w-100">
+                    <table class="table table-hover sc-pro-table nowrap w-100">
                     <thead>
                         <tr>
-                            <th style="width:2%"><div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input checkall" value=""></label>
-                            <th style="width:2%">SL</th>
-                                    </div></th>
-                            <th style="width:10%">Action</th>
-                            <th style="width:20%">Name</th>
-                            <th style="width:10%">Category</th>
-                            <th style="width:10%">Image</th>
+                            <th style="width:2%"><div class="form-check mb-0"><input type="checkbox" class="form-check-input checkall" value=""></div></th>
+                            <th style="width:4%">SL</th>
+                            <th style="width:12%">Action</th>
+                            <th style="width:24%">Product</th>
+                            <th style="width:12%">Category</th>
                             <th style="width:10%">Price</th>
-                            <th style="width:8%">Stock</th>
-                            <th style="width:14%">Deal & Feature</th>
-                            <th style="width:8%">Status</th>
+                            <th style="width:10%">Stock</th>
+                            <th style="width:14%">Highlights</th>
+                            <th style="width:10%">Status</th>
                         </tr>
                     </thead>               
                 
                     <tbody>
-                        @foreach($data as $key=>$value)
+                        @forelse($data as $key=>$value)
                         <tr>
-                            <td><input type="checkbox" class="checkbox" value="{{$value->id}}"></td>
-                            <td>{{$loop->iteration}}</td>
+                            <td><input type="checkbox" class="checkbox form-check-input" value="{{$value->id}}"></td>
+                            <td class="text-muted">{{ $data->firstItem() ? $data->firstItem() + $key : $loop->iteration }}</td>
                             <td>
-                                <div class="button-list custom-btn-list">
+                                <div class="button-list adm-row-actions">
                                     @if($value->status == 1)
                                     <form method="post" action="{{route('products.inactive')}}" class="d-inline"> 
                                     @csrf
                                     <input type="hidden" value="{{$value->id}}" name="hidden_id">       
-                                    <button type="button" class="change-confirm" title="Active"><i class="fe-thumbs-down"></i></button></form>
+                                    <button type="button" class="change-confirm" title="Set Inactive"><i class="fe-thumbs-down"></i></button></form>
                                     @else
                                     <form method="post" action="{{route('products.active')}}" class="d-inline">
                                         @csrf
                                     <input type="hidden" value="{{$value->id}}" name="hidden_id">        
-                                    <button type="button" class="change-confirm" title="Inactive"><i class="fe-thumbs-up"></i></button></form>
+                                    <button type="button" class="change-confirm" title="Set Active"><i class="fe-thumbs-up"></i></button></form>
                                     @endif
 
                                     <a href="{{route('products.edit',$value->id)}}" title="Edit"><i class="fe-edit"></i></a>
@@ -81,24 +74,67 @@
                                         @csrf
                                     <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <button type="submit" class="delete-confirm" title="Delete"><i class="fe-trash-2"></i></button></form>
-                                     <!-- <a href="{{route('products.edit',$value->id)}}" title="Copy"><i class="fe-copy"></i></a> -->
                                 </div>
                             </td>
-                            <td>{{$value->name}}</td>
-                            <td>{{$value->category?$value->category->name:''}}</td>
-                            <td><img src="{{asset($value->image?$value->image->image:'')}}" class="backend-image" alt=""></td>
-                            <td>{{$value->new_price}}</td>
-                            <td>{{$value->stock}}</td>
-                            <td><p class="m-0">Hot Deals : {{$value->topsale==1?'Yes':'No'}}</p>
-                                <p class="m-0">Top Feature : {{$value->feature_product==1?'Yes':'No'}}</p></td>
-                            <td>@if($value->status==1)<span class="badge bg-soft-success text-success">Active</span> @else <span class="badge bg-soft-danger text-danger">Inactive</span> @endif</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="{{ \App\Helpers\MediaHelper::url($value->image?->image) }}" class="rounded border" width="42" height="42" style="object-fit:cover;flex-shrink:0;" alt="{{ $value->name }}">
+                                    <div class="overflow-hidden">
+                                        <div class="fw-semibold text-dark text-truncate" style="max-width:220px;" title="{{ $value->name }}">{{ Str::limit($value->name, 42) }}</div>
+                                        @if($value->product_code)
+                                        <small class="text-muted">SKU: {{ $value->product_code }}</small>
+                                        @endif
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{$value->category?$value->category->name:'Uncategorized'}}</span></td>
+                            <td>
+                                <strong class="text-dark">{{ gh_price($value->new_price, false) }}</strong>
+                                @if($value->old_price && $value->old_price > $value->new_price)
+                                <small class="d-block text-muted text-decoration-line-through">{{ gh_price($value->old_price, false) }}</small>
+                                @endif
+                            </td>
+                            <td>
+                                @if((int) $value->stock <= 0)
+                                    <span class="badge bg-soft-danger text-danger">Out (0)</span>
+                                @elseif((int) $value->stock <= 5)
+                                    <span class="badge bg-soft-warning text-warning">Low ({{ $value->stock }})</span>
+                                @else
+                                    <span class="badge bg-soft-success text-success">{{ $value->stock }} in stock</span>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @if($value->topsale == 1)
+                                        <span class="badge bg-soft-danger text-danger">Hot Deal</span>
+                                    @endif
+                                    @if($value->feature_product == 1)
+                                        <span class="badge bg-soft-info text-info">Featured</span>
+                                    @endif
+                                    @if($value->topsale != 1 && $value->feature_product != 1)
+                                        <span class="text-muted small">Standard</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td>@if($value->status==1)<span class="status-pill status-pill-success">Active</span> @else <span class="status-pill status-pill-danger">Inactive</span> @endif</td>
                         </tr>
-                        @endforeach
+                        @empty
+                        <tr class="sc-empty-row">
+                            <td colspan="9">
+                                <div class="sc-empty-state">
+                                    <span class="sc-empty-emoji" aria-hidden="true">😔</span>
+                                    <h5 class="sc-empty-title">Data Not Found</h5>
+                                    <p class="sc-empty-desc">No products found right now.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        @endforelse
                      </tbody>
                     </table>
                 </div>
-                <div class="custom-paginate">
-                    {{$data->links('pagination::bootstrap-4')}}
+                <div class="adm-table-footer">
+                    <span class="text-muted small">Showing {{ $data->firstItem() ?? 0 }} to {{ $data->lastItem() ?? 0 }} of {{ $data->total() }} entries</span>
+                    {{ $data->links('pagination::bootstrap-4') }}
                 </div>
             </div> <!-- end card body-->
         </div> <!-- end card -->
@@ -126,9 +162,9 @@ $(document).ready(function(){
             return ;
         }
         $.ajax({
-           type:'GET',
+           type:'POST',
            url:url,
-           data:{product_ids},
+           data:{_token: '{{ csrf_token() }}', product_ids},
            success:function(res){
                if(res.status=='success'){
                 toastr.success(res.message);
@@ -151,9 +187,9 @@ $(document).ready(function(){
             return ;
         }
         $.ajax({
-           type:'GET',
+           type:'POST',
            url:url,
-           data:{product_ids},
+           data:{_token: '{{ csrf_token() }}', product_ids},
            success:function(res){
                if(res.status=='success'){
                 toastr.success(res.message);
@@ -176,9 +212,9 @@ $(document).ready(function(){
             return ;
         }
         $.ajax({
-           type:'GET',
+           type:'POST',
            url:url,
-           data:{product_ids},
+           data:{_token: '{{ csrf_token() }}', product_ids},
            success:function(res){
                if(res.status=='success'){
                 toastr.success(res.message);

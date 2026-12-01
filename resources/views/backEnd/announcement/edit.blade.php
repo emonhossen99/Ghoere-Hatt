@@ -70,7 +70,7 @@
                         </div>
                         <!-- col end -->
                         <div>
-                            <input type="submit" class="btn btn-success" value="Submit">
+                            <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                         </div>
                     </form>
                 </div> <!-- end card-body-->

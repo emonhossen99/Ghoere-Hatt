@@ -10,13 +10,13 @@ use App\Models\Review;
 use App\Models\Customer;
 class ReviewController extends Controller
 {
-    // function __construct()
-    // {
-    //      $this->middleware('permission:review-list|review-create|review-edit|review-delete', ['only' => ['index','store']]);
-    //      $this->middleware('permission:review-create', ['only' => ['create','store']]);
-    //      $this->middleware('permission:review-edit', ['only' => ['edit','update']]);
-    //      $this->middleware('permission:review-delete', ['only' => ['destroy']]);
-    // }
+    public function __construct()
+    {
+        $this->middleware('permission:product-list|product-create|product-edit|product-delete', ['only' => ['index', 'pending']]);
+        $this->middleware('permission:product-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:product-edit', ['only' => ['edit', 'update', 'active', 'inactive']]);
+        $this->middleware('permission:product-delete', ['only' => ['destroy']]);
+    }
 
     public function index(Request $request)
     {

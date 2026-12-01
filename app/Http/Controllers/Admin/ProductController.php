@@ -74,10 +74,14 @@ class ProductController extends Controller
             'old_price' => 'nullable|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'description' => 'required',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:1000',
+            'meta_keywords' => 'nullable|string|max:1000',
+            'meta_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
         $last_id = Product::orderBy('id', 'desc')->select('id')->first();
         $last_id = $last_id?$last_id->id+1:1;
-        $input = $request->except(['image','files','proSize','proColor']);
+        $input = $request->except(['image','files','proSize','proColor','meta_image']);
 
         $input['slug'] = strtolower(preg_replace('/[\/\s]+/', '-', $request->name.'-'.$last_id));
         $input['purchase_price'] = (int) $request->purchase_price;
@@ -88,6 +92,9 @@ class ProductController extends Controller
         $input['topsale'] = $request->topsale?1:0;
         $input['feature_product'] = $request->feature_product?1:0;
         $input['product_code'] = 'P' . str_pad($last_id, 4, '0', STR_PAD_LEFT);
+        if ($request->hasFile('meta_image')) {
+            $input['meta_image'] = $this->imageUpload($request->file('meta_image'), 'product', null, null);
+        }
         $save_data = Product::create($input);
 
         $sizes = array_filter((array) $request->proSize);
@@ -157,10 +164,14 @@ class ProductController extends Controller
             'old_price' => 'nullable|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'description' => 'required',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:1000',
+            'meta_keywords' => 'nullable|string|max:1000',
+            'meta_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
           
         $update_data = Product::findOrFail($request->id);
-        $input = $request->except(['image','files','proSize','proColor']);
+        $input = $request->except(['image','files','proSize','proColor','meta_image']);
         $input['slug'] = strtolower(preg_replace('/[\/\s]+/', '-', $request->name.'-'.$update_data->id));
         $input['purchase_price'] = (int) $request->purchase_price;
         $input['old_price'] = $request->filled('old_price') ? (int) $request->old_price : null;
@@ -169,6 +180,10 @@ class ProductController extends Controller
         $input['status'] = $request->status?1:0;
         $input['topsale'] = $request->topsale?1:0;
         $input['feature_product'] = $request->feature_product?1:0;
+        if ($request->hasFile('meta_image')) {
+            $this->imageDelete($update_data->meta_image);
+            $input['meta_image'] = $this->imageUpload($request->file('meta_image'), 'product', null, null);
+        }
         $update_data->update($input);
         $update_data->sizes()->sync(array_filter((array) $request->proSize));
         $update_data->colors()->sync(array_filter((array) $request->proColor));

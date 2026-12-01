@@ -31,7 +31,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="api_key" class="form-label">API key *</label>
-                <input type="text" class="form-control @error('api_key') is-invalid @enderror" name="api_key" value="{{ $steadfast->api_key}}" id="api_key" required="" />
+                <input type="text" class="form-control @error('api_key') is-invalid @enderror" name="api_key" value="{{ $steadfast->api_key}}" id="api_key" required="" placeholder="Enter API key" />
                 @error('api_key')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -43,7 +43,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="secret_key" class="form-label">Secret key *</label>
-                <input type="text" class="form-control @error('secret_key') is-invalid @enderror" name="secret_key" value="{{ $steadfast->secret_key }}" id="secret_key" required="" />
+                <input type="text" class="form-control @error('secret_key') is-invalid @enderror" name="secret_key" value="{{ $steadfast->secret_key }}" id="secret_key" required="" placeholder="Enter secret key" />
                 @error('secret_key')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -56,7 +56,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="url" class="form-label">URL *</label>
-                <input type="text" class="form-control @error('url') is-invalid @enderror" name="url" value="{{ $steadfast->url }}" id="url" required="" />
+                <input type="text" class="form-control @error('url') is-invalid @enderror" name="url" value="{{ $steadfast->url }}" id="url" required="" placeholder="https://..." />
                 @error('url')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -82,7 +82,7 @@
             <!-- col end -->
 
             <div>
-              <input type="submit" class="btn btn-success" value="Submit" />
+              <button type="submit" class="btn btn-success" /><i class="fe-check-circle me-1"></i> Submit</button>
             </div>
           </form>
         </div>
@@ -112,7 +112,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="url" class="form-label">URL *</label>
-                <input type="text" class="form-control @error('url') is-invalid @enderror" name="url" value="{{ $pathao->url}}" id="url" required="" />
+                <input type="text" class="form-control @error('url') is-invalid @enderror" name="url" value="{{ $pathao->url}}" id="url" required="" placeholder="https://..." />
                 @error('url')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -124,7 +124,7 @@
             <div class="col-sm-6">
               <div class="form-group mb-3">
                 <label for="token" class="form-label">Token *</label>
-                <input type="text" class="form-control @error('token') is-invalid @enderror" name="token" value="{{ $pathao->token}}" id="token" required="" />
+                <input type="text" class="form-control @error('token') is-invalid @enderror" name="token" value="{{ $pathao->token}}" id="token" required="" placeholder="Enter access token" />
                 @error('token')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -150,7 +150,7 @@
             <!-- col end -->
 
             <div>
-              <input type="submit" class="btn btn-success" value="Submit" />
+              <button type="submit" class="btn btn-success" /><i class="fe-check-circle me-1"></i> Submit</button>
             </div>
           </form>
         </div>

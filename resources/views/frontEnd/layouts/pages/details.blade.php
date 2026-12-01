@@ -1,27 +1,52 @@
 @extends('frontEnd.layouts.master')
-@section('title', $details->name) 
+@php
+    $pTitle = $details->meta_title ?: $details->name;
+    $pDesc = $details->meta_description ?: Str::limit(strip_tags((string) $details->description), 160);
+    $pKeywords = $details->meta_keywords ?: $details->slug;
+    $pImagePath = $details->meta_image ?: ($details->image ? $details->image->image : ($generalsetting->white_logo ?? ''));
+    $pImage = asset($pImagePath);
+@endphp
+@section('title', $pTitle)
 @push('seo')
 <meta name="app-url" content="{{ route('product', $details->slug) }}" />
 <meta name="robots" content="index, follow" />
-<meta name="description" content="{{ $details->meta_description }}" />
-<meta name="keywords" content="{{ $details->slug }}" />
+<meta name="description" content="{{ $pDesc }}" />
+<meta name="keywords" content="{{ $pKeywords }}" />
 
 <!-- Twitter Card data -->
-<meta name="twitter:card" content="product" />
-<meta name="twitter:site" content="{{ $details->name }}" />
-<meta name="twitter:title" content="{{ $details->name }}" />
-<meta name="twitter:description" content="{{ $details->meta_description }}" />
-<meta name="twitter:creator" content="gomobd.com" />
-<meta property="og:url" content="{{ route('product', $details->slug) }}" />
-<meta name="twitter:image" content="{{ asset($details->image->image) }}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="{{ $generalsetting->name ?? config('app.name') }}" />
+<meta name="twitter:title" content="{{ $pTitle }}" />
+<meta name="twitter:description" content="{{ $pDesc }}" />
+<meta name="twitter:creator" content="{{ $generalsetting->name ?? 'Online Store' }}" />
+<meta name="twitter:image" content="{{ $pImage }}" />
 
 <!-- Open Graph data -->
-<meta property="og:title" content="{{ $details->name }}" />
+<meta property="og:title" content="{{ $pTitle }}" />
 <meta property="og:type" content="product" />
 <meta property="og:url" content="{{ route('product', $details->slug) }}" />
-<meta property="og:image" content="{{ asset($details->image->image) }}" />
-<meta property="og:description" content="{{ $details->meta_description }}" />
-<meta property="og:site_name" content="{{ $details->name }}" />
+<meta property="og:image" content="{{ $pImage }}" />
+<meta property="og:description" content="{{ $pDesc }}" />
+<meta property="og:site_name" content="{{ $generalsetting->name ?? config('app.name') }}" />
+<meta property="product:price:amount" content="{{ (int) $details->new_price }}" />
+<meta property="product:price:currency" content="BDT" />
+<script type="application/ld+json">
+{
+    "@@context": "https://schema.org/",
+    "@@type": "Product",
+    "name": {!! json_encode($details->name) !!},
+    "image": [{!! json_encode($pImage) !!}],
+    "description": {!! json_encode(Str::limit(strip_tags($pDesc), 250)) !!},
+    "sku": {!! json_encode($details->product_code ?? (string) $details->id) !!},
+    "offers": {
+        "@@type": "Offer",
+        "url": {!! json_encode(route('product', $details->slug)) !!},
+        "priceCurrency": "BDT",
+        "price": {{ (int) $details->new_price }},
+        "availability": "{{ ($details->stock ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}"
+    }
+}
+</script>
 @endpush
 
 @push('css')
@@ -29,388 +54,321 @@
 @endpush
 
 @section('content')
-<div class="homeproduct main-details-page">
+<div class="homeproduct main-details-page py-3">
     <div class="container">
-        <div class="row">
-            <div class="col-sm-12">
-                <section class="product-section">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-sm-6 position-relative">
-                                @if($details->old_price)
-                                <div class="product-details-discount-badge">
-                                    <div class="sale-badge">
-                                        <div class="sale-badge-inner">
-                                            <div class="sale-badge-box">
-                                                <span class="sale-badge-text">
-                                                    <p> @php $discount=(((($details->old_price)-($details->new_price))*100) / ($details->old_price)) @endphp {{ number_format($discount, 0) }}%</p>
-                                                    ছাড়
-                                                </span>
+        <div class="sc-detail-main-card">
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-5 col-md-6">
+                    <div class="sc-gallery-wrap">
+                        @if($details->old_price && $details->old_price > $details->new_price)
+                        @php $discount = round((($details->old_price - $details->new_price) * 100) / $details->old_price); @endphp
+                        <span class="sc-detail-discount-pill">-{{ $discount }}% {{ gh_t('OFF') }}</span>
+                        @endif
+
+                        <div class="sc-gallery-stage">
+                            <div class="details_slider owl-carousel">
+                                @foreach ($details->images as $value)
+                                    <div class="dimage_item">
+                                        <img src="{{ \App\Helpers\MediaHelper::url($value->image) }}" alt="{{ $details->name }}" class="block__pic" />
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        @if($details->images->count() > 1)
+                        <div class="sc-thumb-strip indicator_thumb">
+                            @foreach ($details->images as $key => $image)
+                                <button type="button" class="indicator-item {{ $key === 0 ? 'is-active' : '' }}" data-id="{{ $key }}" aria-label="View image {{ $key + 1 }}">
+                                    <img src="{{ \App\Helpers\MediaHelper::url($image->image) }}" alt="{{ $details->name }} thumbnail {{ $key + 1 }}" />
+                                </button>
+                            @endforeach
+                        </div>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="col-lg-7 col-md-6">
+                    <div class="details_right sc-detail-info">
+                        <div class="breadcrumb mb-2">
+                            <ul>
+                                <li><a href="{{ url('/') }}">{{ gh_t('Home') }}</a></li>
+                                <li><span>/</span></li>
+                                <li><a href="{{ url('/category/' . $details->category->slug) }}">{{ $details->category->name }}</a></li>
+                                @if ($details->subcategory)
+                                    <li><span>/</span></li>
+                                    <li><a href="{{ url('/subcategory/' . $details->subcategory->slug) }}">{{ $details->subcategory->subcategoryName }}</a></li>
+                                @endif
+                                @if ($details->childcategory)
+                                    <li><span>/</span></li>
+                                    <li><a href="{{ url('/products/' . $details->childcategory->slug) }}">{{ $details->childcategory->childcategoryName }}</a></li>
+                                @endif
+                            </ul>
+                        </div>
+
+                        <div class="product">
+                            <div class="product-cart">
+                                <h1 class="name sc-detail-title">{{ $details->name }}</h1>
+
+                                <div class="sc-detail-price-row">
+                                    <span class="sc-price-now">{{ gh_price($details->new_price) }}</span>
+                                    @if ($details->old_price && $details->old_price > $details->new_price)
+                                        <del class="sc-price-old">{{ gh_price($details->old_price) }}</del>
+                                        <span class="sc-price-save-tag">-{{ round((($details->old_price - $details->new_price) * 100) / $details->old_price) }}% {{ gh_t('OFF') }}</span>
+                                    @endif
+                                </div>
+
+                                <div class="details-ratting-wrapper sc-detail-rating-row">
+                                    @php
+                                        $averageRating = $reviews->avg('ratting') ?? 0;
+                                        $filledStars = floor($averageRating);
+                                        $hasHalf = ($averageRating - $filledStars) >= 0.5;
+                                        $emptyStars = 5 - $filledStars - ($hasHalf ? 1 : 0);
+                                    @endphp
+                                    <div class="sc-stars-group">
+                                        @for ($i = 1; $i <= $filledStars; $i++)
+                                            <i class="fas fa-star"></i>
+                                        @endfor
+                                        @if ($hasHalf)
+                                            <i class="far fa-star-half-alt"></i>
+                                        @endif
+                                        @for ($i = 1; $i <= $emptyStars; $i++)
+                                            <i class="far fa-star"></i>
+                                        @endfor
+                                        <span>{{ number_format((float) $averageRating, 1) }}/5</span>
+                                    </div>
+                                    <a class="all-reviews-button js-open-reviews-tab" href="#scDetailTabs">{{ gh_t('See Reviews') }} ({{ $reviews->count() }})</a>
+                                    @if($details->product_code)
+                                    <span class="sc-sku-chip">{{ gh_t('Product Code') }}: <strong>{{ $details->product_code }}</strong></span>
+                                    @endif
+                                </div>
+
+                                <form action="{{ route('cart.store') }}" method="POST" name="formName">
+                                    @csrf
+                                    <input type="hidden" name="id" value="{{ $details->id }}" />
+                                    @if ($productcolors->count() > 0)
+                                    <div class="pro-color w-100">
+                                        <div class="color_inner">
+                                            <p>{{ gh_t('Color') }}:</p>
+                                            <div class="size-container">
+                                                <div class="selector">
+                                                    @foreach ($productcolors as $procolor)
+                                                        <div class="selector-item">
+                                                            <input type="radio"
+                                                                id="fc-option{{ $procolor->id }}"
+                                                                value="{{ $procolor->color ? $procolor->color->colorName : '' }}"
+                                                                name="product_color"
+                                                                class="selector-item_radio emptyalert"
+                                                                required />
+                                                            <label for="fc-option{{ $procolor->id }}"
+                                                                style="background-color: {{ $procolor->color ? $procolor->color->color : '' }}"
+                                                                class="selector-item_label">
+                                                                <span>
+                                                                    <img src="{{ asset('public/frontEnd/images') }}/check-icon.svg" alt="Checked Icon" />
+                                                                </span>
+                                                            </label>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                @endif
-                                <div class="details_slider owl-carousel">
-                                    @foreach ($details->images as $value)
-                                        <div class="dimage_item">
-                                            <img src="{{ asset($value->image) }}" class="block__pic" />
+                                    @endif
+
+                                    @if ($productsizes->count() > 0)
+                                    <div class="pro-size w-100">
+                                        <div class="size_inner">
+                                            <p>{{ gh_t('Size') }}: <span class="attibute-name"></span></p>
+                                            <div class="size-container">
+                                                <div class="selector">
+                                                    @foreach ($productsizes as $prosize)
+                                                        <div class="selector-item">
+                                                            <input type="radio"
+                                                                id="f-option{{ $prosize->id }}"
+                                                                value="{{ $prosize->size ? $prosize->size->sizeName : '' }}"
+                                                                name="product_size"
+                                                                class="selector-item_radio emptyalert"
+                                                                required />
+                                                            <label for="f-option{{ $prosize->id }}"
+                                                                class="selector-item_label">{{ $prosize->size ? $prosize->size->sizeName : '' }}</label>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
                                         </div>
-                                    @endforeach
-                                </div>
-                                <div
-                                    class="indicator_thumb @if ($details->images->count() > 4) thumb_slider owl-carousel @endif">
-                                    @foreach ($details->images as $key => $image)
-                                        <div class="indicator-item" data-id="{{ $key }}">
-                                            <img src="{{ asset($image->image) }}" />
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="details_right">
-                                    <div class="breadcrumb">
-                                        <ul>
-                                            <li><a href="{{ url('/') }}">Home</a></li>
-                                            <li><span>/</span></li>
-                                            <li><a
-                                                    href="{{ url('/category/' . $details->category->slug) }}">{{ $details->category->name }}</a>
-                                            </li>
-                                            @if ($details->subcategory)
-                                                <li><span>/</span></li>
-                                                <li><a
-                                                        href="#">{{ $details->subcategory ? $details->subcategory->subcategoryName : '' }}</a>
-                                                </li>
-                                                @endif @if ($details->childcategory)
-                                                    <li><span>/</span></li>
-                                                    <li><a
-                                                            href="#">{{ $details->childcategory->childcategoryName }}</a>
-                                                    </li>
-                                                @endif
-                                        </ul>
+                                    </div>
+                                    @endif
+
+                                    <div class="sc-detail-meta-strip">
+                                        @if ($details->pro_unit)
+                                            <span><strong>{{ gh_t('Unit') }}:</strong> {{ $details->pro_unit }}</span>
+                                            <input type="hidden" name="pro_unit" value="{{ $details->pro_unit }}" />
+                                        @endif
+                                        <span><strong>{{ gh_t('Brand') }}:</strong> {{ $details->brand ? $details->brand->name : 'N/A' }}</span>
+                                        <span><strong>Stock:</strong> {{ (int) ($details->stock ?? 0) > 0 ? $details->stock . ' Available' : 'Out of Stock' }}</span>
                                     </div>
 
-                                    <div class="product">
-                                        <div class="product-cart">
-                                            <p class="name">{{ $details->name }}</p>
-                                            <p class="details-price">
-                                                @if ($details->old_price)
-                                                    <del>৳{{ $details->old_price }}</del>
-                                                @endif ৳{{ $details->new_price }}
-                                            </p>
-                                            <div class="details-ratting-wrapper">
-                                            @php
-                                                $averageRating = $reviews->avg('ratting');
-                                                $filledStars = floor($averageRating);
-                                                $emptyStars = 5 - $filledStars;
-                                            @endphp
-                                            
-                                            @if ($averageRating >= 0 && $averageRating <= 5)
-                                                @for ($i = 1; $i <= $filledStars; $i++)
-                                                    <i class="fas fa-star"></i>
-                                                @endfor
-                                            
-                                                @if ($averageRating == $filledStars)
-                                                    {{-- If averageRating is an integer, don't display half star --}}
-                                                @else
-                                                    <i class="far fa-star-half-alt"></i>
-                                                @endif
-                                            
-                                                @for ($i = 1; $i <= $emptyStars; $i++)
-                                                    <i class="far fa-star"></i>
-                                                @endfor
-                                            
-                                                <span>{{ number_format($averageRating, 2) }}/5</span>
-                                            @else
-                                                <span>Invalid rating range</span>
-                                            @endif
-                                            <a class="all-reviews-button" href="#writeReview">See Reviews</a>
+                                    <div class="sc-detail-actions">
+                                        <div class="qty-cart">
+                                            <div class="quantity">
+                                                <span class="minus">-</span>
+                                                <input type="text" name="qty" value="1" placeholder="{{ gh_t('Qty') }}" />
+                                                <span class="plus">+</span>
                                             </div>
-                                            <div class="product-code">
-                                                <p><span>প্রোডাক্ট কোড : </span>{{ $details->product_code }}</p>
+                                        </div>
+                                        <button type="submit" class="btn add_cart_btn sc-btn-cart" onclick="return sendSuccess();" name="add_cart" value="1">
+                                            <i class="fa-solid fa-cart-plus me-1"></i> {{ gh_t('Add to Cart') }}
+                                        </button>
+                                        <button type="submit" class="btn order_now_btn sc-btn-order" onclick="return sendSuccess();" name="order_now" value="1">
+                                            <i class="fa-solid fa-bag-shopping me-1"></i> {{ gh_t('Order Now') }}
+                                        </button>
+                                    </div>
+
+                                    @if(!empty($contact->hotline) || !empty($contact->phone))
+                                    <div class="mt-3">
+                                        <a class="btn btn-success w-100 call_now_btn" href="tel:{{ $contact->hotline ?: $contact->phone }}">
+                                            <i class="fa fa-phone-square me-1"></i>
+                                            {{ gh_t('Contact Us') }}: {{ $contact->hotline ?: $contact->phone }}
+                                        </a>
+                                    </div>
+                                    @endif
+
+                                    @if($shippingcharge->isNotEmpty())
+                                    <div class="mt-3 sc-shipping-notice">
+                                        <div class="sc-shipping-info-box">
+                                            <i class="fa-solid fa-truck-fast"></i>
+                                            <div>
+                                                @foreach ($shippingcharge as $value)
+                                                    <span>{{ $value->name }}</span>
+                                                @endforeach
                                             </div>
-                                            <form action="{{ route('cart.store') }}" method="POST" name="formName">
+                                        </div>
+                                    </div>
+                                    @endif
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="pro_details_area pb-4" id="scDetailTabs">
+    <div class="container">
+        <div class="sc-detail-tabs-card">
+            <ul class="nav sc-detail-nav-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-desc-btn" data-bs-toggle="tab" data-bs-target="#tab-desc-pane" type="button" role="tab" aria-controls="tab-desc-pane" aria-selected="true">
+                        <i class="fa-regular fa-file-lines"></i> {{ gh_t('Description') }}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-reviews-btn" data-bs-toggle="tab" data-bs-target="#tab-reviews-pane" type="button" role="tab" aria-controls="tab-reviews-pane" aria-selected="false">
+                        <i class="fa-regular fa-star"></i> {{ gh_t('Reviews') }} <span class="sc-tab-count">{{ $reviews->count() }}</span>
+                    </button>
+                </li>
+                @if(!empty($details->pro_video))
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-video-btn" data-bs-toggle="tab" data-bs-target="#tab-video-pane" type="button" role="tab" aria-controls="tab-video-pane" aria-selected="false">
+                        <i class="fa-brands fa-youtube"></i> {{ gh_t('Product Video') }}
+                    </button>
+                </li>
+                @endif
+            </ul>
+
+            <div class="tab-content sc-detail-tab-body">
+                <div class="tab-pane fade show active" id="tab-desc-pane" role="tabpanel" aria-labelledby="tab-desc-btn" tabindex="0">
+                    <div class="sc-desc-prose">
+                        {!! \App\Helpers\HtmlSanitizer::clean($details->description) !!}
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-reviews-pane" role="tabpanel" aria-labelledby="tab-reviews-btn" tabindex="0">
+                    <div id="writeReview">
+                        <div class="sc-reviews-head">
+                            <div>
+                                <h2 class="mb-1">{{ gh_t('Reviews') }} ({{ $reviews->count() }})</h2>
+                                <p class="text-muted mb-0">Verified feedback and ratings from customers.</p>
+                            </div>
+                            <button type="button" class="details-action-btn question-btn btn-overlay" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                                <i class="fa-regular fa-pen-to-square me-1"></i> {{ gh_t('Write a review') }}
+                            </button>
+                        </div>
+
+                        @if ($reviews->count() > 0)
+                            <div class="row g-3 mt-1">
+                                @foreach ($reviews as $review)
+                                    <div class="col-md-6">
+                                        <div class="review-card h-100">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <p class="reviewer_name mb-0"><i data-feather="message-square"></i> {{ $review->name }}</p>
+                                                <small class="text-muted">{{ $review->created_at->format('d M Y') }}</small>
+                                            </div>
+                                            <p class="review_star mb-2">{!! str_repeat('<i class="fa-solid fa-star"></i>', (int) $review->ratting) !!}</p>
+                                            <p class="review_content mb-0">{{ $review->review }}</p>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="empty-content py-4">
+                                <span class="sc-empty-emoji mb-2" aria-hidden="true">😔</span>
+                                <p class="empty-text mb-0">This product has no reviews yet. Be the first one to write a review.</p>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h1 class="modal-title fs-5" id="exampleModalLabel">{{ gh_t('Write a review') }}</h1>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="insert-review">
+                                        @if (Auth::guard('customer')->user())
+                                            <form action="{{ route('customer.review') }}" id="review-form" method="POST">
                                                 @csrf
-                                                <input type="hidden" name="id" value="{{ $details->id }}" />
-                                                @if ($productcolors->count() > 0)
-                                                    <div class="pro-color" style="width: 100%;">
-                                                        <div class="color_inner">
-                                                            <p>Color -</p>
-                                                            <div class="size-container">
-                                                                <div class="selector">
-                                                                    @foreach ($productcolors as $procolor)
-                                                                        <div class="selector-item">
-                                                                            <input type="radio"
-                                                                                id="fc-option{{ $procolor->id }}"
-                                                                                value="{{ $procolor->color ? $procolor->color->colorName : '' }}"
-                                                                                name="product_color"
-                                                                                class="selector-item_radio emptyalert"
-                                                                                required />
-                                                                            <label for="fc-option{{ $procolor->id }}"
-                                                                                style="background-color: {{ $procolor->color ? $procolor->color->color : '' }}"
-                                                                                class="selector-item_label">
-                                                                                <span>
-                                                                                    <img src="{{ asset('public/frontEnd/images') }}/check-icon.svg"
-                                                                                        alt="Checked Icon" />
-                                                                                </span>
-                                                                            </label>
-                                                                        </div>
-                                                                    @endforeach
-                                                                </div>
-                                                            </div>
-                                                        </div>
+                                                <input type="hidden" name="product_id" value="{{ $details->id }}">
+                                                <div class="fz-12 mb-2">
+                                                    <div class="rating">
+                                                        <label title="Excellent">☆<input required type="radio" name="ratting" value="5" /></label>
+                                                        <label title="Best">☆<input required type="radio" name="ratting" value="4" /></label>
+                                                        <label title="Better">☆<input required type="radio" name="ratting" value="3" /></label>
+                                                        <label title="Very Good">☆<input required type="radio" name="ratting" value="2" /></label>
+                                                        <label title="Good">☆<input required type="radio" name="ratting" value="1" /></label>
                                                     </div>
-                                                    @endif @if ($productsizes->count() > 0)
-                                                        <div class="pro-size" style="width: 100%;">
-                                                            <div class="size_inner">
-                                                                <p>Size - <span class="attibute-name"></span></p>
-                                                                <div class="size-container">
-                                                                    <div class="selector">
-                                                                        @foreach ($productsizes as $prosize)
-                                                                            <div class="selector-item">
-                                                                                <input type="radio"
-                                                                                    id="f-option{{ $prosize->id }}"
-                                                                                    value="{{ $prosize->size ? $prosize->size->sizeName : '' }}"
-                                                                                    name="product_size"
-                                                                                    class="selector-item_radio emptyalert"
-                                                                                    required />
-                                                                                <label
-                                                                                    for="f-option{{ $prosize->id }}"
-                                                                                    class="selector-item_label">{{ $prosize->size ? $prosize->size->sizeName : '' }}</label>
-                                                                            </div>
-                                                                        @endforeach
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        @endif
-                                                        @if ($details->pro_unit)
-                                                            <div class="pro_unig">
-                                                                <label>Unit: {{ $details->pro_unit }}</label>
-                                                                <input type="hidden" name="pro_unit"
-                                                                    value="{{ $details->pro_unit }}" />
-                                                            </div>
-                                                        @endif
-                                                        <div class="pro_brand">
-                                                            <p>Brand :
-                                                                {{ $details->brand ? $details->brand->name : 'N/A' }}
-                                                            </p>
-                                                        </div>
-
-                                                        <div class="row">
-                                                            <div class="qty-cart col-sm-12">
-                                                                <div class="quantity">
-                                                                    <span class="minus">-</span>
-                                                                    <input type="text" name="qty"
-                                                                        value="1" />
-                                                                    <span class="plus">+</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="d-flex single_product col-sm-12">
-                                                                <input type="submit" class="btn px-4 add_cart_btn"
-                                                                    onclick="return sendSuccess();" name="add_cart"
-                                                                    value="কার্টে যোগ করুন " />
-
-                                                                <input type="submit"
-                                                                    class="btn px-4 order_now_btn order_now_btn_m"
-                                                                    onclick="return sendSuccess();" name="order_now"
-                                                                    value="অর্ডার করুন" />
-                                                            </div>
-                                                        </div>
-                                                        <div class="mt-md-2 mt-2">
-                                                            <h4 class="font-weight-bold">
-                                                                <a class="btn btn-success w-100 call_now_btn"
-                                                                    href="tel: {{ $contact->hotline }}">
-                                                                    <i class="fa fa-phone-square"></i>
-                                                                    {{ $contact->hotline }}
-                                                                </a>
-                                                            </h4>
-                                                        </div>
-                                                        <div class="mt-md-2 mt-2">
-                                                            <div class="del_charge_area">
-                                                                <div class="alert alert-info text-xs">
-                                                                    <div class="flext_area">
-                                                                        <i class="fa-solid fa-cubes"></i>
-                                                                        <div>
-
-                                                                            @foreach ($shippingcharge as $key => $value)
-                                                                                <span>{{ $value->name }} <br /></span>
-                                                                            @endforeach
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
+                                                </div>
+                                                <div class="form-group mb-3">
+                                                    <label for="message-text" class="col-form-label">{{ gh_t('Message') }}:</label>
+                                                    <textarea required class="form-control radius-lg" name="review" id="message-text" placeholder="Write customer review here..."></textarea>
+                                                </div>
+                                                <button class="details-review-button" type="submit"><i class="fa-solid fa-check-circle me-1"></i> Submit Review</button>
                                             </form>
-
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="description-nav-wrapper">
-    <div class="container">
-        <div class="row">
-
-            <div class="col-sm-12">
-                <div class="description-nav">
-                    <ul class="desc-nav-ul">
-                        {{-- <li class="active">
-                            <a href="#specification" target="_self">Specification</a>
-                        </li> --}}
-                        <li>
-                            <a href="#description" target="_self">Description</a>
-                        </li>
-                        {{-- <li>
-                            <a href="#question" target="_self">Questions (0)</a>
-                        </li> --}}
-                        <li>
-                            <a href="#writeReview" target="_self">Reviews ({{ $reviews->count() }}) </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<section class="pro_details_area">
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-8">
-                <div class="description tab-content details-action-box" id="description">
-                    <h2>বিস্তারিত</h2>
-                    <p>{!! $details->description !!}</p>
-                </div>
-                <div class="tab-content details-action-box" id="writeReview">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="section-head">
-                                    <div class="title">
-                                        <h2>Reviews ({{ $reviews->count() }})</h2>
-                                        <p>Get specific details about this product from customers who own it.</p>
-                                    </div>
-                                    <div class="action">
-                                        <div>
-                                            <button type="button" class="details-action-btn question-btn btn-overlay"
-                                                data-bs-toggle="modal" data-bs-target="#exampleModal">
-                                                Write a review
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                @if ($reviews->count() > 0)
-                                    <div class="customer-review">
-                                        <div class="row">
-                                            @foreach ($reviews as $key => $review)
-                                                <div class="col-sm-12 col-12">
-                                                    <div class="review-card">
-                                                        <p class="reviewer_name"><i data-feather="message-square"></i>
-                                                            {{ $review->name }}</p>
-                                                        <p class="review_data">{{ $review->created_at->format('d-m-Y') }}</p>
-                                                        <p class="review_star">{!! str_repeat('<i class="fa-solid fa-star"></i>', $review->ratting) !!}</p>
-                                                        <p class="review_content">{{ $review->review }}</p>
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="empty-content">
-                                        <i class="fa fa-clipboard-list"></i>
-                                        <p class="empty-text">This product has no reviews yet. Be the first one to write a review.</p>
-                                    </div>
-                                @endif
-                                <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel"
-                                    aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h1 class="modal-title fs-5" id="exampleModalLabel">Your review</h1>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                    aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="insert-review">
-                                                    @if (Auth::guard('customer')->user())
-                                                        <form action="{{ route('customer.review') }}" id="review-form"
-                                                            method="POST">
-                                                            @csrf
-                                                            <input type="hidden" name="product_id" value="{{ $details->id }}">
-                                                            <div class="fz-12 mb-2">
-                                                                <div class="rating">
-                                                                    <label title="Excelent">
-                                                                        ☆
-                                                                        <input required type="radio" name="ratting"
-                                                                            value="5" />
-                                                                    </label>
-                                                                    <label title="Best">
-                                                                        ☆
-                                                                        <input required type="radio" name="ratting"
-                                                                            value="4" />
-                                                                    </label>
-                                                                    <label title="Better">
-                                                                        ☆
-                                                                        <input required type="radio" name="ratting"
-                                                                            value="3" />
-                                                                    </label>
-                                                                    <label title="Very Good">
-                                                                        ☆
-                                                                        <input required type="radio" name="ratting"
-                                                                            value="2" />
-                                                                    </label>
-                                                                    <label title="Good">
-                                                                        ☆
-                                                                        <input required type="radio" name="ratting"
-                                                                            value="1" />
-                                                                    </label>
-                                                                </div>
-                                                            </div>
-                
-                                                            <div class="form-group">
-                                                                <label for="message-text" class="col-form-label">Message:</label>
-                                                                <textarea required class="form-control radius-lg" name="review" id="message-text"></textarea>
-                                                                <span id="validation-message" style="color: red;"></span>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <button class="details-review-button" type="submit">Submit
-                                                                    Review</button>
-                                                            </div>
-                
-                                                        </form>
-                                                    @else
-                                                        <a class="customer-login-redirect" href="{{ route('customer.login') }}">Login
-                                                            to Post
-                                                            Your Review</a>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
+                                        @else
+                                            <a class="customer-login-redirect" href="{{ route('customer.login') }}">{{ gh_t('Login') }}</a>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="pro_vide">
-                    <h2>ভিডিও</h2>
-                    <iframe width="100%" height="315"
-                        src="https://www.youtube.com/embed/{{ $details->pro_video }}" title="YouTube video player"
-                        frameborder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowfullscreen></iframe>
+
+                @if(!empty($details->pro_video))
+                <div class="tab-pane fade" id="tab-video-pane" role="tabpanel" aria-labelledby="tab-video-btn" tabindex="0">
+                    <div class="sc-video-frame-wrap">
+                        <div class="ratio ratio-16x9">
+                            <iframe src="https://www.youtube.com/embed/{{ $details->pro_video }}"
+                                    title="{{ $details->name }}"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen></iframe>
+                        </div>
+                    </div>
                 </div>
+                @endif
             </div>
         </div>
     </div>
@@ -420,72 +378,14 @@
     <div class="container">
         <div class="row">
             <div class="related-title">
-                <h5>Related Product</h5>
+                <h5>{{ gh_t('Related Product') }}</h5>
             </div>
         </div>
         <div class="row">
             <div class="col-sm-12">
-                <div class="product-inner owl-carousel related_slider">
+                <div class="product_sliders">
                     @foreach ($products as $key => $value)
-                        <div class="product_item wist_item wow fadeInDown" data-wow-duration="1.5s"
-                            data-wow-delay="0.{{ $key }}s">
-                            <div class="product_item_inner">
-                                @if($value->old_price)
-                                <div class="sale-badge">
-                                    <div class="sale-badge-inner">
-                                        <div class="sale-badge-box">
-                                            <span class="sale-badge-text">
-                                                <p>@php 
-                                                $discount=(((($value->old_price)-($value->new_price))*100) / ($value->old_price)) 
-                                                @endphp 
-                                                {{ number_format($discount, 0) }}%</p>
-                                                ছাড়
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                                @endif
-                                <div class="pro_img">
-                                    <a href="{{ route('product', $value->slug) }}">
-                                        <img src="{{ asset($value->image ? $value->image->image : '') }}"
-                                            alt="{{ $value->name }}" />
-                                    </a>
-                                </div>
-                                <div class="pro_des">
-                                    <div class="pro_name">
-                                        <a
-                                            href="{{ route('product', $value->slug) }}">{{ Str::limit($value->name, 80) }}</a>
-                                    </div>
-                                    <div class="pro_price">
-                                        <p>
-                                            <del>৳ {{ $value->old_price }}</del>
-                                            ৳ {{ $value->new_price }} @if ($value->old_price)
-                                            @endif
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            @if (!$value->prosizes->isEmpty() || !$value->procolors->isEmpty())
-                                <div class="pro_btn">
-                                   
-                                    <div class="cart_btn order_button">
-                                        <a href="{{ route('product', $value->slug) }}"
-                                            class="addcartbutton">অর্ডার</a>
-                                    </div>
-                                </div>
-                            @else
-                                <div class="pro_btn">
-                                  
-                                    <form action="{{ route('cart.store') }}" method="POST">
-                                        @csrf
-                                        <input type="hidden" name="id" value="{{ $value->id }}" />
-                                        <input type="hidden" name="qty" value="1" />
-                                        <button type="submit">অর্ডার</button>
-                                    </form>
-                                </div>
-                            @endif
-                        </div>
+                        @include('frontEnd.layouts.partials.product_card', ['value' => $value, 'eager' => false])
                     @endforeach
                 </div>
             </div>
@@ -500,100 +400,95 @@
 
 <script>
     $(document).ready(function() {
-        $(".details_slider").owlCarousel({
-            margin: 15,
-            items: 1,
-            loop: true,
-            dots: false,
-            autoplay: true,
-            autoplayTimeout: 6000,
-            autoplayHoverPause: true,
-        });
+        var $detailSlider = $(".details_slider");
+        if ($detailSlider.find(".dimage_item").length > 1) {
+            $detailSlider.owlCarousel({
+                margin: 0,
+                items: 1,
+                loop: true,
+                dots: true,
+                nav: true,
+                autoplay: false,
+                navText: ["<i class='fa-solid fa-angle-left'></i>", "<i class='fa-solid fa-angle-right'></i>"],
+            });
+            $detailSlider.on("changed.owl.carousel", function(e) {
+                var idx = e.relatedTarget.relative(e.item.index);
+                $(".indicator-item").removeClass("is-active").filter('[data-id="' + idx + '"]').addClass("is-active");
+            });
+        } else {
+            $detailSlider.removeClass("owl-carousel");
+        }
+
         $(".indicator-item").on("click", function() {
-            var slideIndex = $(this).data("id");
-            $(".details_slider").trigger("to.owl.carousel", slideIndex);
+            var slideIndex = parseInt($(this).data("id"), 10) || 0;
+            $(".indicator-item").removeClass("is-active");
+            $(this).addClass("is-active");
+            $detailSlider.trigger("to.owl.carousel", [slideIndex, 250, true]);
+        });
+
+        $(".js-open-reviews-tab").on("click", function(e) {
+            e.preventDefault();
+            var tabTrigger = document.getElementById("tab-reviews-btn");
+            if (tabTrigger && typeof bootstrap !== "undefined") {
+                bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+            } else if (tabTrigger) {
+                tabTrigger.click();
+            }
+            var target = document.getElementById("scDetailTabs");
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
         });
     });
 </script>
 <!--Data Layer Start-->
+@php
+    $detailCurr = gh_currency_code();
+    $detailId = (string) $details->id;
+    $detailName = $details->name;
+    $detailBrand = $details->brand ? $details->brand->name : '';
+    $detailCategory = $details->category ? $details->category->name : '';
+    $detailVariant = $details->pro_unit ?? '';
+@endphp
 <script type="text/javascript">
-    window.dataLayer = window.dataLayer || [];
-    dataLayer.push({
-        ecommerce: null
-    });
-    dataLayer.push({
-        event: "view_item",
-        ecommerce: {
-            items: [{
-                item_name: "{{ $details->name }}",
-                item_id: "{{ $details->id }}",
-                price: "{{ $details->new_price }}",
-                item_brand: "{{ $details->brand?$details->brand->name:'' }}",
-                item_category: "{{ $details->category->name }}",
-                item_variant: "{{ $details->pro_unit }}",
-                currency: "BDT",
-                quantity: {{ $details->stock ?? 0 }}
-            }],
-            impression: [
-                @foreach ($products as $value)
-                    {
-                        item_name: "{{ $value->name }}",
-                        item_id: "{{ $value->id }}",
-                        price: "{{ $value->new_price }}",
-                        item_brand: "{{ $details->brand?$details->brand->name:'' }}",
-                        item_category: "{{ $value->category ? $value->category->name : '' }}",
-                        item_variant: "{{ $value->pro_unit }}",
-                        currency: "BDT",
-                        quantity: {{ $value->stock ?? 0 }}
-                    },
-                @endforeach
-            ]
-        }
-    });
-</script>
-<script type="text/javascript">
-    $(document).ready(function() {
-        $('#add_to_cart').click(function() {
-            gtag("event", "add_to_cart", {
-                currency: "BDT",
-                value: "1.5",
-                items: [
-                    @foreach (Cart::instance('shopping')->content() as $cartInfo)
-                        {
-                            item_id: "{{$details->id}}",
-                            item_name: "{{$details->name}}",
-                            price: "{{$details->new_price}}",
-                            currency: "BDT",
-                            quantity: {{ $cartInfo->qty ?? 0 }}
-                        },
-                    @endforeach
-                ]
-            });
-        });
-    });
-</script>
-<script type="text/javascript">
-    $(document).ready(function() {
-        $('#order_now').click(function() {
-            gtag("event", "add_to_cart", {
-                currency: "BDT",
-                value: "1.5",
-                items: [
-                    @foreach (Cart::instance('shopping')->content() as $cartInfo)
-                        {
-                            item_id: "{{$details->id}}",
-                            item_name: "{{$details->name}}",
-                            price: "{{$details->new_price}}",
-                            currency: "BDT",
-                            quantity: {{ $cartInfo->qty ?? 0 }}
-                        },
-                    @endforeach
-                ]
-            });
-        });
-    });
-</script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var detailCurr = @json($detailCurr);
+        var detailItem = {
+            item_id: @json($detailId),
+            item_name: @json($detailName),
+            price: {{ gh_convert($details->new_price) }},
+            item_brand: @json($detailBrand),
+            item_category: @json($detailCategory),
+            item_variant: @json($detailVariant),
+            currency: detailCurr,
+            quantity: 1
+        };
 
+        if (typeof window.scTrack === "function") {
+            window.scTrack("view_item", {
+                currency: detailCurr,
+                value: detailItem.price,
+                items: [detailItem]
+            });
+        }
+
+        $('input[name="add_cart"], input[name="order_now"]').on("click", function() {
+            var qty = Math.max(1, parseInt($('form[name="formName"] input[name="qty"]').val() || "1", 10) || 1);
+            var sizeVal = $('form[name="formName"] input[name="product_size"]:checked').val() || '';
+            var colorVal = $('form[name="formName"] input[name="product_color"]:checked').val() || '';
+            if (typeof window.scTrack === "function") {
+                window.scTrack("add_to_cart", {
+                    currency: detailCurr,
+                    value: detailItem.price * qty,
+                    items: [Object.assign({}, detailItem, {
+                        quantity: qty,
+                        item_variant: [sizeVal, colorVal, detailItem.item_variant].filter(Boolean).join(" / ")
+                    })]
+                });
+            }
+        });
+    });
+</script>
 <!-- Data Layer End-->
 <script>
     $(document).ready(function() {
@@ -647,21 +542,19 @@
 
 <script>
     function sendSuccess() {
-        // size validation
-        size = document.forms["formName"]["product_size"].value;
-        if (size != "") {
-            // access
-        } else {
+        var form = document.forms["formName"];
+        if (!form) return true;
+        var sizeInputs = form.elements["product_size"];
+        if (sizeInputs && !form.querySelector('input[name="product_size"]:checked')) {
             toastr.warning("Please select any size");
             return false;
         }
-        color = document.forms["formName"]["product_color"].value;
-        if (color != "") {
-            // access
-        } else {
+        var colorInputs = form.elements["product_color"];
+        if (colorInputs && !form.querySelector('input[name="product_color"]:checked')) {
             toastr.error("Please select any color");
             return false;
         }
+        return true;
     }
 </script>
 <script>

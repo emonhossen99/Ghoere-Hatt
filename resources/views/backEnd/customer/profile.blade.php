@@ -10,7 +10,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('customers.index')}}" class="btn btn-primary rounded-pill">Customer List</a>
+                    <a href="{{route('customers.index')}}" class="btn btn-primary rounded-pill"><i class="fe-check-circle me-1"></i> Customer List</a>
                     <form method="post" action="{{route('customers.adminlog')}}" class="d-inline" target="_blank">
                         @csrf
                     <input type="hidden" value="{{$profile->id}}" name="hidden_id">        
@@ -104,7 +104,7 @@
                                         <td>{{$value->invoice_id}}</td>
                                         <td>{{$value->shipping?$value->shipping->name:''}}</td>
                                         <td>{{date('d-m-Y', strtotime($value->created_at))}} ,{{date('h:i a', strtotime($value->created_at))}}</td>
-                                        <td>৳{{$value->amount}}</td>
+                                        <td>{{ gh_price($value->amount, false) }}</td>
                                          <td>{{$value->status?$value->status->name:''}}</td>
                                     </tr>
                                     @endforeach

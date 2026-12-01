@@ -3,78 +3,96 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\GoogleTagManager;
+use App\Providers\AppServiceProvider;
+use Illuminate\Http\Request;
 use Toastr;
 
 class TagManagerController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Admin');
+    }
+
     public function index(Request $request)
     {
-        $data = GoogleTagManager::orderBy('id','DESC')->get();
-        return view('backEnd.tagmanager.index',compact('data'));
+        $data = GoogleTagManager::orderBy('id', 'DESC')->get();
+        return view('backEnd.tagmanager.index', compact('data'));
     }
-    
+
     public function create()
     {
         return view('backEnd.tagmanager.create');
     }
-    
+
     public function store(Request $request)
     {
         $this->validate($request, [
-            'code' => 'required',
+            'code' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
         ]);
-        $input = $request->all();
-        $input['status'] = $request->status ? 1 : 0;
-        GoogleTagManager::create($input);
-        Toastr::success('Success','Data insert successfully');
+
+        $normalizedCode = preg_replace('/^GTM-/i', '', trim((string) $request->code));
+
+        GoogleTagManager::create([
+            'code' => $normalizedCode,
+            'status' => $request->status ? 1 : 0,
+        ]);
+        AppServiceProvider::clearSiteCache();
+        Toastr::success('Data insert successfully', 'Success');
         return redirect()->route('tagmanagers.index');
     }
-    
+
     public function edit($id)
     {
-        $edit_data = GoogleTagManager::find($id);
-        return view('backEnd.tagmanager.edit',compact('edit_data'));
+        $edit_data = GoogleTagManager::findOrFail($id);
+        return view('backEnd.tagmanager.edit', compact('edit_data'));
     }
-    
+
     public function update(Request $request)
     {
         $this->validate($request, [
-            'code' => 'required',
+            'code' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
         ]);
-        $update_data = GoogleTagManager::find($request->id);
-        $input = $request->all();
-        $input['status'] = $request->status?1:0;
-        $update_data->update($input);
 
-        Toastr::success('Success','Data update successfully');
+        $normalizedCode = preg_replace('/^GTM-/i', '', trim((string) $request->code));
+
+        $update_data = GoogleTagManager::findOrFail($request->id);
+        $update_data->update([
+            'code' => $normalizedCode,
+            'status' => $request->status ? 1 : 0,
+        ]);
+        AppServiceProvider::clearSiteCache();
+
+        Toastr::success('Data update successfully', 'Success');
         return redirect()->route('tagmanagers.index');
     }
- 
+
     public function inactive(Request $request)
     {
-        $inactive = GoogleTagManager::find($request->hidden_id);
+        $inactive = GoogleTagManager::findOrFail($request->hidden_id);
         $inactive->status = 0;
         $inactive->save();
-        Toastr::success('Success','Data inactive successfully');
+        AppServiceProvider::clearSiteCache();
+        Toastr::success('Data inactive successfully', 'Success');
         return redirect()->back();
     }
-    
+
     public function active(Request $request)
     {
-        $active = GoogleTagManager::find($request->hidden_id);
+        $active = GoogleTagManager::findOrFail($request->hidden_id);
         $active->status = 1;
         $active->save();
-        Toastr::success('Success','Data active successfully');
+        AppServiceProvider::clearSiteCache();
+        Toastr::success('Data active successfully', 'Success');
         return redirect()->back();
     }
-    
+
     public function destroy(Request $request)
     {
-        $delete_data = GoogleTagManager::find($request->hidden_id);
-        $delete_data->delete();
-        Toastr::success('Success','Data delete successfully');
+        GoogleTagManager::findOrFail($request->hidden_id)->delete();
+        AppServiceProvider::clearSiteCache();
+        Toastr::success('Data delete successfully', 'Success');
         return redirect()->back();
     }
 }

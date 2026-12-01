@@ -30,7 +30,7 @@ p {
     padding: 0;
 }
 
-.alinur {
+.sc-curr-mark {
     font-family: "Alinur Banglaborno", sans-serif;
 }
 
@@ -115,7 +115,7 @@ h6 {
     margin: 0;
 }
 
-.potro_font {
+.sc-clean-font {
     font-family: Potro Sans Bangla;
 }
 
@@ -792,20 +792,20 @@ li.Newsletter i {
     margin-right: 3px;
 }
 
-.catagory_menu ul li a {
+.sc-category-bar ul li a {
     color: #fff;
     margin: 0 8px;
     display: block;
     text-transform: capitalize;
 }
 
-.catagory_menu {
+.sc-category-bar {
     padding: 0px;
 }
 
 
 
-.cat_bar i {
+.sc-nav-item i {
     padding-right: 5px;
     font-size: 16px;
 }
@@ -1514,7 +1514,7 @@ section.slider-section {
     color: #000000 !important;
 }
 
-.delivery_details .potro_font {
+.delivery_details .sc-clean-font {
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 1px;
@@ -1996,13 +1996,13 @@ li.recent_pro {
 /*====   WISHLIST MODAL CSS END ====  */
 
 /*====   WISHLIST CSS START ====  */
-.vcart-inner {
+.sc-cart-card {
     background: #f5f7f9;
     padding: 20px 25px;
     border-radius: 5px;
 }
 
-.vcart-content img {
+.sc-cart-body img {
     width: 50px;
     height: 50px;
     text-align: center;
@@ -2021,11 +2021,11 @@ li.recent_pro {
     text-align: center;
 }
 
-.vcart-content table th {
+.sc-cart-body table th {
     color: #666;
 }
 
-.vcart-content table td {
+.sc-cart-body table td {
     font-size: 15px;
 }
 
@@ -2055,13 +2055,13 @@ li.recent_pro {
 /*==== WISHLIST CSS END ====  */
 
 /*====  CART CSS START ====  */
-.vcart-qty .quantity {
+.sc-cart-qty .quantity {
     height: 35px;
     width: 85px;
     margin-top: 0 !important;
 }
 
-.vcart-qty .quantity .minus {
+.sc-cart-qty .quantity .minus {
     left: 0;
     width: 25px;
     font-size: 30px;
@@ -2070,7 +2070,7 @@ li.recent_pro {
     align-items: center;
 }
 
-.vcart-qty .quantity .plus {
+.sc-cart-qty .quantity .plus {
     right: 0;
     height: 33px;
     line-height: 33px;
@@ -2343,7 +2343,7 @@ li.recent_pro {
     width:20px;
     border-radius:50px;
 }
-.chheckout-section {
+.sc-checkout-section {
     padding: 35px 0;
 }
 
@@ -2871,7 +2871,7 @@ section.product-inner {
     font-family: "Lato", sans-serif;
 }
 
-.wist_item {
+.sc-product-tile {
     position: relative;
 }
 
@@ -2885,7 +2885,7 @@ section.product-inner {
     right: 5px;
 }
 
-.wist_item:hover .quick_view_hard {
+.sc-product-tile:hover .quick_view_hard {
     opacity: 1;
     overflow: visible;
     z-index: 1;
@@ -3173,7 +3173,7 @@ button.owl-prev {
     right: 0;
 }
 
-li.cat_bar>a {
+li.sc-nav-item>a {
     padding: 13px 5px;
     display: flex;
     width: 100%;
@@ -3187,12 +3187,12 @@ li.cat_bar>a {
     font-weight: 500;
 }
 
-li.cat_bar {
+li.sc-nav-item {
     position: relative;
     margin-right: 0px;
 }
 
-.menu-area .Cat_menu {
+.menu-area .sc-sub-dropdown {
     position: absolute;
     background-color: #fff;
     top: 100%;
@@ -3205,36 +3205,36 @@ li.cat_bar {
     width: 230px;
 }
 
-.catagory_menu li:hover .Cat_menu {
+.sc-category-bar li:hover .sc-sub-dropdown {
     visibility: visible;
     opacity: 1;
 }
 
-.main-header .menu-area .cat_bar.active .Cat_menu {
+.main-header .menu-area .sc-nav-item.active .sc-sub-dropdown {
     visibility: visible;
     opacity: 1;
 }
 
-.fixed-top .menu-area .cat_bar.active .Cat_menu {
+.fixed-top .menu-area .sc-nav-item.active .sc-sub-dropdown {
     visibility: hidden;
     opacity: 0;
 }
 
-.main-header.sticky .menu-area .cat_bar:hover .Cat_menu,
-.main-header .menu-area .cat_bar:hover .Cat_menu {
+.main-header.sticky .menu-area .sc-nav-item:hover .sc-sub-dropdown,
+.main-header .menu-area .sc-nav-item:hover .sc-sub-dropdown {
     visibility: visible;
     opacity: 1;
     top: 100%;
 }
 
-ul.Cat_menu li a i {
+ul.sc-sub-dropdown li a i {
     position: absolute;
     top: 15px;
     right: 5px;
     color: #000;
 }
 
-.Cat_list {
+.sc-sub-item {
     display: block !important;
 }
 
@@ -3242,7 +3242,7 @@ span.Cat_img img {
     width: 25px !important;
 }
 
-ul.Cat_menu li {
+ul.sc-sub-dropdown li {
     padding: 10px 0px;
     border-bottom: 1px solid #ddd !important;
     width: 100%;
@@ -3251,21 +3251,21 @@ ul.Cat_menu li {
 
 }
 
-ul.Cat_menu li a span {
+ul.sc-sub-dropdown li a span {
     color: #000;
     font-weight: 600;
 }
 
-li.cat_bar span {
+li.sc-nav-item span {
     padding-right: 10px;
 }
 
-li.Cat_list i {
+li.sc-sub-item i {
     text-align: end;
     width: 20px;
 }
 
-ul.child_menu li {
+ul.sc-child-dropdown li {
     background: none;
     width: 100%;
     border-bottom: 0px !important;
@@ -3273,16 +3273,16 @@ ul.child_menu li {
     border-bottom: 1px solid #ddd !important;
 }
 
-li.child_main {
+li.sc-child-item {
     width: 33.33%;
 }
 
-ul.child_menu li a {
+ul.sc-child-dropdown li a {
     background: none;
     color: #087bce;
 }
 
-.child_main>a {
+.sc-child-item>a {
     font-size: 14px;
     color: #444 !important;
     text-transform: capitalize !important;
@@ -3308,7 +3308,7 @@ ul.child_sub li a {
     color: #666 !important;
 }
 
-li.child_main>a {
+li.sc-child-item>a {
     font-size: 14px;
     font-weight: 500;
     color: #000 !important;
@@ -3317,14 +3317,14 @@ li.child_main>a {
     padding-bottom: 6px;
 }
 
-.cat_list_hover:hover .child_menu {
+.cat_list_hover:hover .sc-child-dropdown {
     overflow: visible;
     visibility: visible;
     opacity: 1;
     z-index: 1;
 }
 
-.child_menu {
+.sc-child-dropdown {
     position: absolute;
     left: 100%;
     background: white;
@@ -3338,58 +3338,58 @@ li.child_main>a {
     transition: 0.25s all;
 }
 
-.cat_list_hover1:hover .child_menu {
+.cat_list_hover1:hover .sc-child-dropdown {
     overflow: visible;
     visibility: visible;
     opacity: 1;
     z-index: 1;
 }
 
-.cat_list_hover2:hover .child_menu {
+.cat_list_hover2:hover .sc-child-dropdown {
     overflow: visible;
     visibility: visible;
     opacity: 1;
     z-index: 1;
 }
 
-.cat_list_hover3:hover .child_menu {
+.cat_list_hover3:hover .sc-child-dropdown {
     overflow: visible;
     visibility: visible;
     opacity: 1;
     z-index: 1;
 }
 
-.cat_list_hover4:hover .child_menu {
+.cat_list_hover4:hover .sc-child-dropdown {
     overflow: visible;
     visibility: visible;
     opacity: 1;
     z-index: 1;
 }
 
-.cat_list_hover5:hover .child_menu {
+.cat_list_hover5:hover .sc-child-dropdown {
     overflow: visible;
     visibility: visible;
     opacity: 1;
     z-index: 1;
 }
 
-ul.child_menu.child_top {
+ul.sc-child-dropdown.child_top {
     margin-top: -50px;
 }
 
-ul.child_menu.child_top1 {
+ul.sc-child-dropdown.child_top1 {
     margin-top: -83px;
 }
 
-ul.child_menu.child_top2 {
+ul.sc-child-dropdown.child_top2 {
     margin-top: -123px;
 }
 
-ul.child_menu.child_top3 {
+ul.sc-child-dropdown.child_top3 {
     margin-top: -152px;
 }
 
-ul.child_menu.child_top4 {
+ul.sc-child-dropdown.child_top4 {
     margin-top: -184px;
 }
 
@@ -3401,7 +3401,7 @@ span.left_bar {
     color: white;
 }
 
-li.Cat_list span {
+li.sc-sub-item span {
     color: white;
     margin-left: 0px;
 }
@@ -3422,7 +3422,7 @@ ul.cat_wrapper {
     position: relative;
 }
 
-.cat_wrapper:hover .Cat_menu {
+.cat_wrapper:hover .sc-sub-dropdown {
     overflow: visible;
     opacity: 1;
     visibility: visible;
@@ -3625,21 +3625,21 @@ ul.social_link {
     text-align: center;
 }
 
-.comn_sec {
+.sc-info-nav-sec {
     padding: 20px 0;
 }
 
-.cmn_menu ul {
+.sc-info-nav ul {
     display: flex;
     justify-content: space-between;
 }
 
-.cmn_menu ul li {
+.sc-info-nav ul li {
     position: relative;
 
 }
 
-.cmn_menu ul li:after {
+.sc-info-nav ul li:after {
     content: "";
     position: absolute;
     right: -15px;
@@ -3649,15 +3649,15 @@ ul.social_link {
     background: #000;
 }
 
-.cmn_menu ul li:last-child:after {
+.sc-info-nav ul li:last-child:after {
     display: none;
 }
 
-.cmn_menu ul li a {
+.sc-info-nav ul li a {
     transition: all .5s ease;
 }
 
-.cmn_menu ul li a:hover {
+.sc-info-nav ul li a:hover {
     color: #fe5200;
 }
 
@@ -3848,7 +3848,7 @@ ul.social_link {
     font-weight: 600;
 }
 
-.pro_unig label {
+.sc-unit-meta label {
     font-weight: 600;
     margin-bottom: 10px;
 }
@@ -3902,12 +3902,12 @@ ul.social_link {
     font-size: 18px;
 }
 
-.pro_vide h2 {
+.sc-video-box h2 {
     font-size: 18px;
     margin-bottom: 15px;
 }
 
-.pro_vide {
+.sc-video-box {
     border: 1px solid #ddd;
     padding: 15px;
     margin-top: 25px;
@@ -4165,12 +4165,12 @@ section.pro_details_area {
     padding: 25px 0;
 }
 
-.flext_area {
+.sc-flex-row {
     display: flex;
     align-items: center;
 }
 
-.flext_area i {
+.sc-flex-row i {
     font-size: 35px;
     margin-right: 10px;
 }

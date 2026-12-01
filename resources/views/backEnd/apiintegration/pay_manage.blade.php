@@ -31,7 +31,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="username" class="form-label">User Name *</label>
-                <input type="text" class="form-control @error('username') is-invalid @enderror" name="username" value="{{ $bkash->username}}" id="username" required="" />
+                <input type="text" class="form-control @error('username') is-invalid @enderror" name="username" value="{{ $bkash->username}}" id="username" required="" placeholder="Enter API username" />
                 @error('username')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -43,7 +43,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="app_key" class="form-label">App Key *</label>
-                <input type="text" class="form-control @error('app_key') is-invalid @enderror" name="app_key" value="{{ $bkash->app_key }}" id="app_key" required="" />
+                <input type="text" class="form-control @error('app_key') is-invalid @enderror" name="app_key" value="{{ $bkash->app_key }}" id="app_key" required="" placeholder="Enter App key" />
                 @error('app_key')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -56,7 +56,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="app_secret" class="form-label">App Secret *</label>
-                <input type="text" class="form-control @error('app_secret') is-invalid @enderror" name="app_secret" value="{{ $bkash->app_secret }}" id="app_secret" required="" />
+                <input type="text" class="form-control @error('app_secret') is-invalid @enderror" name="app_secret" value="{{ $bkash->app_secret }}" id="app_secret" required="" placeholder="Enter App secret" />
                 @error('app_secret')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -68,7 +68,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="base_url" class="form-label">Base Url *</label>
-                <input type="text" class="form-control @error('base_url') is-invalid @enderror" name="base_url" value="{{ $bkash->base_url }}" id="base_url" required="" />
+                <input type="text" class="form-control @error('base_url') is-invalid @enderror" name="base_url" value="{{ $bkash->base_url }}" id="base_url" required="" placeholder="https://..." />
                 @error('base_url')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -80,7 +80,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="password" class="form-label">Password *</label>
-                <input type="text" class="form-control @error('password') is-invalid @enderror" name="password" value="{{ $bkash->password }}" id="password" required="" />
+                <input type="text" class="form-control @error('password') is-invalid @enderror" name="password" value="{{ $bkash->password }}" id="password" required="" placeholder="Enter password" />
                 @error('password')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -106,7 +106,7 @@
             <!-- col end -->
 
             <div>
-              <input type="submit" class="btn btn-success" value="Submit" />
+              <button type="submit" class="btn btn-success" /><i class="fe-check-circle me-1"></i> Submit</button>
             </div>
           </form>
         </div>
@@ -136,7 +136,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="username" class="form-label">User Name *</label>
-                <input type="text" class="form-control @error('username') is-invalid @enderror" name="username" value="{{ $shurjopay->username}}" id="username" required="" />
+                <input type="text" class="form-control @error('username') is-invalid @enderror" name="username" value="{{ $shurjopay->username}}" id="username" required="" placeholder="Enter API username" />
                 @error('username')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -148,7 +148,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="prefix" class="form-label">Prefix *</label>
-                <input type="text" class="form-control @error('prefix') is-invalid @enderror" name="prefix" value="{{ $shurjopay->prefix}}" id="prefix" required="" />
+                <input type="text" class="form-control @error('prefix') is-invalid @enderror" name="prefix" value="{{ $shurjopay->prefix}}" id="prefix" required="" placeholder="Enter prefix" />
                 @error('prefix')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -161,7 +161,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="success_url" class="form-label">Success Url *</label>
-                <input type="text" class="form-control @error('success_url') is-invalid @enderror" name="success_url" value="{{ $shurjopay->success_url}}" id="success_url" required="" />
+                <input type="text" class="form-control @error('success_url') is-invalid @enderror" name="success_url" value="{{ $shurjopay->success_url}}" id="success_url" required="" placeholder="https://..." />
                 @error('success_url')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -173,7 +173,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="return_url" class="form-label">Return Url *</label>
-                <input type="text" class="form-control @error('return_url') is-invalid @enderror" name="return_url" value="{{ $shurjopay->return_url}}" id="return_url" required="" />
+                <input type="text" class="form-control @error('return_url') is-invalid @enderror" name="return_url" value="{{ $shurjopay->return_url}}" id="return_url" required="" placeholder="https://..." />
                 @error('return_url')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -185,7 +185,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="base_url" class="form-label">Base Url *</label>
-                <input type="text" class="form-control @error('base_url') is-invalid @enderror" name="base_url" value="{{ $shurjopay->base_url}}" id="base_url" required="" />
+                <input type="text" class="form-control @error('base_url') is-invalid @enderror" name="base_url" value="{{ $shurjopay->base_url}}" id="base_url" required="" placeholder="https://..." />
                 @error('base_url')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -197,7 +197,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="password" class="form-label">Password *</label>
-                <input type="text" class="form-control @error('password') is-invalid @enderror" name="password" value="{{ $shurjopay->password}}" id="password" required="" />
+                <input type="text" class="form-control @error('password') is-invalid @enderror" name="password" value="{{ $shurjopay->password}}" id="password" required="" placeholder="Enter password" />
                 @error('password')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -223,7 +223,7 @@
             <!-- col end -->
 
             <div>
-              <input type="submit" class="btn btn-primary" value="Submit" />
+              <button type="submit" class="btn btn-primary" /><i class="fe-check-circle me-1"></i> Submit</button>
             </div>
           </form>
         </div>

@@ -11,7 +11,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('colors.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('colors.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Color Create</h4>
             </div>
@@ -27,7 +27,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="colorName" class="form-label">Color Name *</label>
-                            <input type="text" class="form-control @error('colorName') is-invalid @enderror" name="colorName" value="{{ old('colorName') }}"  id="colorName" required="">
+                            <input type="text" class="form-control @error('colorName') is-invalid @enderror" name="colorName" value="{{ old('colorName') }}"  id="colorName" required="" placeholder="e.g. Crimson Red">
                             @error('colorName')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -64,7 +64,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

@@ -12,7 +12,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('reviews.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('reviews.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Review Edit</h4>
             </div>
@@ -49,7 +49,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="name" class="form-label">Customer Name *</label>
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ $edit_data->name}}" id="name" required="">
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ $edit_data->name}}" id="name" required="" placeholder="Enter name">
                             @error('name')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -61,7 +61,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="email" class="form-label">Customer Email *</label>
-                            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ $edit_data->email}}" id="email" required="">
+                            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ $edit_data->email}}" id="email" required="" placeholder="example@domain.com">
                             @error('email')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -73,7 +73,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="ratting" class="form-label">Ratting *</label>
-                            <input type="number" class="form-control @error('ratting') is-invalid @enderror" name="ratting" value="{{ $edit_data->ratting }}" id="ratting" required="">
+                            <input type="number" class="form-control @error('ratting') is-invalid @enderror" name="ratting" value="{{ $edit_data->ratting }}" id="ratting" required="" placeholder="Rating (1 to 5)">
                             @error('ratting')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -85,7 +85,7 @@
                     <div class="col-sm-12 mb-3">
                         <div class="form-group">
                             <label for="review" class="form-label">Review *</label>
-                            <textarea name="review"  rows="6" class="summernote form-control @error('review') is-invalid @enderror">{{$edit_data->review}}</textarea>
+                            <textarea name="review"  rows="6" class="summernote form-control @error('review') is-invalid @enderror" placeholder="Write customer review here...">{{$edit_data->review}}</textarea>
                             @error('review')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -110,7 +110,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

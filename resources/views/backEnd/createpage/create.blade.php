@@ -11,7 +11,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('pages.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('pages.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Page Create</h4>
             </div>
@@ -27,7 +27,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="name" class="form-label">Name *</label>
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}"  id="name" required="">
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}"  id="name" required="" placeholder="Enter name">
                             @error('name')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -39,7 +39,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="title" class="form-label">Title  *</label>
-                            <input type="text" class="form-control @error('title') is-invalid @enderror" name="title" value="{{ old('title') }}"  id="title" required="">
+                            <input type="text" class="form-control @error('title') is-invalid @enderror" name="title" value="{{ old('title') }}"  id="title" required="" placeholder="Enter title">
                             @error('title')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -51,7 +51,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="description" class="form-label">Description*</label>
-                            <textarea class="summernote form-control @error('description') is-invalid @enderror" name="description" rows="6" id="description">{{ old('description') }}</textarea>
+                            <textarea class="summernote form-control @error('description') is-invalid @enderror" name="description" rows="6" id="description" placeholder="Enter detailed description...">{{ old('description') }}</textarea>
                             @error('description')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -60,6 +60,7 @@
                         </div>
                     </div>
                     <!-- col-end -->
+                    @include('backEnd.partials.seo_fields', ['model' => null])
                     <div class="col-sm-6 mb-3">
                         <div class="form-group">
                             <label for="status" class="d-block">Status</label>
@@ -76,7 +77,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

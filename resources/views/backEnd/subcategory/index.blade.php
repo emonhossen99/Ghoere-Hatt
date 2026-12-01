@@ -15,7 +15,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('subcategories.create')}}" class="btn btn-primary rounded-pill">Create</a>
+                    <a href="{{route('subcategories.create')}}" class="btn btn-primary rounded-pill"><i class="fe-plus-circle me-1"></i> Create</a>
                 </div>
                 <h4 class="page-title">Subcategory Manage</h4>
             </div>
@@ -72,9 +72,13 @@
                                     <button type="button" class="btn btn-xs  btn-success waves-effect waves-light change-confirm"><i class="fe-thumbs-up"></i></button></form>
                                     @endif
 
-                                    <a href="{{route('subcategories.edit',$value->id)}}" class="btn btn-xs btn-primary waves-effect waves-light"><i class="fe-edit-1"></i></a>
+                                    <a href="{{route('subcategories.edit',$value->id)}}" class="btn btn-xs btn-primary waves-effect waves-light" title="Edit"><i class="fe-edit-1"></i></a>
 
-                                   
+                                    <form method="post" action="{{route('subcategories.destroy')}}" class="d-inline">
+                                        @csrf
+                                        <input type="hidden" value="{{$value->id}}" name="hidden_id">
+                                        <button type="submit" class="btn btn-xs btn-danger waves-effect waves-light delete-confirm" title="Delete"><i class="fe-trash-2"></i></button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

@@ -47,7 +47,7 @@
                         <div class="col-sm-3">
                             <div class="form-group">
                                <label for="keyword" class="form-label">Keyword</label>
-                                <input type="text" value="{{request()->get('keyword')}}" class="form-control" name="keyword">
+                                <input type="text" value="{{request()->get('keyword')}}" class="form-control" name="keyword" placeholder="Search keyword...">
                             </div>
                         </div>
                         <!--col-sm-3-->
@@ -71,45 +71,38 @@
                         <div class="col-sm-3">
                             <div class="form-group">
                                <label for="start_date" class="form-label">Start Date</label>
-                                <input type="date" value="{{request()->get('start_date')}}"  class="form-control flatdate" name="start_date">
+                                <input type="date" value="{{request()->get('start_date')}}"  class="form-control flatdate" name="start_date" placeholder="Start date">
                             </div>
                         </div>
                         <!--col-sm-3--> 
                         <div class="col-sm-3">
                             <div class="form-group">
                                <label for="end_date" class="form-label">End Date</label>
-                                <input type="date" value="{{request()->get('end_date')}}" class="form-control flatdate" name="end_date">
+                                <input type="date" value="{{request()->get('end_date')}}" class="form-control flatdate" name="end_date" placeholder="End date">
                             </div>
                         </div>
                         <!--col-sm-3-->
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
-                                <button class="btn btn-primary">Submit</button>
+                                <button class="btn btn-primary"><i class="fe-check-circle me-1"></i> Submit</button>
                             </div>
                         </div>
                         <!-- col end -->
                     </div>  
                 </form>
-                <div class="row mb-3">
-                    <div class="col-sm-6 no-print">
-                         {{$products->links('pagination::bootstrap-4')}}
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="export-print text-end">
-                            <button onclick="printFunction()"class="no-print btn btn-success"><i class="fa fa-print"></i> Print</button>
-                            <button id="export-excel-button" class="no-print btn btn-info"><i class="fas fa-file-export"></i> Export</button>
-                        </div>
-                    </div>
+                <div class="d-flex justify-content-end align-items-center gap-2 mb-3 no-print">
+                    <button onclick="printFunction()" class="no-print btn btn-sm btn-success rounded-pill px-3"><i class="fa fa-print me-1"></i> Print</button>
+                    <button id="export-excel-button" class="no-print btn btn-sm btn-info rounded-pill px-3"><i class="fas fa-file-export me-1"></i> Export</button>
                 </div>
                 <div id="content-to-export" class="table-responsive">
-                    <table class="table nowrap w-100">
+                    <table class="table table-hover sc-pro-table nowrap w-100">
                     <thead>
                         <tr>
                             <th style="width:5%">SL</th>
-                            <th style="width:30%">Product Name</th>
-                            <th style="width:10%">Price</th>
-                            <th style="width:10%">Stock</th>
-                            <th style="width:10%">Total</th>
+                            <th style="width:45%">Product Name</th>
+                            <th style="width:15%">Price</th>
+                            <th style="width:15%">Stock</th>
+                            <th style="width:20%">Total</th>
                         </tr>
                     </thead>               
                 
@@ -118,35 +111,51 @@
                             $stock = 0;
                             $total = 0;
                         @endphp
-                        @foreach($products as $key=>$value)
+                        @forelse($products as $key=>$value)
                         <tr>
-                            <td>{{$loop->iteration}}</td>
-                            <td>{{$value->name}}</td>
-                            <td>{{$value->new_price}}</td>
-                            <td>{{$value->stock}}</td>
-                            <td>{{$value->stock*$value->new_price}}</td>
+                            <td>{{ $products->firstItem() ? $products->firstItem() + $key : $loop->iteration }}</td>
+                            <td class="fw-semibold text-dark">{{$value->name}}</td>
+                            <td>{{ gh_price($value->new_price, false) }}</td>
+                            <td><span class="badge bg-soft-primary text-primary">{{$value->stock}}</span></td>
+                            <td class="fw-bold">{{ gh_price($value->stock * $value->new_price, false) }}</td>
                         </tr>
                         @php
                             $stock += $value->stock;
                             $total += $value->stock * $value->new_price;
                         @endphp
-                        @endforeach
+                        @empty
+                        <tr class="sc-empty-row">
+                            <td colspan="5">
+                                <div class="sc-empty-state">
+                                    <span class="sc-empty-emoji" aria-hidden="true">😔</span>
+                                    <h5 class="sc-empty-title">Data Not Found</h5>
+                                    <p class="sc-empty-desc">No stock records found for the selected filter.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        @endforelse
                      </tbody>
                      <tfoot>
                              <tr>
                                  <td colspan="3" class="text-end"><strong>Total</strong></td>
                                  <td><strong>{{$stock}} Pcs</strong></td>
-                                 <td><strong>{{$total}} Tk</strong></td>
+                                 <td><strong>{{ gh_price($total, false) }}</strong></td>
                              </tr>
                              <tr>
-                                 <td colspan="6" class="text-center">
-                                     <h5><strong>Total Purchase = {{$total_purchase}}</strong></h5>
-                                     <h5><strong>Total Stock = {{$total_stock}} Pcs</strong></h5>
-                                     <h5><strong>Total Price = {{$total_price}} Tk</strong></h5>
+                                 <td colspan="5" class="text-center">
+                                     <div class="d-flex flex-wrap justify-content-center gap-4 py-2">
+                                         <span><strong>Total Purchase:</strong> {{ gh_price($total_purchase, false) }}</span>
+                                         <span><strong>Total Stock:</strong> {{$total_stock}} Pcs</span>
+                                         <span><strong>Total Price:</strong> {{ gh_price($total_price, false) }}</span>
+                                     </div>
                                  </td>
                              </tr>
                          </tfoot>
                     </table>
+                </div>
+                <div class="adm-table-footer no-print">
+                    <span class="text-muted small">Showing {{ $products->firstItem() ?? 0 }} to {{ $products->lastItem() ?? 0 }} of {{ $products->total() }} entries</span>
+                    {{ $products->links('pagination::bootstrap-4') }}
                 </div>
             </div> <!-- end card body-->
         </div> <!-- end card -->

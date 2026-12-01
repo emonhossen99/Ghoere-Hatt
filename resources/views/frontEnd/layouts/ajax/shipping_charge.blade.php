@@ -7,28 +7,28 @@
     $discount = Session::get('discount')?Session::get('discount'):0;
 @endphp
 
-<h5>Cart Summary</h5>
+<h5>{{ gh_t('Cart Summary') }}</h5>
     <table class="table">
         <tbody>
             <tr>
-                <td>Items</td>
-                <td>{{Cart::instance('shopping')->count()}} (qty)</td>
+                <td>{{ gh_t('Items') }}</td>
+                <td>{{ Cart::instance('shopping')->count() }} ({{ gh_t('Qty') }})</td>
             </tr>
             <tr>
-                <td>Total</td>
-                <td>৳{{$subtotal}}</td>
+                <td>{{ gh_t('Subtotal') }}</td>
+                <td>{{ gh_price($subtotal) }}</td>
             </tr>
             <tr>
-                <td>Shipping</td>
-                <td>৳{{$shipping}}</td>
+                <td>{{ gh_t('Shipping') }}</td>
+                <td>{{ gh_price($shipping) }}</td>
             </tr>
             <tr>
-                <td>Discount</td>
-                <td>৳{{$discount}}</td>
+                <td>{{ gh_t('Discount') }}</td>
+                <td>{{ gh_price($discount) }}</td>
             </tr>
             <tr>
-                <td>Total</td>
-                <td>৳{{($subtotal+$shipping) - $discount}}</td>
+                <td>{{ gh_t('Total') }}</td>
+                <td><strong>{{ gh_price(($subtotal + $shipping) - $discount) }}</strong></td>
             </tr>
         </tbody>
     </table>

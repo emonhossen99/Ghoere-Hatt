@@ -43,7 +43,7 @@
                 <td style="padding:30px 0;border:0">Thanks — we've successfully delivered your order ID #{{$order->invoice_id}}. Please follow these notes about your order.</td></br>
             </tr>
              <tr>
-                <td style="padding:15px;border:2px solid #ddd">{!! $order->admin_note !!}</td></br>
+                <td style="padding:15px;border:2px solid #ddd">{{ $order->admin_note }}</td></br>
             </tr>
         </tbody>
     </table>

@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\CreatePage;
-use Toastr;
+use App\Traits\ImageUploadTrait;
+use Illuminate\Http\Request;
 use Str;
+use Toastr;
+
 class CreatePageController extends Controller
 {
+    use ImageUploadTrait;
+
     function __construct()
     {
          $this->middleware('permission:page-list|page-create|page-edit|page-delete', ['only' => ['index','store']]);
@@ -29,14 +33,21 @@ class CreatePageController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'name' => 'required',
-            'title' => 'required',
+            'name' => 'required|string|max:150',
+            'title' => 'required|string|max:255',
             'description' => 'required',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:1000',
+            'meta_keywords' => 'nullable|string|max:1000',
+            'meta_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        $input = $request->all();
+        $input = $request->except(['meta_image']);
         $input['slug'] = strtolower(preg_replace('/\s+/', '-', $request->name));
         $input['status'] = $request->status ? 1 : 0;
+        if ($request->hasFile('meta_image')) {
+            $input['meta_image'] = $this->imageUpload($request->file('meta_image'), 'page', null, null);
+        }
         CreatePage::create($input);
         Toastr::success('Success','Data insert successfully');
         return redirect()->route('pages.index');
@@ -51,14 +62,22 @@ class CreatePageController extends Controller
     public function update(Request $request)
     {
         $this->validate($request, [
-            'name' => 'required',
-            'title' => 'required',
+            'name' => 'required|string|max:150',
+            'title' => 'required|string|max:255',
             'description' => 'required',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:1000',
+            'meta_keywords' => 'nullable|string|max:1000',
+            'meta_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
-        $input = $request->except('hidden_id');
+        $update_data = CreatePage::findOrFail($request->hidden_id);
+        $input = $request->except(['hidden_id', 'meta_image']);
         $input['slug'] = strtolower(preg_replace('/\s+/', '-', $request->name));
         $input['status'] = $request->status ? 1 : 0;
-        $update_data = CreatePage::findOrFail($request->hidden_id);
+        if ($request->hasFile('meta_image')) {
+            $this->imageDelete($update_data->meta_image);
+            $input['meta_image'] = $this->imageUpload($request->file('meta_image'), 'page', null, null);
+        }
         $update_data->update($input);
 
         Toastr::success('Success','Data update successfully');

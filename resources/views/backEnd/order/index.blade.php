@@ -19,54 +19,57 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="row">
-                    <div class="col-sm-8">
-                        <ul class="action2-btn">
-                            <li><a data-bs-toggle="modal" data-bs-target="#asignUser" class="btn rounded-pill btn-success"><i class="fe-plus"></i> Assign User</a></li>
-                            <li><a data-bs-toggle="modal" data-bs-target="#changeStatus" class="btn rounded-pill btn-primary"><i class="fe-plus"></i> Change Status</a></li>
-                            <li><a href="{{route('admin.order.bulk_destroy')}}" class="btn rounded-pill btn-danger order_delete"><i class="fe-plus"></i> Delete All</a></li>
-                            <li><a href="{{route('admin.order.order_print')}}" class="btn rounded-pill btn-info multi_order_print"><i class="fe-printer"></i> Print</a></li>
-                            @if($steadfast)
-                            <li><a href="{{route('admin.bulk_courier', 'steadfast')}}" class="btn rounded-pill btn-warning multi_order_courier"><i class="fe-truck"></i> Courier</a></li>
-                            @endif
-                            <li><a data-bs-toggle="modal" data-bs-target="#pathao" class="btn rounded-pill btn-info"><i class="fe-truck"></i> pathao</a></li>
-                        </ul>
-                    </div>
-                    <div class="col-sm-4">
-                        <form class="custom_form">
-                            <div class="form-group">
-                                <input type="text" name="keyword" placeholder="Search">
-                                <button class="btn  rounded-pill btn-info">Search</button>
-                            </div>
-                        </form>
-                    </div>
+                <div class="sc-admin-toolbar">
+                    <ul class="adm-action-bar">
+                        <li><a data-bs-toggle="modal" data-bs-target="#asignUser" class="btn btn-sm rounded-pill btn-success"><i class="fe-user-check me-1"></i> Assign User</a></li>
+                        <li><a data-bs-toggle="modal" data-bs-target="#changeStatus" class="btn btn-sm rounded-pill btn-primary"><i class="fe-refresh-cw me-1"></i> Change Status</a></li>
+                        <li><a href="{{route('admin.order.bulk_destroy')}}" class="btn btn-sm rounded-pill btn-danger order_delete"><i class="fe-trash-2 me-1"></i> Delete Selected</a></li>
+                        <li><a href="{{route('admin.order.order_print')}}" class="btn btn-sm rounded-pill btn-info multi_order_print"><i class="fe-printer me-1"></i> Print</a></li>
+                        @if($steadfast)
+                        <li><a href="{{route('admin.bulk_courier', 'steadfast')}}" class="btn btn-sm rounded-pill btn-warning multi_order_courier"><i class="fe-truck me-1"></i> Steadfast</a></li>
+                        @endif
+                        <li><a data-bs-toggle="modal" data-bs-target="#pathao" class="btn btn-sm rounded-pill btn-secondary"><i class="fe-truck me-1"></i> Pathao</a></li>
+                    </ul>
+                    <form class="adm-search-form">
+                        <div class="form-group">
+                            <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Search invoice or phone...">
+                            <button class="btn btn-sm rounded-pill btn-primary px-3"><i class="fe-search me-1"></i> Search</button>
+                        </div>
+                    </form>
                 </div>
                 <div class="table-responsive ">
-                <table id="datatable-buttons" class="table table-striped   w-100">
+                <table id="datatable-buttons" class="table table-hover sc-pro-table w-100">
                     <thead>
                         <tr>
-                            <th style="width:2%"><div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input checkall" value=""></label>
-                            <th style="width:2%">SL</th>
-                                    </div></th>
-                            <th style="width:8%">Action</th>
-                            <th style="width:8%">Invoice</th>
-                            <th style="width:10%">Date</th>
-                            <th style="width:10%">Name</th>
+                            <th style="width:2%"><div class="form-check mb-0"><input type="checkbox" class="form-check-input checkall" value=""></div></th>
+                            <th style="width:3%">SL</th>
+                            <th style="width:10%">Action</th>
+                            <th style="width:10%">Invoice</th>
+                            <th style="width:12%">Date</th>
+                            <th style="width:22%">Customer</th>
                             <th style="width:10%">Phone</th>
-                            <th style="width:10%">Assign</th>
+                            <th style="width:10%">Assigned</th>
                             <th style="width:10%">Amount</th>
-                            <th style="width:10%">Status</th>
+                            <th style="width:11%">Status</th>
                         </tr>
                     </thead>
                 
                 
                     <tbody>
-                        @foreach($show_data as $key=>$value)
+                        @forelse($show_data as $key=>$value)
+                        @php
+                            $stPill = match((int) $value->order_status) {
+                                5 => 'status-pill-success',
+                                6 => 'status-pill-danger',
+                                1 => 'status-pill-pending',
+                                default => 'status-pill-info',
+                            };
+                        @endphp
                         <tr>
-                            <td><input type="checkbox" class="checkbox" value="{{$value->id}}"></td>
-                            <td>{{$loop->iteration}}</td>
+                            <td><input type="checkbox" class="checkbox form-check-input" value="{{$value->id}}"></td>
+                            <td class="text-muted">{{ $show_data->firstItem() ? $show_data->firstItem() + $key : $loop->iteration }}</td>
                             <td>
-                                <div class="button-list custom-btn-list">   
+                                <div class="button-list adm-row-actions">   
                                     <a href="{{route('admin.order.invoice',['invoice_id'=>$value->invoice_id])}}" title="Invoice"><i class="fe-eye"></i></a>
                                     <a href="{{route('admin.order.process',['invoice_id'=>$value->invoice_id])}}" title="Process"><i class="fe-settings"></i></a>
                                     <a href="{{route('admin.order.edit',['invoice_id'=>$value->invoice_id])}}" title="Edit"><i class="fe-edit"></i></a>
@@ -76,21 +79,44 @@
                                     <button type="submit" title="Delete" class="delete-confirm"><i class="fe-trash-2"></i></button></form>
                                 </div>
                             </td>
-                            <td>{{$value->invoice_id}}</td>
-                            <td>{{date('d-m-Y', strtotime($value->updated_at))}}<br> {{date('h:i:s a', strtotime($value->updated_at))}}</td>
-                            <td><strong>{{$value->shipping?$value->shipping->name:''}}</strong><p>{{$value->shipping?$value->shipping->address:''}}</p></td>
-                            <td>{{$value->shipping?$value->shipping->phone:''}}</td>
-                            <td>{{$value->user?$value->user->name:''}}</td>
-                            <td>৳{{$value->amount}}</td>
-                            <td>{{$value->status?$value->status->name:''}}</td>
+                            <td><span class="badge bg-light text-dark border fw-bold">#{{$value->invoice_id}}</span></td>
+                            <td>
+                                <span class="fw-semibold text-dark d-block">{{date('d M Y', strtotime($value->updated_at))}}</span>
+                                <small class="text-muted">{{date('h:i a', strtotime($value->updated_at))}}</small>
+                            </td>
+                            <td>
+                                <strong class="text-dark d-block">{{$value->shipping?$value->shipping->name:'Guest'}}</strong>
+                                <small class="text-muted d-block text-truncate" style="max-width:210px;" title="{{$value->shipping?$value->shipping->address:''}}">{{$value->shipping?$value->shipping->address:''}}</small>
+                            </td>
+                            <td><a href="tel:{{$value->shipping?$value->shipping->phone:''}}" class="text-dark fw-medium text-decoration-none">{{$value->shipping?$value->shipping->phone:''}}</a></td>
+                            <td>
+                                @if($value->user)
+                                    <span class="badge bg-soft-primary text-primary">{{ $value->user->name }}</span>
+                                @else
+                                    <span class="text-muted small">Unassigned</span>
+                                @endif
+                            </td>
+                            <td><strong class="text-dark">{{ gh_price($value->amount, false) }}</strong></td>
+                            <td><span class="status-pill {{ $stPill }}">{{$value->status?$value->status->name:'Pending'}}</span></td>
                             
                         </tr>
-                        @endforeach
+                        @empty
+                        <tr class="sc-empty-row">
+                            <td colspan="10">
+                                <div class="sc-empty-state">
+                                    <span class="sc-empty-emoji" aria-hidden="true">😔</span>
+                                    <h5 class="sc-empty-title">Data Not Found</h5>
+                                    <p class="sc-empty-desc">No orders available in this section right now.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        @endforelse
                     </tbody>
                 </table>
                 </div>
-                <div class="custom-paginate">
-                    {{$show_data->links('pagination::bootstrap-4')}}
+                <div class="adm-table-footer">
+                    <span class="text-muted small">Showing {{ $show_data->firstItem() ?? 0 }} to {{ $show_data->lastItem() ?? 0 }} of {{ $show_data->total() }} entries</span>
+                    {{ $show_data->links('pagination::bootstrap-4') }}
                 </div>
             </div> <!-- end card body-->
            
@@ -118,8 +144,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-success">Submit</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fe-x me-1"></i> Close</button>
+        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
       </div>
       </form>
     </div>
@@ -132,7 +158,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Assign User</h5>
+        <h5 class="modal-title">Change Order Status</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="{{route('admin.order.status')}}" id="order_status_form">
@@ -147,8 +173,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-success">Submit</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fe-x me-1"></i> Close</button>
+        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
       </div>
       </form>
     </div>
@@ -226,8 +252,8 @@
         <!-- form group end -->
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-success">Submit</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fe-x me-1"></i> Close</button>
+        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
       </div>
       </form>
     </div>
@@ -259,9 +285,9 @@ $(document).ready(function(){
         }
         
         $.ajax({
-           type:'GET',
+           type:'POST',
            url:url,
-           data:{user_id,order_ids},
+           data:{_token: '{{ csrf_token() }}', user_id, order_ids},
            success:function(res){
                if(res.status=='success'){
                 toastr.success(res.message);
@@ -293,9 +319,9 @@ $(document).ready(function(){
         }
         
         $.ajax({
-           type:'GET',
+           type:'POST',
            url:url,
-           data:{order_status,order_ids},
+           data:{_token: '{{ csrf_token() }}', order_status, order_ids},
            success:function(res){
                if(res.status=='success'){
                 toastr.success(res.message);
@@ -323,9 +349,9 @@ $(document).ready(function(){
         }
         
         $.ajax({
-           type:'GET',
+           type:'POST',
            url:url,
-           data:{order_ids},
+           data:{_token: '{{ csrf_token() }}', order_ids},
            success:function(res){
                if(res.status=='success'){
                 toastr.success(res.message);
@@ -382,9 +408,9 @@ $(document).ready(function(){
         }
         
         $.ajax({
-           type:'GET',
+           type:'POST',
            url:url,
-           data:{order_ids},
+           data:{_token: '{{ csrf_token() }}', order_ids},
            success:function(res){
                if(res.status=='success'){
                 toastr.success(res.message);

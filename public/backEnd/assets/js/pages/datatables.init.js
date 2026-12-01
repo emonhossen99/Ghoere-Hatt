@@ -5,18 +5,18 @@ $(document).ready(function () {
       $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
     },
   });
+  var hasCustomPaginate = $("#datatable-buttons").closest(".card-body").find(".adm-table-footer").length > 0;
   var a = $("#datatable-buttons").DataTable({
     "pageLength": 100,
+    paging: !hasCustomPaginate,
+    info: !hasCustomPaginate,
     lengthChange: !1,
     buttons: [
-      { extend: "copy", className: "btn-light" },
-      { extend: "print", className: "btn-light" },
-      { extend: "pdf", className: "btn-light" },
+      { extend: "copy", text: "<i class='fe-copy me-1'></i> Copy", className: "btn-light" },
+      { extend: "print", text: "<i class='fe-printer me-1'></i> Print", className: "btn-light" },
+      { extend: "pdf", text: "<i class='fe-file-text me-1'></i> PDF", className: "btn-light" },
     ],
     language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
-    drawCallback: function () {
-      $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
-    },
   });
   $("#selection-datatable").DataTable({
     select: { style: "multi" },

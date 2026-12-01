@@ -15,7 +15,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('pixels.create')}}" class="btn btn-primary rounded-pill">Create</a>
+                    <a href="{{route('pixels.create')}}" class="btn btn-primary rounded-pill"><i class="fe-plus-circle me-1"></i> Create</a>
                 </div>
                 <h4 class="page-title">Pixels Manage</h4>
             </div>
@@ -30,7 +30,9 @@
                     <thead>
                         <tr>
                             <th>SL</th>
-                            <th>Pixels ID</th>
+                            <th>Platform</th>
+                            <th>Label</th>
+                            <th>Pixel / ID</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
@@ -41,7 +43,9 @@
                         @foreach($data as $key=>$value)
                         <tr>
                             <td>{{$loop->iteration}}</td>
-                            <td>{{$value->code}}</td>
+                            <td><span class="badge bg-soft-primary text-primary">{{ \App\Models\EcomPixel::PLATFORMS[$value->platform ?? 'facebook'] ?? ucfirst($value->platform ?? 'facebook') }}</span></td>
+                            <td>{{$value->name ?: '-'}}</td>
+                            <td><code>{{$value->code}}</code></td>
                             <td>@if($value->status==1)<span class="badge bg-soft-success text-success">Active</span> @else <span class="badge bg-soft-danger text-danger">Inactive</span> @endif</td>
                             <td>
                                 <div class="button-list">

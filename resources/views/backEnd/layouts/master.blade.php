@@ -5,9 +5,14 @@
 
     <title>@yield('title') - {{$generalsetting->name}}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <!-- App favicon -->
-    <link rel="shortcut icon" href="{{asset($generalsetting->favicon)}}" />
+    <link rel="shortcut icon" href="{{asset($generalsetting->favicon ?? '')}}" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <!-- Bootstrap css -->
     <link href="{{asset('public/backEnd/')}}/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
@@ -19,6 +24,7 @@
     <link rel="stylesheet" href="{{asset('public/backEnd/')}}/assets/css/toastr.min.css" />
     <!-- custom css -->
     <link href="{{asset('public/backEnd/')}}/assets/css/custom.css" rel="stylesheet" type="text/css" />
+    <link href="{{asset('public/backEnd/')}}/assets/css/modern-admin.css" rel="stylesheet" type="text/css" />
     <!-- Head js -->
     @yield('css')
     <script src="{{asset('public/backEnd/')}}/assets/js/head.js"></script>
@@ -26,6 +32,16 @@
 
   <!-- body start -->
   <body data-layout-mode="default" data-theme="light" data-layout-width="fluid" data-topbar-color="dark" data-menu-position="fixed" data-leftbar-color="light" data-leftbar-size="default" data-sidebar-user="false">
+    <div id="admin-top-progress" aria-hidden="true"></div>
+    <div id="admin-loader" role="status" aria-label="Loading">
+      <div class="admin-loader-box">
+        <div class="admin-spinner"></div>
+        <div style="display:flex;flex-direction:column;line-height:1.25;">
+          <span id="adminLoaderLabel" style="font-size:13.5px;font-weight:700;color:#0f172a;">Loading panel...</span>
+          <span style="font-size:11px;font-weight:500;color:#64748b;">{{ $generalsetting->name ?? 'Admin' }}</span>
+        </div>
+      </div>
+    </div>
     <!-- Begin page -->
     <div id="wrapper">
       <!-- Topbar Start -->
@@ -43,6 +59,24 @@
               </div>
             </li>
 
+            <li class="d-none d-xl-flex align-items-center me-2">
+              <a href="{{ route('languages.index') }}" class="sc-topbar-pill" title="Manage Languages">
+                <i class="fe-globe"></i>
+                <span>{{ strtoupper($activeLanguage->code ?? 'EN') }}</span>
+              </a>
+            </li>
+            <li class="d-none d-xl-flex align-items-center me-2">
+              <a href="{{ route('currencies.index') }}" class="sc-topbar-pill" title="Manage Currencies">
+                <span>{{ ($defaultCurrency->symbol ?? '') }} {{ $defaultCurrency->code ?? 'BDT' }}</span>
+              </a>
+            </li>
+            <li class="d-none d-md-flex align-items-center me-2">
+              <a href="{{ route('home') }}" target="_blank" class="sc-topbar-pill" title="Visit Storefront">
+                <i class="fe-external-link"></i>
+                <span>Store</span>
+              </a>
+            </li>
+
             <li class="dropdown d-none d-lg-inline-block">
               <a class="nav-link dropdown-toggle arrow-none waves-effect waves-light" data-toggle="fullscreen" href="#">
                 <i class="fe-maximize noti-icon"></i>
@@ -52,49 +86,52 @@
             <li class="dropdown notification-list topbar-dropdown">
               <a class="nav-link dropdown-toggle waves-effect waves-light" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
                 <i class="fe-bell noti-icon"></i>
-                <span class="badge bg-danger rounded-circle noti-icon-badge">{{$neworder}}</span>
+                <span class="badge bg-danger rounded-circle noti-icon-badge">{{ $unreadNotificationCount ?? 0 }}</span>
               </a>
-              <div class="dropdown-menu dropdown-menu-end dropdown-lg">
-                <!-- item-->
-                <div class="dropdown-item noti-title">
-                  <h5 class="m-0">
-                    <span class="float-end">
-                      <a href="{{route('admin.orders',['slug'=>'pending'])}}" class="text-dark">
-                        <small>View All</small>
-                      </a>
-                    </span>
-                    Orders
-                  </h5>
+              <div class="dropdown-menu dropdown-menu-end dropdown-lg" style="min-width: 310px;">
+                <div class="dropdown-item noti-title d-flex justify-content-between align-items-center">
+                  <h5 class="m-0">Notifications ({{ $unreadNotificationCount ?? 0 }})</h5>
+                  @if(($unreadNotificationCount ?? 0) > 0)
+                  <form action="{{ route('admin.notifications.mark_all_read') }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-link p-0 text-primary" style="font-size:12px;font-weight:600;"><i class="fe-list me-1"></i> Mark all read</button>
+                  </form>
+                  @endif
                 </div>
 
-                <div class="noti-scroll" data-simplebar>
-                  @foreach($pendingorder as $porder)
-                  <!-- item-->
-                  <a href="{{route('admin.orders',['slug'=>'pending'])}}" class="dropdown-item notify-item active">
-                    <div class="notify-icon">
-                      <img src="{{asset($porder->customer?$porder->customer->image:'')}}" class="img-fluid rounded-circle" alt="" />
+                <div class="noti-scroll" data-simplebar style="max-height: 290px;">
+                  @forelse($headerNotifications ?? [] as $notif)
+                  <a href="{{ route('admin.notifications.show', $notif->id) }}" class="dropdown-item notify-item {{ !$notif->is_read ? 'active' : '' }}">
+                    <div class="notify-icon {{ !$notif->is_read ? 'bg-primary' : 'bg-secondary bg-opacity-25 text-dark' }}">
+                      <i class="fe-shopping-bag"></i>
                     </div>
-                    <p class="notify-details">{{$porder->customer?$porder->customer->name:''}}</p>
+                    <p class="notify-details d-flex justify-content-between align-items-center mb-0">
+                      <span class="text-truncate" style="max-width: 175px;">{{ $notif->title }}</span>
+                      @if(!$notif->is_read)<span class="badge bg-primary rounded-pill" style="font-size:9px;">New</span>@endif
+                    </p>
                     <p class="text-muted mb-0 user-msg">
-                      <small>Invoice : {{$porder->invoice_id}}</small>
+                      <small class="d-block text-truncate">{{ $notif->message }}</small>
+                      <small class="text-muted" style="font-size:10px;">{{ $notif->created_at?->diffForHumans() }}</small>
                     </p>
                   </a>
-                  @endforeach
-
-                  <!-- item-->
+                  @empty
+                  <div class="text-center py-4 text-muted">
+                    <span class="sc-empty-emoji" style="font-size:28px;" aria-hidden="true">😔</span>
+                    <p class="mb-0 small">No notifications yet</p>
+                  </div>
+                  @endforelse
                 </div>
 
-                <!-- All-->
-                <a href="{{route('admin.orders',['slug'=>'pending'])}}" class="dropdown-item text-center text-primary notify-item notify-all">
-                  View all
-                  <i class="fe-arrow-right"></i>
+                <a href="{{ route('admin.notifications.index') }}" class="dropdown-item text-center text-primary notify-item notify-all fw-semibold">
+                  View all notifications
+                  <i class="fe-arrow-right ms-1"></i>
                 </a>
               </div>
             </li>
 
             <li class="dropdown notification-list topbar-dropdown">
               <a class="nav-link dropdown-toggle nav-user me-0 waves-effect waves-light" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
-                <img src="{{asset(Auth::user()->image)}}" alt="user-image" class="rounded-circle" />
+                <img src="{{ \App\Helpers\MediaHelper::url(Auth::user()?->image, 'avatar') }}" alt="user-image" class="rounded-circle" />
                 <span class="pro-user-name ms-1"> {{Auth::user()->name}} <i class="mdi mdi-chevron-down"></i> </span>
               </a>
               <div class="dropdown-menu dropdown-menu-end profile-dropdown">
@@ -151,7 +188,7 @@
             <a href="{{url('admin/dashboard')}}" class="logo logo-dark text-center">
               <span class="logo-sm">
                 <img src="{{asset($generalsetting->white_logo)}}" alt="" height="50" />
-                <!-- <span class="logo-lg-text-light">UBold</span> -->
+                
               </span>
               <span class="logo-lg">
                 <img src="{{asset($generalsetting->dark_logo)}}" alt="" height="50" />
@@ -246,9 +283,19 @@
           <div id="sidebar-menu">
             <ul id="side-menu">
               <li>
-                <a href="{{url('admin/dashboard')}}" data-bs-toggle="collapse">
+                <a href="{{route('dashboard')}}">
                   <i data-feather="airplay"></i>
                   <span> Dashboard </span>
+                </a>
+              </li>
+
+              <li>
+                <a href="{{route('admin.notifications.index')}}">
+                  <i data-feather="bell"></i>
+                  <span> Notifications </span>
+                  @if(($unreadNotificationCount ?? 0) > 0)
+                  <span class="badge bg-danger float-end">{{ $unreadNotificationCount }}</span>
+                  @endif
                 </a>
               </li>
 
@@ -388,6 +435,12 @@
                   <ul class="nav-second-level">
                     <li>
                       <a href="{{route('settings.index')}}"><i data-feather="file-plus"></i> General Setting</a>
+                    </li>
+                    <li>
+                      <a href="{{route('languages.index')}}"><i data-feather="globe"></i> Languages</a>
+                    </li>
+                    <li>
+                      <a href="{{route('currencies.index')}}"><i data-feather="dollar-sign"></i> Currencies</a>
                     </li>
                     <li>
                       <a href="{{route('pixels.index')}}"><i data-feather="file-plus"></i> Pixels Setting</a>
@@ -663,9 +716,8 @@
               </div>
 
               <div class="d-grid mt-4">
-                <button class="btn btn-primary" id="resetBtn">Reset to Default</button>
-                <a href="https://1.envato.market/uboldadmin" class="btn btn-danger mt-3" target="_blank"><i class="mdi mdi-basket me-1"></i> Purchase Now</a>
-              </div>
+                <button class="btn btn-primary" id="resetBtn"><i class="fe-rotate-ccw me-1"></i> Reset to Default</button>
+                </div>
             </div>
           </div>
         </div>
@@ -684,6 +736,64 @@
     <script src="{{asset('public/backEnd/')}}/assets/js/app.min.js"></script>
     <script src="{{asset('public/backEnd/')}}/assets/js/toastr.min.js"></script>
     {!! Toastr::message() !!}
+    <script>
+      $.ajaxSetup({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+      });
+
+      var adminLoaderTimer = null;
+      function showAdminLoader(labelText) {
+        $('#adminLoaderLabel').text(labelText || 'Processing...');
+        $('#admin-loader').addClass('is-visible');
+        $('#admin-top-progress').addClass('active').css('width', '78%');
+        clearTimeout(adminLoaderTimer);
+        adminLoaderTimer = setTimeout(hideAdminLoader, 9000);
+      }
+      function hideAdminLoader() {
+        clearTimeout(adminLoaderTimer);
+        $('#admin-loader').removeClass('is-visible');
+        $('#admin-top-progress').css('width', '100%');
+        setTimeout(function() {
+          $('#admin-top-progress').removeClass('active').css('width', '0%');
+        }, 220);
+      }
+
+      window.addEventListener('pageshow', hideAdminLoader);
+      $(document).ajaxStart(function() { showAdminLoader('Updating...'); }).ajaxStop(hideAdminLoader);
+      $(document).on('submit', 'form', function() {
+        if (!$(this).hasClass('no-loader')) showAdminLoader('Saving...');
+      });
+      $(document).on('click', 'a[href]', function(e) {
+        var $el = $(this);
+        var href = $el.attr('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || $el.attr('target') === '_blank' || $el.is('[download], [data-bs-toggle], [data-toggle]') || $el.hasClass('no-loader') || e.ctrlKey || e.metaKey || e.shiftKey || e.which === 2) {
+          return;
+        }
+        try {
+          var targetUrl = new URL(this.href, window.location.origin);
+          if (targetUrl.origin !== window.location.origin) return;
+        } catch (err) { return; }
+        showAdminLoader('Loading page...');
+      });
+      // Global placeholder fallback for missing or broken admin images
+      (function () {
+        var DEFAULT_IMG = "{{ asset('public/uploads/default/no-image.png') }}";
+        var DEFAULT_AVATAR = "{{ asset('public/uploads/default/avatar.png') }}";
+        function fallbackFor(img) {
+          var cls = (img.className || '') + ' ' + ((img.parentElement && img.parentElement.className) || '');
+          return /(rounded-circle|avatar|notify-icon|user)/i.test(cls) ? DEFAULT_AVATAR : DEFAULT_IMG;
+        }
+        window.addEventListener("error", function (e) {
+          var el = e.target;
+          if (el && el.tagName === "IMG" && !el.dataset.fbApplied) {
+            el.dataset.fbApplied = "1";
+            el.src = fallbackFor(el);
+          }
+        }, true);
+      })();
+    </script>
     <script src="{{asset('public/backEnd/')}}/assets/js/sweetalert.min.js"></script>
     <script type="text/javascript">
       $(".delete-confirm").click(function (event) {
@@ -774,5 +884,56 @@
         });
     </script>
     @yield('script')
+    <script>
+      (function () {
+        var EMPTY_HTML = '<div class="sc-empty-state"><span class="sc-empty-emoji" aria-hidden="true">😔</span><h5 class="sc-empty-title">Data Not Found</h5><p class="sc-empty-desc">No records found right now.</p></div>';
+        $(function () {
+          if ($.fn && $.fn.dataTable) {
+            $.extend(true, $.fn.dataTable.defaults, {
+              language: {
+                emptyTable: EMPTY_HTML,
+                zeroRecords: EMPTY_HTML
+              }
+            });
+          }
+          $('table').each(function () {
+            var $tbl = $(this);
+            if ($tbl.hasClass('dataTable') || ($.fn.DataTable && $.fn.DataTable.isDataTable(this))) {
+              $tbl.find('td.dataTables_empty').html(EMPTY_HTML);
+              return;
+            }
+            var $tbody = $tbl.find('tbody').first();
+            if ($tbody.length && $tbody.children('tr').length === 0) {
+              var cols = Math.max(1, $tbl.find('thead th, thead td').length || 1);
+              $tbody.html('<tr class="sc-empty-row"><td colspan="' + cols + '">' + EMPTY_HTML + '</td></tr>');
+            }
+          });
+
+          function decorateButtons() {
+            $('.btn, button[type="submit"]').not('.btn-close').each(function () {
+              var $btn = $(this);
+              if ($btn.find('i, svg, .fe, .mdi, .fa, .fas, .far, .fa-solid').length) return;
+              var txt = $.trim($btn.text() || '').toLowerCase();
+              if (!txt) return;
+              var ic = 'fe-check-circle';
+              if (txt.indexOf('create') !== -1 || txt.indexOf('add') !== -1 || txt.indexOf('new') !== -1) ic = 'fe-plus-circle';
+              else if (txt.indexOf('manage') !== -1 || txt.indexOf('list') !== -1 || txt.indexOf('all') !== -1) ic = 'fe-list';
+              else if (txt.indexOf('search') !== -1) ic = 'fe-search';
+              else if (txt.indexOf('edit') !== -1) ic = 'fe-edit-2';
+              else if (txt.indexOf('update') !== -1 || txt.indexOf('save') !== -1 || txt.indexOf('password') !== -1) ic = 'fe-save';
+              else if (txt.indexOf('delete') !== -1 || txt.indexOf('remove') !== -1) ic = 'fe-trash-2';
+              else if (txt.indexOf('reset') !== -1) ic = 'fe-rotate-ccw';
+              else if (txt.indexOf('print') !== -1) ic = 'fe-printer';
+              else if (txt.indexOf('export') !== -1 || txt.indexOf('pdf') !== -1) ic = 'fe-download';
+              else if (txt.indexOf('copy') !== -1) ic = 'fe-copy';
+              else if (txt.indexOf('close') !== -1 || txt.indexOf('cancel') !== -1) ic = 'fe-x';
+              $btn.prepend('<i class="' + ic + ' me-1"></i>');
+            });
+          }
+          decorateButtons();
+          $(document).on('draw.dt', decorateButtons);
+        });
+      })();
+    </script>
   </body>
 </html>

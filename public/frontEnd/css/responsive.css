@@ -452,7 +452,7 @@ header .toggle {
 	.cus-order-1 {
 	    order: 1;
 	}
-	.chheckout-section {
+	.sc-checkout-section {
 	    padding: 10px 0;
 	}
 	.cart_details{
@@ -727,7 +727,7 @@ header .toggle {
 	    top: -17px;
 	    transform: translateX(-50%);
 	}
-	.vcart-section {
+	.sc-cart-page {
 	    margin-top: 60px;
 	}
 	.menu-product{

@@ -40,9 +40,9 @@
                             <td>{{$loop->iteration}}</td>
                             <input type="hidden" value="{{$value->id}}" name="ids[]">
                             <td>{{$value->name}}</td>
-                            <td><input value="{{$value->old_price}}" name="old_price[]"></td>
-                            <td><input value="{{$value->new_price}}" name="new_price[]"></td>
-                            <td><input value="{{$value->stock}}" name="stock[]"></td>
+                            <td><input value="{{$value->old_price}}" name="old_price[]" placeholder="Enter value..."></td>
+                            <td><input value="{{$value->new_price}}" name="new_price[]" placeholder="Enter value..."></td>
+                            <td><input value="{{$value->stock}}" name="stock[]" placeholder="Enter value..."></td>
                         </tr>
                         @endforeach
                      </tbody>
@@ -50,7 +50,7 @@
                          <tr>
                              <td colspan="4"></td>
                              <td>
-                                 <button class="btn btn-success">Update Price</button>
+                                 <button class="btn btn-success"><i class="fe-save me-1"></i> Update Price</button>
                              </td>
                          </tr>
                      </tfoot>

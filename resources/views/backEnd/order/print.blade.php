@@ -107,9 +107,9 @@
                             <tr>
                                 <td>{{$loop->iteration}}</td>
                                 <td>{{$value->product_name}}</td>
-                                <td>৳{{$value->sale_price}}</td>
+                                <td>{{ gh_price($value->sale_price, false) }}</td>
                                 <td>{{$value->qty}}</td>
-                                <td>৳{{$value->sale_price*$value->qty}}</td>
+                                <td>{{ gh_price($value->sale_price * $value->qty, false) }}</td>
                             </tr>
                             @endforeach
                         </tbody>
@@ -120,19 +120,19 @@
                             <tbody style="background:#f1f9f8">
                                 <tr>
                                     <td><strong>SubTotal</strong></td>
-                                    <td><strong>৳{{$order->orderdetails->sum('sale_price')}}</strong></td>
+                                    <td><strong>{{ gh_price($order->orderdetails->sum('sale_price'), false) }}</strong></td>
                                 </tr>
                                 <tr>
                                     <td><strong>Shipping(+)</strong></td>
-                                    <td><strong>৳{{$order->shipping_charge}}</strong></td>
+                                    <td><strong>{{ gh_price($order->shipping_charge, false) }}</strong></td>
                                 </tr>
                                 <tr>
                                     <td><strong>Discount(-)</strong></td>
-                                    <td><strong>৳{{$order->discount}}</strong></td>
+                                    <td><strong>{{ gh_price($order->discount, false) }}</strong></td>
                                 </tr>
                                 <tr style="background:#4DBC60;color:#fff">
                                     <td><strong>Final Total</strong></td>
-                                    <td><strong>৳{{$order->amount}}</strong></td>
+                                    <td><strong>{{ gh_price($order->amount, false) }}</strong></td>
                                 </tr>
                             </tbody>
                         </table>

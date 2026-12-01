@@ -32,7 +32,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="url" class="form-label">Url *</label>
-                <input type="text" class="form-control @error('url') is-invalid @enderror" name="url" value="{{ $sms->url }}" id="url" required="" />
+                <input type="text" class="form-control @error('url') is-invalid @enderror" name="url" value="{{ $sms->url }}" id="url" required="" placeholder="https://..." />
                 @error('url')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -44,7 +44,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="api_key" class="form-label">API Key *</label>
-                <input type="text" class="form-control @error('api_key') is-invalid @enderror" name="api_key" value="{{ $sms->api_key }}" id="api_key" required="" />
+                <input type="text" class="form-control @error('api_key') is-invalid @enderror" name="api_key" value="{{ $sms->api_key }}" id="api_key" required="" placeholder="Enter API key" />
                 @error('api_key')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -58,7 +58,7 @@
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="serderid" class="form-label">Senderid *</label>
-                <input type="text" class="form-control @error('serderid') is-invalid @enderror" name="serderid" value="{{ $sms->serderid }}" id="serderid" required="" />
+                <input type="text" class="form-control @error('serderid') is-invalid @enderror" name="serderid" value="{{ $sms->serderid }}" id="serderid" required="" placeholder="Enter Sender ID" />
                 @error('serderid')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -129,7 +129,7 @@
             <!-- col end -->
 
             <div>
-              <input type="submit" class="btn btn-success" value="Submit" />
+              <button type="submit" class="btn btn-success" /><i class="fe-check-circle me-1"></i> Submit</button>
             </div>
           </form>
         </div>

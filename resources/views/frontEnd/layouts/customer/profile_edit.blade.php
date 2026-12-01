@@ -1,23 +1,25 @@
 @extends('frontEnd.layouts.master')
-@section('title','Customer Account')
+@section('title', gh_t('Edit Profile'))
 @section('content')
-<section class="customer-section">
+<section class="customer-section py-4">
     <div class="container">
         <div class="row">
-            <div class="col-sm-3">
-                <div class="customer-sidebar">
-                    @include('frontEnd.layouts.customer.sidebar')
-                </div>
+            <div class="col-lg-3 col-md-4">
+                @include('frontEnd.layouts.customer.sidebar')
             </div>
-            <div class="col-sm-9">
-                <div class="customer-content checkout-shipping">
-                    <h5 class="account-title">Profile Update</h5>
+            <div class="col-lg-9 col-md-8">
+                <div class="sc-panel-card mb-0">
+                    <div class="sc-panel-card-head">
+                        <h5><i class="fa-regular fa-pen-to-square text-primary"></i> {{ gh_t('Edit Profile') }}</h5>
+                        <a href="{{ route('customer.account') }}" class="sc-auth-link"><i class="fa-solid fa-arrow-left"></i> {{ gh_t('Dashboard') }}</a>
+                    </div>
+                    <div class="sc-panel-card-body">
                     <form action="{{route('customer.profile_update')}}" method="POST" class="row" enctype="multipart/form-data" data-parsley-validate="">
                         @csrf
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
-                                <label for="name">Full Name *</label>
-                                <input type="text" id="name" class="form-control @error('name') is-invalid @enderror" name="name" value="{{$profile_edit->name}}" required>
+                                <label for="name">{{ gh_t('Full Name') }} *</label>
+                                <input type="text" id="name" class="form-control @error('name') is-invalid @enderror" name="name" value="{{$profile_edit->name}}" required placeholder="{{ gh_t('Enter your full name') }}">
                                 @error('name')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -28,8 +30,8 @@
                         <!-- col-end -->
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
-                                <label for="phone">Phone Number *</label>
-                                <input type="number" id="phone" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{$profile_edit->phone}}"  required>
+                                <label for="phone">{{ gh_t('Phone Number') }} *</label>
+                                <input type="text" id="phone" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{$profile_edit->phone}}" required placeholder="{{ gh_t('Enter your mobile number') }}">
                                 @error('phone')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -40,8 +42,8 @@
                         <!-- col-end -->
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
-                                <label for="email">Email Address *</label>
-                                <input type="email" id="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{$profile_edit->email}}"  required>
+                                <label for="email">{{ gh_t('Email (Optional)') }} *</label>
+                                <input type="email" id="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{$profile_edit->email}}" required placeholder="email@example.com">
                                 @error('email')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -52,8 +54,8 @@
                         <!-- col-end -->
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
-                                <label for="address">Address *</label>
-                                <input type="text" id="address" class="form-control @error('address') is-invalid @enderror" name="address" value="{{$profile_edit->address}}"  required>
+                                <label for="address">{{ gh_t('Delivery Address') }} *</label>
+                                <input type="text" id="address" class="form-control @error('address') is-invalid @enderror" name="address" value="{{$profile_edit->address}}" required placeholder="{{ gh_t('House, road, area, city & postal code') }}">
                                 @error('address')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -112,11 +114,12 @@
                         <!-- col-end -->
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
-                                <button type="submit" class="submit-btn">Update</button>
+                                <button type="submit" class="submit-btn"><i class="fa-solid fa-check-circle me-1"></i> Update</button>
                             </div>
                         </div>
                         <!-- col-end -->
                     </form>
+                    </div>
                 </div>
             </div>
         </div>

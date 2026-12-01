@@ -82,7 +82,7 @@
                                     </div>
 
                                     <div class="text-center d-grid">
-                                        <button class="btn btn-primary" type="submit"> Log In </button>
+                                        <button class="btn btn-primary" type="submit"><i class="fe-check-circle me-1"></i> Log In</button>
                                     </div>
 
                                 </form>

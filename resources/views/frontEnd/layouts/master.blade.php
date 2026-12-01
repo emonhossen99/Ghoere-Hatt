@@ -1,114 +1,175 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ $activeLanguage->code ?? 'en' }}" dir="{{ gh_is_rtl() ? 'rtl' : 'ltr' }}">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="csrf-token" content="{{ csrf_token() }}" />
-        <title>@yield('title') - {{$generalsetting->name}}</title>
-        <!-- App favicon -->
+        @php
+            $routeToPageKey = [
+                'home' => 'home',
+                'hotdeals' => 'hotdeals',
+                'offers' => 'offers',
+                'contact' => 'contact',
+                'customer.order_track' => 'order_track',
+                'customer.order_track_result' => 'order_track',
+                'search' => 'search',
+                'cart.show' => 'cart',
+                'customer.checkout' => 'checkout',
+                'customer.login' => 'auth',
+                'customer.register' => 'auth',
+                'customer.forgot.password' => 'auth',
+                'customer.forgot.reset' => 'auth',
+                'customer.verify' => 'auth',
+                'customer.account' => 'auth',
+            ];
+            $autoPageKey = $routeToPageKey[request()->route()?->getName() ?? ''] ?? null;
+            $staticMetaAll = is_array($generalsetting?->static_pages_meta) ? $generalsetting->static_pages_meta : [];
+            $autoMetaRow = ($autoPageKey && isset($staticMetaAll[$autoPageKey]) && is_array($staticMetaAll[$autoPageKey])) ? $staticMetaAll[$autoPageKey] : [];
+            $pageTitleOverride = trim((string) ($autoMetaRow['meta_title'] ?? ''));
+            $siteBrandName = $generalsetting->name ?? config('app.name');
+        @endphp
+        <title>@if($pageTitleOverride !== ''){{ $pageTitleOverride }}@else @yield('title', 'Home') - {{ $siteBrandName }}@endif</title>
+        <link rel="canonical" href="{{ url()->current() }}" />
+        <link rel="shortcut icon" href="{{ asset($generalsetting->favicon ?? '') }}" alt="{{ $generalsetting->name ?? '' }} Favicon" />
+        <meta name="author" content="{{ $generalsetting->name ?? config('app.name') }}" />
+        @hasSection('seo_override')
+            @yield('seo_override')
+        @else
+            @stack('seo')
+        @endif
+        @if(!trim($__env->yieldPushContent('seo')) && !View::hasSection('seo_override'))
+            @include('frontEnd.layouts.partials.seo_meta', ['pageKey' => $autoPageKey])
+        @endif
 
-        <link rel="shortcut icon" href="{{asset($generalsetting->favicon)}}" alt="Super Ecommerce Favicon" />
-        <meta name="author" content="Super Ecommerce" />
-        <link rel="canonical" href="" />
-        @stack('seo') 
+        <!-- Preconnect & Google Font: Public Sans -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
         @stack('css')
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/bootstrap.min.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/animate.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/all.min.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/owl.carousel.min.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/owl.theme.default.min.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/mobile-menu.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/select2.min.css')}}" />
-        <!-- toastr css -->
-        <link rel="stylesheet" href="{{asset('public/backEnd/')}}/assets/css/toastr.min.css" />
+        <link rel="preload" as="style" href="{{ asset('public/frontEnd/css/modern-theme.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/bootstrap.min.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/all.min.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/owl.carousel.min.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/mobile-menu.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/nav-drawer.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/style.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/responsive.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/modern-theme.css') }}" />
 
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/wsit-menu.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/style.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/responsive.css')}}" />
-        <link rel="stylesheet" href="{{asset('public/frontEnd/css/main.css')}}" />
-
-        <meta name="facebook-domain-verification" content="38f1w8335btoklo88dyfl63ba3st2e" />
-
-        @foreach($pixels as $pixel)
-        <!-- Facebook Pixel Code -->
-        <script>
-            !(function (f, b, e, v, n, t, s) {
-                if (f.fbq) return;
-                n = f.fbq = function () {
-                    n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-                };
-                if (!f._fbq) f._fbq = n;
-                n.push = n;
-                n.loaded = !0;
-                n.version = "2.0";
-                n.queue = [];
-                t = b.createElement(e);
-                t.async = !0;
-                t.src = v;
-                s = b.getElementsByTagName(e)[0];
-                s.parentNode.insertBefore(t, s);
-            })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
-            fbq("init", "{{{$pixel->code}}}");
-            fbq("track", "PageView");
-        </script>
+        <!-- Non-critical CSS loaded asynchronously for faster First Contentful Paint -->
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/animate.css') }}" media="print" onload="this.media='all'" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/owl.theme.default.min.css') }}" media="print" onload="this.media='all'" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/select2.min.css') }}" media="print" onload="this.media='all'" />
+        <link rel="stylesheet" href="{{ asset('public/backEnd/assets/css/toastr.min.css') }}" media="print" onload="this.media='all'" />
         <noscript>
-            <img height="1" width="1" style="display: none;" src="https://www.facebook.com/tr?id={{{$pixel->code}}}&ev=PageView&noscript=1" />
+            <link rel="stylesheet" href="{{ asset('public/frontEnd/css/animate.css') }}" />
+            <link rel="stylesheet" href="{{ asset('public/frontEnd/css/owl.theme.default.min.css') }}" />
+            <link rel="stylesheet" href="{{ asset('public/frontEnd/css/select2.min.css') }}" />
+            <link rel="stylesheet" href="{{ asset('public/backEnd/assets/css/toastr.min.css') }}" />
         </noscript>
-        <!-- End Facebook Pixel Code -->
-        @endforeach
-        
-        @foreach($gtm_code as $gtm)
-        <!-- Google tag (gtag.js) -->
-        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-        })(window,document,'script','dataLayer','GTM-{{ $gtm->code }}');</script>
-        <!-- End Google Tag Manager -->
-        @endforeach
+
+        <!-- Dynamic Brand Theme Variables -->
+        <style>
+            :root {
+                --brand-primary: {{ $generalsetting->primary_color ?? '#fe5200' }};
+                --brand-secondary: {{ $generalsetting->secondary_color ?? '#0f172a' }};
+                --header-bg: {{ $generalsetting->header_color ?? '#ffffff' }};
+                --header-text: {{ $generalsetting->header_text_color ?? '#0f172a' }};
+                --btn-bg: {{ $generalsetting->button_color ?? '#fe5200' }};
+                --btn-text: {{ $generalsetting->button_text_color ?? '#ffffff' }};
+                --footer-bg: {{ $generalsetting->footer_color ?? '#0f172a' }};
+            }
+        </style>
+
+        <!-- Structured Data (Organization & WebSite SearchAction) -->
+        <script type="application/ld+json">
+        {
+            "@@context": "https://schema.org",
+            "@@type": "WebSite",
+            "name": {!! json_encode($generalsetting->name ?? config('app.name')) !!},
+            "url": {!! json_encode(url('/')) !!},
+            "potentialAction": {
+                "@@type": "SearchAction",
+                "target": {!! json_encode(route('search') . '?keyword={search_term_string}') !!},
+                "query-input": "required name=search_term_string"
+            }
+        }
+        </script>
+
+        @include('frontEnd.layouts.partials.tracking_head')
     </head>
-    <body class="gotop">
+    <body class="sc-page-shell">
+        <div id="top-nav-progress" aria-hidden="true"></div>
         @php $subtotal = Cart::instance('shopping')->subtotal(); @endphp
+
         <div class="mobile-menu">
-                <div class="mobile-menu-logo">
-                    <div class="logo-image">
-                        <img src="{{asset($generalsetting->white_logo)}}" alt="" />
-                    </div>
-                    <div class="mobile-menu-close">
-                        <i class="fa fa-times"></i>
-                    </div>
+            <div class="mobile-menu-logo">
+                <div class="logo-image">
+                    <img src="{{ asset($generalsetting->white_logo ?? '') }}" alt="{{ $generalsetting->name ?? 'Logo' }}" width="140" height="40" />
                 </div>
-                <ul class="first-nav">
-                    @foreach($menucategories as $scategory)
-                    <li class="parent-category">
-                        <a href="{{url('category/'.$scategory->slug)}}" class="menu-category-name">
-                            <img src="{{asset($scategory->image)}}" alt="" class="side_cat_img" />
-                            {{$scategory->name}}
-                        </a>
-                        @if($scategory->subcategories->count() > 0)
-                        <span class="menu-category-toggle">
-                            <i class="fa fa-chevron-down"></i>
-                        </span>
-                        @endif
-                        <ul class="second-nav" style="display: none;">
-                            @foreach($scategory->subcategories as $subcategory)
-                            <li class="parent-subcategory">
-                                <a href="{{url('subcategory/'.$subcategory->slug)}}" class="menu-subcategory-name">{{$subcategory->subcategoryName}}</a>
-                                @if($subcategory->childcategories->count() > 0)
-                                <span class="menu-subcategory-toggle"><i class="fa fa-chevron-down"></i></span>
-                                @endif
-                                <ul class="third-nav" style="display: none;">
-                                    @foreach($subcategory->childcategories as $childcat)
-                                    <li class="childcategory"><a href="{{url('products/'.$childcat->slug)}}" class="menu-childcategory-name">{{$childcat->childcategoryName}}</a></li>
-                                    @endforeach
-                                </ul>
-                            </li>
-                            @endforeach
-                        </ul>
-                    </li>
-                    @endforeach
-                </ul>
+                <div class="mobile-menu-close" role="button" aria-label="Close Menu">
+                    <i class="fa fa-times"></i>
+                </div>
             </div>
+            @php
+                $showLangSwitch = ($generalsetting->show_language_switcher ?? 1) && isset($activeLanguages) && $activeLanguages->count() > 1;
+                $showCurrSwitch = ($generalsetting->show_currency_switcher ?? 1) && isset($activeCurrencies) && $activeCurrencies->count() > 1;
+            @endphp
+            @if($showLangSwitch || $showCurrSwitch)
+            <div class="sc-mobile-switchers">
+                @if($showLangSwitch)
+                <div class="sc-mobile-sw-group">
+                    @foreach($activeLanguages as $lang)
+                    <a href="{{ route('locale.switch', $lang->code) }}" class="sc-mobile-sw-pill {{ ($activeLanguage->code ?? '') === $lang->code ? 'is-active' : '' }}">
+                        @if($lang->flag)<span>{{ $lang->flag }}</span>@endif {{ strtoupper($lang->code) }}
+                    </a>
+                    @endforeach
+                </div>
+                @endif
+                @if($showCurrSwitch)
+                <div class="sc-mobile-sw-group">
+                    @foreach($activeCurrencies as $curr)
+                    <a href="{{ route('currency.switch', $curr->code) }}" class="sc-mobile-sw-pill {{ ($activeCurrency->code ?? '') === $curr->code ? 'is-active' : '' }}">
+                        {{ $curr->symbol }} {{ $curr->code }}
+                    </a>
+                    @endforeach
+                </div>
+                @endif
+            </div>
+            @endif
+            <ul class="first-nav">
+                @foreach($menucategories as $scategory)
+                <li class="parent-category">
+                    <a href="{{ url('category/' . $scategory->slug) }}" class="menu-category-name">
+                        <img src="{{ \App\Helpers\MediaHelper::url($scategory->image) }}" alt="{{ $scategory->name }}" class="side_cat_img" width="36" height="36" loading="lazy" />
+                        <span>{{ $scategory->name }}</span>
+                    </a>
+                    @if($scategory->subcategories->count() > 0)
+                    <span class="menu-category-toggle">
+                        <i class="fa fa-chevron-down"></i>
+                    </span>
+                    @endif
+                    <ul class="second-nav" style="display: none;">
+                        @foreach($scategory->subcategories as $subcategory)
+                        <li class="parent-subcategory">
+                            <a href="{{ url('subcategory/' . $subcategory->slug) }}" class="menu-subcategory-name">{{ $subcategory->subcategoryName }}</a>
+                            @if($subcategory->childcategories->count() > 0)
+                            <span class="menu-subcategory-toggle"><i class="fa fa-chevron-down"></i></span>
+                            @endif
+                            <ul class="third-nav" style="display: none;">
+                                @foreach($subcategory->childcategories as $childcat)
+                                <li class="childcategory"><a href="{{ url('products/' . $childcat->slug) }}" class="menu-childcategory-name">{{ $childcat->childcategoryName }}</a></li>
+                                @endforeach
+                            </ul>
+                        </li>
+                        @endforeach
+                    </ul>
+                </li>
+                @endforeach
+            </ul>
+        </div>
+
         <header id="navbar_top">
             @if(isset($announcement) && $announcement->status == 1 && !empty($announcement->text))
             <div class="header-announcement-bar" style="background-color: {{ $announcement->bg_color ?? '#fe5200' }}; color: {{ $announcement->text_color ?? '#ffffff' }};">
@@ -117,49 +178,105 @@
                 </div>
             </div>
             @endif
+            @if($showLangSwitch || $showCurrSwitch)
+            <div class="sc-top-utility-bar d-none d-lg-block">
+                <div class="container">
+                    <div class="sc-utility-inner">
+                        <div class="sc-utility-left">
+                            @if($contact && ($contact->hotline || $contact->phone))
+                            <a href="tel:{{ $contact->hotline ?: $contact->phone }}" class="sc-utility-contact">
+                                <i class="fa-solid fa-phone-volume"></i> {{ $contact->hotline ?: $contact->phone }}
+                            </a>
+                            @endif
+                            @if($contact && $contact->email)
+                            <span class="sc-utility-sep">|</span>
+                            <a href="mailto:{{ $contact->email }}" class="sc-utility-contact">
+                                <i class="fa-regular fa-envelope"></i> {{ $contact->email }}
+                            </a>
+                            @endif
+                        </div>
+                        <div class="sc-utility-right">
+                            @if($showLangSwitch)
+                            <div class="sc-switcher-dropdown">
+                                <button type="button" class="sc-switcher-btn js-switcher-toggle" aria-expanded="false">
+                                    @if(!empty($activeLanguage->flag))<span>{{ $activeLanguage->flag }}</span>@else<i class="fa-solid fa-globe"></i>@endif
+                                    <span>{{ $activeLanguage->native_name ?? $activeLanguage->name ?? 'English' }}</span>
+                                    <i class="fa-solid fa-chevron-down sc-sw-caret"></i>
+                                </button>
+                                <div class="sc-switcher-menu">
+                                    @foreach($activeLanguages as $lang)
+                                    <a href="{{ route('locale.switch', $lang->code) }}" class="sc-switcher-item {{ ($activeLanguage->code ?? '') === $lang->code ? 'is-active' : '' }}">
+                                        <span>@if($lang->flag){{ $lang->flag }} @endif{{ $lang->native_name ?: $lang->name }}</span>
+                                        <small>{{ strtoupper($lang->code) }}</small>
+                                    </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @endif
+                            @if($showCurrSwitch)
+                            <div class="sc-switcher-dropdown">
+                                <button type="button" class="sc-switcher-btn js-switcher-toggle" aria-expanded="false">
+                                    <span class="sc-curr-sym">{{ $activeCurrency->symbol ?? '$' }}</span>
+                                    <span>{{ $activeCurrency->code ?? 'BDT' }}</span>
+                                    <i class="fa-solid fa-chevron-down sc-sw-caret"></i>
+                                </button>
+                                <div class="sc-switcher-menu">
+                                    @foreach($activeCurrencies as $curr)
+                                    <a href="{{ route('currency.switch', $curr->code) }}" class="sc-switcher-item {{ ($activeCurrency->code ?? '') === $curr->code ? 'is-active' : '' }}">
+                                        <span><strong>{{ $curr->symbol }}</strong> {{ $curr->name }}</span>
+                                        <small>{{ $curr->code }}</small>
+                                    </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
             <div class="mobile-header sticky">
                 <div class="mobile-logo">
                     <div class="menu-bar">
-                        <a class="toggle">
+                        <a class="toggle" aria-label="Open menu">
                             <i class="fa-solid fa-bars"></i>
                         </a>
                     </div>
                     <div class="menu-logo">
-                        <a href="{{route('home')}}"><img src="{{asset($generalsetting->white_logo)}}" alt="" /></a>
+                        <a href="{{ route('home') }}"><img src="{{ asset($generalsetting->white_logo ?? '') }}" alt="{{ $generalsetting->name ?? 'Store Logo' }}" width="130" height="38" /></a>
                     </div>
                     <div class="menu-bag">
-                        <p class="margin-shopping">
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            <span class="mobilecart-qty">{{Cart::instance('shopping')->count()}}</span>
-                        </p>
+                        <a href="{{ route('customer.checkout') }}" aria-label="{{ gh_t('Shopping Cart') }}">
+                            <p class="margin-shopping">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                                <span class="mobilecart-qty">{{ Cart::instance('shopping')->count() }}</span>
+                            </p>
+                        </a>
                     </div>
                 </div>
             </div>
 
             <div class="mobile-search">
-                <form action="{{route('search')}}">
-                    <input type="text" placeholder="Search Product ... " value="" class="msearch_keyword msearch_click" name="keyword" />
-                    <button><i data-feather="search"></i></button>
+                <form action="{{ route('search') }}" method="GET" class="site-search-form">
+                    <input type="text" placeholder="{{ gh_t('Search Product...') }}" value="{{ request('keyword') }}" class="msearch_keyword msearch_click" name="keyword" autocomplete="off" aria-label="{{ gh_t('Search Product...') }}" />
+                    <button type="submit" aria-label="Search"><i data-feather="search"></i></button>
                 </form>
                 <div class="search_result"></div>
             </div>
 
-            
-
             <div class="main-header">
-                <!-- header to end -->
                 <div class="logo-area">
                     <div class="container">
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="logo-header">
                                     <div class="main-logo">
-                                        <a href="{{route('home')}}"><img src="{{asset($generalsetting->white_logo)}}" alt="" /></a>
+                                        <a href="{{ route('home') }}"><img src="{{ asset($generalsetting->white_logo ?? '') }}" alt="{{ $generalsetting->name ?? 'Store Logo' }}" width="160" height="48" /></a>
                                     </div>
                                     <div class="main-search">
-                                        <form action="{{route('search')}}">
-                                            <input type="text" placeholder="Search Product..." class="search_keyword search_click" name="keyword" />
-                                            <button>
+                                        <form action="{{ route('search') }}" method="GET" class="site-search-form">
+                                            <input type="text" placeholder="{{ gh_t('Search Product...') }}" value="{{ request('keyword') }}" class="search_keyword search_click" name="keyword" autocomplete="off" aria-label="{{ gh_t('Search Product...') }}" />
+                                            <button type="submit" aria-label="Search">
                                                 <i data-feather="search"></i>
                                             </button>
                                         </form>
@@ -168,53 +285,56 @@
                                     <div class="header-list-items">
                                         <ul>
                                             <li class="track_btn">
-                                                <a href="{{route('customer.order_track')}}"> <i class="fa fa-truck"></i>Track Order</a>
+                                                <a href="{{ route('customer.order_track') }}"> <i class="fa fa-truck"></i><span>{{ gh_t('Track Order') }}</span></a>
                                             </li>
-                                            @if(Auth::guard('customer')->user())
-                                            <li class="for_order">
-                                                <p>
-                                                    <a href="{{route('customer.account')}}">
-                                                        <i class="fa-regular fa-user"></i>
-
-                                                        {{Str::limit(Auth::guard('customer')->user()->name,14)}}
-                                                    </a>
-                                                </p>
+                                            @if(Auth::guard('customer')->check())
+                                            <li class="for_order sc-header-account-li">
+                                                <a href="{{ route('customer.account') }}" class="sc-account-pill" title="{{ gh_t('Customer Panel') }}">
+                                                    <span class="sc-account-avatar">{{ strtoupper(substr(Auth::guard('customer')->user()->name, 0, 1)) }}</span>
+                                                    <span>{{ gh_t('Dashboard') }}</span>
+                                                    <i class="fa-solid fa-chevron-down sc-acct-caret"></i>
+                                                </a>
+                                                <div class="sc-header-account-menu">
+                                                    <div class="sc-acct-head">
+                                                        <strong>{{ Auth::guard('customer')->user()->name }}</strong>
+                                                        <small>{{ Auth::guard('customer')->user()->phone }}</small>
+                                                    </div>
+                                                    <a href="{{ route('customer.account') }}"><i class="fa-solid fa-gauge-high"></i> {{ gh_t('Dashboard') }}</a>
+                                                    <a href="{{ route('customer.orders') }}"><i class="fa-solid fa-bag-shopping"></i> {{ gh_t('My Orders') }}</a>
+                                                    <a href="{{ route('customer.profile_edit') }}"><i class="fa-regular fa-pen-to-square"></i> {{ gh_t('Edit Profile') }}</a>
+                                                    <a href="{{ route('customer.logout') }}" class="text-danger" onclick="event.preventDefault(); document.getElementById('hdr-cust-logout').submit();"><i class="fa-solid fa-right-from-bracket"></i> {{ gh_t('Logout') }}</a>
+                                                    <form id="hdr-cust-logout" action="{{ route('customer.logout') }}" method="POST" class="d-none">@csrf</form>
+                                                </div>
+                                            </li>
+                                            @elseif(Auth::guard('web')->check())
+                                            <li class="for_order sc-header-account-li">
+                                                <a href="{{ route('dashboard') }}" class="sc-account-pill" title="{{ gh_t('Dashboard') }}">
+                                                    <span class="sc-account-avatar">{{ strtoupper(substr(Auth::guard('web')->user()->name, 0, 1)) }}</span>
+                                                    <span>Admin Panel</span>
+                                                    <i class="fa-solid fa-chevron-down sc-acct-caret"></i>
+                                                </a>
+                                                <div class="sc-header-account-menu">
+                                                    <div class="sc-acct-head">
+                                                        <strong>{{ Auth::guard('web')->user()->name }}</strong>
+                                                        <small>Administrator</small>
+                                                    </div>
+                                                    <a href="{{ route('dashboard') }}"><i class="fa-solid fa-gauge-high"></i> {{ gh_t('Dashboard') }}</a>
+                                                    <a href="{{ route('admin.orders', ['slug' => 'all']) }}"><i class="fa-solid fa-bag-shopping"></i> Orders</a>
+                                                    <a href="{{ route('products.index') }}"><i class="fa-solid fa-box"></i> Products</a>
+                                                    <a href="{{ route('settings.index') }}"><i class="fa-solid fa-gear"></i> Settings</a>
+                                                </div>
                                             </li>
                                             @else
                                             <li class="for_order">
-                                                <p>
-                                                    <a href="{{route('customer.login')}}">
-                                                        <i class="fa-regular fa-user"></i>
-                                                        Login / Sign Up
-                                                    </a>
-                                                </p>
+                                                <a href="{{ route('customer.login') }}">
+                                                    <i class="fa-regular fa-user"></i>
+                                                    <span>{{ gh_t('Login / Sign Up') }}</span>
+                                                </a>
                                             </li>
                                             @endif
 
                                             <li class="cart-dialog" id="cart-qty">
-                                                <a href="{{route('customer.checkout')}}">
-                                                    <p class="margin-shopping">
-                                                        <i class="fa-solid fa-cart-shopping"></i>
-                                                        <span>{{Cart::instance('shopping')->count()}}</span>
-                                                    </p>
-                                                </a>
-                                                <div class="cshort-summary">
-                                                    <ul>
-                                                        @foreach(Cart::instance('shopping')->content() as $key=>$value)
-                                                        <li>
-                                                            <a href=""><img src="{{asset($value->options->image)}}" alt="" /></a>
-                                                        </li>
-                                                        <li><a href="">{{Str::limit($value->name, 30)}}</a></li>
-                                                        <li>Qty: {{$value->qty}}</li>
-                                                        <li>
-                                                            <p>৳{{$value->price}}</p>
-                                                            <button class="remove-cart cart_remove" data-id="{{$value->rowId}}"><i data-feather="x"></i></button>
-                                                        </li>
-                                                        @endforeach
-                                                    </ul>
-                                                    <p><strong>সর্বমোট : ৳{{$subtotal}}</strong></p>
-                                                    <a href="{{route('customer.checkout')}}" class="go_cart"> অর্ডার করুন </a>
-                                                </div>
+                                                @include('frontEnd.layouts.partials.cart_dropdown')
                                             </li>
                                         </ul>
                                     </div>
@@ -228,30 +348,29 @@
                     <div class="container">
                         <div class="row">
                             <div class="col-sm-12">
-                                <div class="catagory_menu">
+                                <div class="sc-category-bar">
                                     <ul>
                                         @foreach ($menucategories as $scategory)
-                                        <li class="cat_bar ">
-                                            <a href="{{ url('category/' . $scategory->slug) }}"> 
+                                        <li class="sc-nav-item">
+                                            <a href="{{ url('category/' . $scategory->slug) }}">
                                                 <span class="cat_head">{{ $scategory->name }}</span>
                                                 @if ($scategory->subcategories->count() > 0)
                                                 <i class="fa-solid fa-angle-down cat_down"></i>
                                                 @endif
                                             </a>
                                             @if($scategory->subcategories->count() > 0)
-                                            <ul class="Cat_menu">
+                                            <ul class="sc-sub-dropdown">
                                                 @foreach ($scategory->subcategories as $subcat)
-                                                <li class="Cat_list cat_list_hover">
+                                                <li class="sc-sub-item cat_list_hover">
                                                     <a href="{{ url('subcategory/' . $subcat->slug) }}">
                                                         <span>{{ Str::limit($subcat->subcategoryName, 25) }}</span>
                                                         @if($subcat->childcategories->count() > 0)<i class="fa-solid fa-chevron-right cat_down"></i>@endif
                                                     </a>
                                                     @if($subcat->childcategories->count() > 0)
-                                                    <ul class="child_menu">
+                                                    <ul class="sc-child-dropdown">
                                                         @foreach($subcat->childcategories as $childcat)
-                                                        <li class="child_main">
-                                                            <a href="{{ url('products/'.$childcat->slug) }}">{{ $childcat->childcategoryName }}</a>
-                                                            
+                                                        <li class="sc-child-item">
+                                                            <a href="{{ url('products/' . $childcat->slug) }}">{{ $childcat->childcategoryName }}</a>
                                                         </li>
                                                         @endforeach
                                                     </ul>
@@ -263,81 +382,80 @@
                                         </li>
                                         @endforeach
                                     </ul>
+                                    <div class="nav-quick-badges d-none d-xl-flex">
+                                        <a href="{{ route('hotdeals') }}" class="nav-quick-pill"><i class="fa-solid fa-fire"></i> {{ gh_t('Hot Deals') }}</a>
+                                        <a href="{{ route('offers') }}" class="nav-quick-pill"><i class="fa-solid fa-tag"></i> {{ gh_t('Offers') }}</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <!-- main-header end -->
         </header>
-        <div id="content">
+
+        <main id="content">
             @yield('content')
-        </div>
-            <!-- content end -->
+        </main>
+
         <footer>
             <div class="footer-top">
                 <div class="container">
-                    <div class="row">
-                        <div class="col-sm-4 mb-3 mb-sm-0">
+                    <div class="row gy-4">
+                        <div class="col-lg-4 col-md-6 col-12">
                             <div class="footer-about">
-                                <a href="{{route('home')}}">
-                                    <img src="{{asset($generalsetting->white_logo)}}" alt="" />
+                                <a href="{{ route('home') }}" class="footer-brand-link">
+                                    <img src="{{ asset($generalsetting->white_logo ?? '') }}" alt="{{ $generalsetting->name ?? 'Logo' }}" width="150" height="45" loading="lazy" />
                                 </a>
-                                <p>{{$contact->address}}</p>
-                                <a href="tel:{{$contact->hotline}}" class="footer-hotlint">{{$contact->hotline}}</a>
+                                @if($contact)
+                                <p class="footer-address">{{ $contact->address }}</p>
+                                <a href="tel:{{ $contact->hotline ?: $contact->phone }}" class="footer-hotlint">
+                                    <i class="fa-solid fa-phone-volume"></i> {{ $contact->hotline ?: $contact->phone }}
+                                </a>
+                                @endif
                             </div>
                         </div>
-                        <!-- col end -->
-                        <div class="col-sm-3 mb-3 mb-sm-0 col-6">
+                        <div class="col-lg-3 col-md-6 col-6">
                             <div class="footer-menu">
                                 <ul>
-                                    <li class="title"><a>Useful Link</a></li>
-                                    <li>
-                                        <a href="{{route('contact')}}"> <a href="{{route('contact')}}">Contact Us</a></a>
-                                    </li>
+                                    <li class="title"><a>{{ gh_t('Useful Link') }}</a></li>
+                                    <li><a href="{{ route('contact') }}">{{ gh_t('Contact Us') }}</a></li>
                                     @foreach($pages as $page)
-                                    <li><a href="{{route('page',['slug'=>$page->slug])}}">{{$page->name}}</a></li>
+                                    <li><a href="{{ route('page', ['slug' => $page->slug]) }}">{{ $page->name }}</a></li>
                                     @endforeach
                                 </ul>
                             </div>
                         </div>
-                        <!-- col end -->
-                        <div class="col-sm-2 mb-3 mb-sm-0 col-6">
+                        <div class="col-lg-2 col-md-6 col-6">
                             <div class="footer-menu">
                                 <ul>
-                                    <li class="title"><a>Link</a></li>
-                                    @foreach($pagesright as $key=>$value)
-                                    <li>
-                                        <a href="{{route('page',['slug'=>$value->slug])}}">{{$value->name}}</a>
-                                    </li>
+                                    <li class="title"><a>{{ gh_t('Link') }}</a></li>
+                                    @foreach($pagesright as $key => $value)
+                                    <li><a href="{{ route('page', ['slug' => $value->slug]) }}">{{ $value->name }}</a></li>
                                     @endforeach
                                 </ul>
                             </div>
                         </div>
-
-                        <!-- col end -->
-                        <div class="col-sm-3 mb-3 mb-sm-0">
+                        <div class="col-lg-3 col-md-6 col-12">
                             <div class="footer-menu">
                                 <ul>
-                                    <li class="title stay_conn"><a>Stay Connected</a></li>
+                                    <li class="title stay_conn"><a>{{ gh_t('Stay Connected') }}</a></li>
                                 </ul>
                                 <ul class="social_link">
                                     @foreach($socialicons as $value)
                                     <li class="social_list">
-                                        <a class="mobile-social-link" href="{{$value->link}}"><i class="{{$value->icon}}"></i></a>
+                                        <a class="mobile-social-link" href="{{ $value->link }}" target="_blank" rel="noopener noreferrer" aria-label="Social link"><i class="{{ $value->icon }}"></i></a>
                                     </li>
                                     @endforeach
                                 </ul>
                                 <div class="d_app">
-                                    <h2>Download App</h2>
-                                    <a href="">
-                                        <img src="{{asset('public/frontEnd/images/app-download.png')}}" alt="" />
+                                    <h2>{{ gh_t('Download App') }}</h2>
+                                    <a href="{{ route('home') }}">
+                                        <img src="{{ asset('public/frontEnd/images/app-download.png') }}" alt="{{ gh_t('Download App') }}" width="150" height="44" loading="lazy" />
                                     </a>
                                 </div>
                             </div>
                         </div>
-                        <!-- col end -->
                     </div>
                 </div>
             </div>
@@ -346,7 +464,7 @@
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="copyright">
-                                <p>Copyright © {{ date('Y') }} {{$generalsetting->name}}. All rights reserved.</p>
+                                <p>Copyright © {{ date('Y') }} {{ $generalsetting->name ?? config('app.name') }}. {{ gh_t('All rights reserved.') }}</p>
                             </div>
                         </div>
                     </div>
@@ -354,302 +472,736 @@
             </div>
         </footer>
 
-        <div class="footer_nav">
+        @php
+            $showSupportWidget = $contact ? (bool) ($contact->show_support_widget ?? true) : true;
+            $showWhatsapp = $contact ? (bool) ($contact->show_whatsapp ?? true) : true;
+            $showMessenger = $contact ? (bool) ($contact->show_messenger ?? true) : true;
+            $showCall = $contact ? (bool) ($contact->show_call ?? true) : true;
+
+            $fallbackPhone = trim((string) ($contact?->hotline ?: ($contact?->phone ?? '')));
+            $rawWhatsapp = trim((string) ($contact?->whatsapp_number ?: $fallbackPhone));
+            $waNumber = preg_replace('/[^0-9]/', '', $rawWhatsapp);
+            if (strlen($waNumber) === 11 && str_starts_with($waNumber, '0')) {
+                $waNumber = '88' . $waNumber;
+            }
+            $whatsappLabel = trim((string) ($contact?->whatsapp_label ?: 'WhatsApp'));
+
+            $rawMessenger = trim((string) ($contact?->messenger_link ?? ''));
+            if ($rawMessenger !== '') {
+                if (str_starts_with(strtolower($rawMessenger), 'http')) {
+                    $messengerLink = $rawMessenger;
+                } else {
+                    $messengerLink = 'https://m.me/' . ltrim($rawMessenger, '@/');
+                }
+            } else {
+                $fbLink = collect($socialicons ?? [])->first(fn($s) => str_contains(strtolower($s->link ?? ''), 'facebook.com'))?->link ?? '';
+                if ($fbLink !== '' && str_contains(strtolower($fbLink), 'facebook.com/')) {
+                    $slug = trim(parse_url($fbLink, PHP_URL_PATH) ?? '', '/');
+                    $messengerLink = $slug ? 'https://m.me/' . $slug : $fbLink;
+                } else {
+                    $messengerLink = $fbLink;
+                }
+            }
+            $messengerLabel = trim((string) ($contact?->messenger_label ?: 'Messenger'));
+
+            $callNumber = trim((string) ($contact?->call_number ?: $fallbackPhone));
+            $callLabel = trim((string) ($contact?->call_label ?: $callNumber));
+
+            $hasWhatsappBtn = $showWhatsapp && $waNumber !== '';
+            $hasMessengerBtn = $showMessenger && $messengerLink !== '';
+            $hasCallBtn = $showCall && $callNumber !== '';
+            $hasAnySupportChannel = $hasWhatsappBtn || $hasMessengerBtn || $hasCallBtn;
+        @endphp
+
+        <nav class="footer_nav" aria-label="Mobile Bottom Navigation">
             <ul>
                 <li>
-                    <a class="toggle">
-                        <span>
-                            <i class="fa-solid fa-bars"></i>
-                        </span>
-                        <span>Category</span>
+                    <a class="toggle" href="javascript:void(0);">
+                        <span class="nav-icon-wrap"><i class="fa-solid fa-layer-group"></i></span>
+                        <span>{{ gh_t('Category') }}</span>
                     </a>
                 </li>
-
+                <li class="{{ request()->routeIs('hotdeals', 'offers') ? 'is-active' : '' }}">
+                    <a href="{{ route('hotdeals') }}">
+                        <span class="nav-icon-wrap"><i class="fa-solid fa-fire"></i></span>
+                        <span>{{ gh_t('Hot Deals') }}</span>
+                    </a>
+                </li>
+                <li class="mobile_home {{ request()->routeIs('home') ? 'is-active' : '' }}">
+                    <a href="{{ route('home') }}">
+                        <span class="nav-icon-wrap"><i class="fa-solid fa-house"></i></span>
+                        <span>{{ gh_t('Home') }}</span>
+                    </a>
+                </li>
+                <li class="{{ request()->routeIs('customer.checkout', 'cart.show') ? 'is-active' : '' }}">
+                    <a href="{{ route('customer.checkout') }}">
+                        <span class="nav-icon-wrap">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <b class="mobilecart-qty mobile-tab-badge">{{ Cart::instance('shopping')->count() }}</b>
+                        </span>
+                        <span>{{ gh_t('Cart') }}</span>
+                    </a>
+                </li>
+                @if(Auth::guard('customer')->check())
+                <li class="{{ request()->routeIs('customer.account', 'customer.orders') ? 'is-active' : '' }}">
+                    <a href="{{ route('customer.account') }}">
+                        <span class="nav-icon-wrap"><i class="fa-solid fa-gauge-high"></i></span>
+                        <span>{{ gh_t('Dashboard') }}</span>
+                    </a>
+                </li>
+                @elseif(Auth::guard('web')->check())
                 <li>
-                    <a href="https://wa.me/8801742982002">
-                        <span>
-                            <i class="fa-solid fa-message"></i>
-                        </span>
-                        <span>Message</span>
-                    </a>
-                </li>
-
-                <li class="mobile_home">
-                    <a href="{{route('home')}}">
-                        <span><i class="fa-solid fa-home"></i></span> <span>Home</span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{{route('customer.checkout')}}">
-                        <span>
-                            <i class="fa-solid fa-cart-shopping"></i>
-                        </span>
-                        <span>Cart (<b class="mobilecart-qty">{{Cart::instance('shopping')->count()}}</b>)</span>
-                    </a>
-                </li>
-                @if(Auth::guard('customer')->user())
-                <li>
-                    <a href="{{route('customer.account')}}">
-                        <span>
-                            <i class="fa-solid fa-user"></i>
-                        </span>
-                        <span>Account</span>
+                    <a href="{{ route('dashboard') }}">
+                        <span class="nav-icon-wrap"><i class="fa-solid fa-gauge-high"></i></span>
+                        <span>Admin</span>
                     </a>
                 </li>
                 @else
-                <li>
-                    <a href="{{route('customer.login')}}">
-                        <span>
-                            <i class="fa-solid fa-user"></i>
-                        </span>
-                        <span>Login</span>
+                <li class="{{ request()->routeIs('customer.login', 'customer.register') ? 'is-active' : '' }}">
+                    <a href="{{ route('customer.login') }}">
+                        <span class="nav-icon-wrap"><i class="fa-regular fa-user"></i></span>
+                        <span>{{ gh_t('Login') }}</span>
                     </a>
                 </li>
                 @endif
             </ul>
-        </div>
-        
+        </nav>
 
-        <div class="scrolltop" style="">
-            <div class="scroll">
-                <i class="fa fa-angle-up"></i>
+        @if($showSupportWidget && $hasAnySupportChannel)
+        <div class="sc-support-widget" id="scSupportWidget">
+            <div class="sc-support-actions" id="scSupportActions" aria-hidden="true">
+                @if($hasWhatsappBtn)
+                <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener noreferrer" class="sc-support-item" aria-label="Chat on {{ $whatsappLabel }}">
+                    <span class="sc-support-label">{{ $whatsappLabel }}</span>
+                    <span class="sc-support-btn sc-btn-whatsapp"><i class="fa-brands fa-whatsapp"></i></span>
+                </a>
+                @endif
+                @if($hasMessengerBtn)
+                <a href="{{ $messengerLink }}" target="_blank" rel="noopener noreferrer" class="sc-support-item" aria-label="Chat on {{ $messengerLabel }}">
+                    <span class="sc-support-label">{{ $messengerLabel }}</span>
+                    <span class="sc-support-btn sc-btn-messenger"><i class="fa-brands fa-facebook-messenger"></i></span>
+                </a>
+                @endif
+                @if($hasCallBtn)
+                <a href="tel:{{ $callNumber }}" class="sc-support-item" aria-label="Call {{ $callLabel }}">
+                    <span class="sc-support-label">{{ $callLabel }}</span>
+                    <span class="sc-support-btn sc-btn-phone"><i class="fa-solid fa-phone"></i></span>
+                </a>
+                @endif
             </div>
+            <button type="button" class="sc-support-toggle" id="scSupportToggle" aria-expanded="false" aria-label="Toggle support channels">
+                <i class="fa-brands fa-facebook-messenger icon-open"></i>
+                <i class="fa-solid fa-xmark icon-close"></i>
+            </button>
         </div>
+        @endif
 
-        <!-- /. fixed sidebar -->
+        <div class="scrolltop">
+            <div class="scroll"><i class="fa fa-angle-up"></i></div>
+        </div>
 
         <div id="custom-modal"></div>
         <div id="page-overlay"></div>
-        <div id="loading"><div class="custom-loader"></div></div>
+        <div id="loading" role="status" aria-live="polite" aria-label="Loading">
+            <div class="loader-card">
+                <div class="sc-loader-orbit">
+                    <div class="custom-loader"></div>
+                    <span class="sc-loader-dot"></span>
+                </div>
+                <div class="loader-meta">
+                    <span class="loader-label" id="ghLoaderLabel">Loading page...</span>
+                    <span class="loader-sublabel">{{ $generalsetting->name ?? 'Online Store' }}</span>
+                </div>
+            </div>
+        </div>
 
-        <script src="{{asset('public/frontEnd/js/jquery-3.6.3.min.js')}}"></script>
-        <script src="{{asset('public/frontEnd/js/bootstrap.min.js')}}"></script>
-        <script src="{{asset('public/frontEnd/js/owl.carousel.min.js')}}"></script>
-        <script src="{{asset('public/frontEnd/js/mobile-menu.js')}}"></script>
-        <script src="{{asset('public/frontEnd/js/wsit-menu.js')}}"></script>
-        <script src="{{asset('public/frontEnd/js/mobile-menu-init.js')}}"></script>
-        <script src="{{asset('public/frontEnd/js/wow.min.js')}}"></script>
-        <script>
-            new WOW().init();
-        </script>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
-        <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-        <!-- feather icon -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
-        <script>
-            feather.replace();
-        </script>
-        <script src="{{asset('public/backEnd/')}}/assets/js/toastr.min.js"></script>
+        <script src="{{ asset('public/frontEnd/js/jquery-3.6.3.min.js') }}"></script>
+        <script src="{{ asset('public/frontEnd/js/bootstrap.min.js') }}"></script>
+        <script src="{{ asset('public/frontEnd/js/owl.carousel.min.js') }}"></script>
+        <script src="{{ asset('public/frontEnd/js/mobile-menu.js') }}"></script>
+        <script src="{{ asset('public/frontEnd/js/nav-drawer.js') }}"></script>
+        <script src="{{ asset('public/frontEnd/js/mobile-menu-init.js') }}"></script>
+        <script src="{{ asset('public/frontEnd/js/wow.min.js') }}" defer></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js" defer></script>
+        <script src="{{ asset('public/backEnd/assets/js/toastr.min.js') }}"></script>
         {!! Toastr::message() !!} @stack('script')
+
         <script>
-            $(".quick_view").on("click", function () {
-                var id = $(this).data("id");
-                $("#loading").show();
-                if (id) {
-                    $.ajax({
-                        type: "GET",
-                        data: { id: id },
-                        url: "{{route('quickview')}}",
-                        success: function (data) {
-                            if (data) {
-                                $("#custom-modal").html(data);
-                                $("#custom-modal").show();
-                                $("#loading").hide();
-                                $("#page-overlay").show();
-                            }
-                        },
-                    });
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
-        </script>
-        <!-- quick view end -->
-        <!-- cart js start -->
-        <script>
-            $(".addcartbutton").on("click", function () {
+
+            var ghLoaderTimer = null;
+            function showLoader(labelText) {
+                if (labelText) {
+                    $("#ghLoaderLabel").text(labelText);
+                } else {
+                    $("#ghLoaderLabel").text("Processing...");
+                }
+                $("#loading").addClass("is-visible");
+                $("#content").addClass("ui-transitioning");
+                $("#top-nav-progress").addClass("active").css("width", "78%");
+                clearTimeout(ghLoaderTimer);
+                ghLoaderTimer = setTimeout(hideLoader, 9000);
+            }
+
+            function hideLoader() {
+                clearTimeout(ghLoaderTimer);
+                $("#loading").removeClass("is-visible");
+                $("#content").removeClass("ui-transitioning");
+                $("#top-nav-progress").css("width", "100%");
+                setTimeout(function () {
+                    $("#top-nav-progress").removeClass("active").css("width", "0%");
+                }, 240);
+            }
+
+            $(document).ready(function () {
+                if (typeof feather !== "undefined") { feather.replace(); }
+                if (typeof WOW === "function") { new WOW().init(); }
+            });
+
+            window.addEventListener("pageshow", function () {
+                hideLoader();
+            });
+
+            $(document).on("submit", "form", function () {
+                if (!$(this).hasClass("no-loader")) {
+                    showLoader("Updating...");
+                }
+            });
+
+            $(document).on("click", "a[href]", function (e) {
+                var $el = $(this);
+                var href = $el.attr("href") || "";
+                if (
+                    !href ||
+                    href.startsWith("#") ||
+                    href.startsWith("javascript:") ||
+                    href.startsWith("tel:") ||
+                    href.startsWith("mailto:") ||
+                    $el.attr("target") === "_blank" ||
+                    $el.is("[download], [data-bs-toggle], [data-toggle]") ||
+                    $el.hasClass("no-loader") ||
+                    e.ctrlKey || e.metaKey || e.shiftKey || e.which === 2
+                ) {
+                    return;
+                }
+                try {
+                    var targetUrl = new URL(this.href, window.location.origin);
+                    if (targetUrl.origin !== window.location.origin) return;
+                } catch (err) {
+                    return;
+                }
+                showLoader("Loading page...");
+            });
+
+            // Global placeholder fallback for missing or broken images
+            (function () {
+                var DEFAULT_IMG = "{{ asset('public/uploads/default/no-image.png') }}";
+                var DEFAULT_AVATAR = "{{ asset('public/uploads/default/avatar.png') }}";
+                function fallbackFor(img) {
+                    var cls = (img.className || '') + ' ' + ((img.parentElement && img.parentElement.className) || '');
+                    return /(rounded-circle|avatar|customer-img|user|notify-icon)/i.test(cls) ? DEFAULT_AVATAR : DEFAULT_IMG;
+                }
+                window.addEventListener("error", function (e) {
+                    var el = e.target;
+                    if (el && el.tagName === "IMG" && !el.dataset.fbApplied) {
+                        el.dataset.fbApplied = "1";
+                        el.src = fallbackFor(el);
+                    }
+                }, true);
+            })();
+
+            // Global Empty State ("Data Not Found" + emoji) for empty frontend tables
+            $(function () {
+                var EMPTY_HTML = '<div class="sc-empty-state"><span class="sc-empty-emoji" aria-hidden="true">😔</span><h5 class="sc-empty-title">Data Not Found</h5><p class="sc-empty-desc">No records found right now.</p></div>';
+                $('table').each(function () {
+                    var $tbl = $(this);
+                    var $tbody = $tbl.find('tbody').first();
+                    if ($tbody.length && $tbody.children('tr').length === 0) {
+                        var cols = Math.max(1, $tbl.find('thead th, thead td').length || 1);
+                        $tbody.html('<tr class="sc-empty-row"><td colspan="' + cols + '">' + EMPTY_HTML + '</td></tr>');
+                    }
+                });
+            });
+
+            // Hover & touchstart prefetch for instant perceived navigation
+            (function () {
+                var prefetched = {};
+                function prefetchUrl(el) {
+                    if (!el || !el.href) return;
+                    var href = el.getAttribute("href") || "";
+                    if (!href || href.startsWith("#") || href.startsWith("javascript:") || href.startsWith("tel:") || href.startsWith("mailto:") || el.target === "_blank") return;
+                    try {
+                        var url = new URL(el.href, window.location.origin);
+                        if (url.origin !== window.location.origin || url.href === window.location.href || prefetched[url.href]) return;
+                        if (/\/(logout|add-to-cart|cart\/)/i.test(url.pathname)) return;
+                        prefetched[url.href] = true;
+                        var link = document.createElement("link");
+                        link.rel = "prefetch";
+                        link.as = "document";
+                        link.href = url.href;
+                        document.head.appendChild(link);
+                    } catch (err) {}
+                }
+                document.addEventListener("mouseenter", function (e) {
+                    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+                    if (a) prefetchUrl(a);
+                }, true);
+                document.addEventListener("touchstart", function (e) {
+                    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+                    if (a) prefetchUrl(a);
+                }, { passive: true, capture: true });
+            })();
+
+            $(document).on("click", ".quick_view", function () {
+                var id = $(this).data("id");
+                if (!id) return;
+                showLoader();
+                $.ajax({
+                    type: "GET",
+                    data: { id: id },
+                    url: "{{ route('quickview') }}",
+                    success: function (data) {
+                        if (data) {
+                            $("#custom-modal").html(data).show();
+                            $("#page-overlay").show();
+                        }
+                    },
+                    complete: function () {
+                        hideLoader();
+                    }
+                });
+            });
+
+            @php
+                $ghCurrCode = gh_currency_code();
+                $ghCurrSym = gh_currency_symbol();
+                $ghCurrRate = (float) ($activeCurrency->exchange_rate ?? 1);
+                $ghI18nData = [
+                    'popularRightNow' => gh_t('Popular Right Now'),
+                    'refresh' => gh_t('Refresh'),
+                    'searchHistory' => gh_t('Search history'),
+                    'clearHistory' => gh_t('Clear History'),
+                    'loadingPopular' => gh_t('Loading popular searches...'),
+                    'selectOption' => gh_t('Select..'),
+                    'cartAddedTitle' => gh_t('Success'),
+                    'cartAddedMsg' => gh_t('Product added to cart successfully'),
+                    'mobileMenuTitle' => gh_t('Categories'),
+                    'removeLabel' => gh_t('Remove'),
+                ];
+            @endphp
+            window.scCurrencyCode = @json($ghCurrCode);
+            window.scCurrencySymbol = @json($ghCurrSym);
+            window.scCurrencyRate = {{ $ghCurrRate > 0 ? $ghCurrRate : 1 }};
+            window.scI18n = @json($ghI18nData);
+
+            $(document).on("click", ".js-switcher-toggle", function (e) {
+                e.stopPropagation();
+                var $dd = $(this).closest(".sc-switcher-dropdown");
+                $(".sc-switcher-dropdown").not($dd).removeClass("is-open").find(".js-switcher-toggle").attr("aria-expanded", "false");
+                var open = $dd.toggleClass("is-open").hasClass("is-open");
+                $(this).attr("aria-expanded", open ? "true" : "false");
+            });
+
+            $(document).on("click", ".addcartbutton[data-id]", function () {
                 var id = $(this).data("id");
                 var qty = 1;
-                if (id) {
-                    $.ajax({
-                        cache: "false",
-                        type: "GET",
-                        url: "{{url('add-to-cart')}}/" + id + "/" + qty,
-                        dataType: "json",
-                        success: function (data) {
-                            if (data) {
-                                toastr.success('Success', 'Product add to cart successfully');
-                                return cart_count() + mobile_cart();
-                            }
-                        },
-                    });
-                }
-            });
-            $(".cart_store").on("click", function () {
-                var id = $(this).data("id");
-                var qty = $(this).parent().find("input").val();
-                if (id) {
-                    $.ajax({
-                        type: "GET",
-                        data: { id: id, qty: qty ? qty : 1 },
-                        url: "{{route('cart.store')}}",
-                        success: function (data) {
-                            if (data) {
-                                toastr.success('Success', 'Product add to cart succfully');
-                                return cart_count() + mobile_cart();
-                            }
-                        },
-                    });
-                }
+                if (!id) return;
+                showLoader();
+                $.ajax({
+                    type: "POST",
+                    url: "{{ url('add-to-cart') }}/" + id + "/" + qty,
+                    dataType: "json",
+                    success: function (data) {
+                        if (data) {
+                            toastr.success(window.scI18n.cartAddedMsg, window.scI18n.cartAddedTitle);
+                            cart_count();
+                            mobile_cart();
+                        }
+                    },
+                    complete: function () { hideLoader(); }
+                });
             });
 
-            $(".cart_remove").on("click", function () {
-                var id = $(this).data("id");
-                if (id) {
-                    $.ajax({
-                        type: "GET",
-                        data: { id: id },
-                        url: "{{route('cart.remove')}}",
-                        success: function (data) {
-                            if (data) {
-                                $(".cartlist").html(data);
-                                return cart_count() + mobile_cart() + cart_summary();
-                            }
-                        },
-                    });
+            $(document).on("click", ".cart_store", function (e) {
+                if ($(this).closest("form").length && $(this).attr("type") === "submit") {
+                    return;
                 }
+                e.preventDefault();
+                var id = $(this).data("id");
+                var qty = $(this).parent().find("input").val() || 1;
+                if (!id) return;
+                showLoader();
+                $.ajax({
+                    type: "POST",
+                    data: { id: id, qty: qty },
+                    url: "{{ route('cart.store') }}",
+                    success: function () {
+                        toastr.success(window.scI18n.cartAddedMsg, window.scI18n.cartAddedTitle);
+                        cart_count();
+                        mobile_cart();
+                    },
+                    complete: function () { hideLoader(); }
+                });
             });
 
-            $(".cart_increment").on("click", function () {
+            $(document).on("click", ".cart_remove", function () {
                 var id = $(this).data("id");
-                if (id) {
-                    $.ajax({
-                        type: "GET",
-                        data: { id: id },
-                        url: "{{route('cart.increment')}}",
-                        success: function (data) {
-                            if (data) {
-                                $(".cartlist").html(data);
-                                return cart_count() + mobile_cart();
-                            }
-                        },
-                    });
-                }
+                if (!id) return;
+                showLoader();
+                $.ajax({
+                    type: "POST",
+                    data: { id: id },
+                    url: "{{ route('cart.remove') }}",
+                    success: function (data) {
+                        if (data) {
+                            $(".cartlist").html(data);
+                            cart_count();
+                            mobile_cart();
+                            cart_summary();
+                        }
+                    },
+                    complete: function () { hideLoader(); }
+                });
             });
 
-            $(".cart_decrement").on("click", function () {
+            $(document).on("click", ".cart_increment", function () {
                 var id = $(this).data("id");
-                if (id) {
-                    $.ajax({
-                        type: "GET",
-                        data: { id: id },
-                        url: "{{route('cart.decrement')}}",
-                        success: function (data) {
-                            if (data) {
-                                $(".cartlist").html(data);
-                                return cart_count() + mobile_cart();
-                            }
-                        },
-                    });
-                }
+                if (!id) return;
+                showLoader();
+                $.ajax({
+                    type: "POST",
+                    data: { id: id },
+                    url: "{{ route('cart.increment') }}",
+                    success: function (data) {
+                        if (data) {
+                            $(".cartlist").html(data);
+                            cart_count();
+                            mobile_cart();
+                        }
+                    },
+                    complete: function () { hideLoader(); }
+                });
+            });
+
+            $(document).on("click", ".cart_decrement", function () {
+                var id = $(this).data("id");
+                if (!id) return;
+                showLoader();
+                $.ajax({
+                    type: "POST",
+                    data: { id: id },
+                    url: "{{ route('cart.decrement') }}",
+                    success: function (data) {
+                        if (data) {
+                            $(".cartlist").html(data);
+                            cart_count();
+                            mobile_cart();
+                        }
+                    },
+                    complete: function () { hideLoader(); }
+                });
             });
 
             function cart_count() {
                 $.ajax({
                     type: "GET",
-                    url: "{{route('cart.count')}}",
+                    url: "{{ route('cart.count') }}",
                     success: function (data) {
-                        if (data) {
-                            $("#cart-qty").html(data);
-                        } else {
-                            $("#cart-qty").empty();
-                        }
-                    },
+                        if (data) { $("#cart-qty").html(data); } else { $("#cart-qty").empty(); }
+                        if (typeof feather !== "undefined") { feather.replace(); }
+                    }
                 });
             }
+
             function mobile_cart() {
                 $.ajax({
                     type: "GET",
-                    url: "{{route('mobile.cart.count')}}",
+                    url: "{{ route('mobile.cart.count') }}",
                     success: function (data) {
-                        if (data) {
-                            $(".mobilecart-qty").html(data);
-                        } else {
-                            $(".mobilecart-qty").empty();
-                        }
-                    },
+                        if (data) { $(".mobilecart-qty").html(data); } else { $(".mobilecart-qty").empty(); }
+                    }
                 });
             }
+
             function cart_summary() {
                 $.ajax({
                     type: "GET",
-                    url: "{{route('shipping.charge')}}",
+                    url: "{{ route('shipping.charge') }}",
                     dataType: "html",
                     success: function (response) {
                         $(".cart-summary").html(response);
-                    },
+                    }
                 });
             }
-        </script>
-        <!-- cart js end -->
-        <script>
-            $(".search_click").on("keyup change", function () {
-                var keyword = $(".search_keyword").val();
+
+            var searchTimer = null;
+            var cachedPopularTerms = null;
+            var SEARCH_HISTORY_KEY = "sc_search_history_v1";
+            var SEARCH_URL = "{{ route('search') }}";
+            var SUGGESTIONS_URL = "{{ route('search.suggestions') }}";
+
+            function escapeHtml(str) {
+                return String(str).replace(/[&<>"']/g, function (m) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m];
+                });
+            }
+
+            function getSearchHistory() {
+                try {
+                    var items = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || "[]");
+                    return Array.isArray(items) ? items : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveSearchHistory(term) {
+                term = $.trim(term || "");
+                if (!term) return;
+                var list = getSearchHistory().filter(function (item) {
+                    return item.toLowerCase() !== term.toLowerCase();
+                });
+                list.unshift(term);
+                localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list.slice(0, 8)));
+            }
+
+            function removeSearchHistoryItem(term) {
+                var list = getSearchHistory().filter(function (item) {
+                    return item.toLowerCase() !== term.toLowerCase();
+                });
+                localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list));
+            }
+
+            function renderSuggestionsDropdown($container, popularTerms) {
+                var history = getSearchHistory();
+                var html = '<div class="search-dropdown-card">';
+
+                // Popular Right Now Section
+                html += '<div class="search-panel-section">';
+                html += '<div class="search-panel-header">';
+                html += '<span class="search-section-label">' + escapeHtml(window.scI18n.popularRightNow) + '</span>';
+                html += '<button type="button" class="search-panel-action js-refresh-popular"><i class="fa-solid fa-arrows-rotate"></i> ' + escapeHtml(window.scI18n.refresh) + '</button>';
+                html += '</div>';
+                html += '<div class="popular-tags-wrap">';
+                if (popularTerms && popularTerms.length) {
+                    popularTerms.forEach(function (term, idx) {
+                        var isHot = idx < 2;
+                        html += '<a href="' + SEARCH_URL + '?keyword=' + encodeURIComponent(term) + '" class="popular-tag-pill ' + (isHot ? 'is-hot' : '') + ' js-suggestion-link" data-term="' + escapeHtml(term) + '">';
+                        if (isHot) html += '<span aria-hidden="true">🔥</span>';
+                        html += escapeHtml(term) + '</a>';
+                    });
+                } else {
+                    html += '<span class="text-muted" style="font-size:12.5px;">' + escapeHtml(window.scI18n.loadingPopular) + '</span>';
+                }
+                html += '</div></div>';
+
+                // Search History Section
+                if (history.length > 0) {
+                    html += '<div class="search-panel-section">';
+                    html += '<div class="search-panel-header">';
+                    html += '<span class="search-section-label">' + escapeHtml(window.scI18n.searchHistory) + '</span>';
+                    html += '<button type="button" class="search-panel-action js-clear-history">' + escapeHtml(window.scI18n.clearHistory) + '</button>';
+                    html += '</div>';
+                    html += '<ul class="search-history-list">';
+                    history.forEach(function (term) {
+                        html += '<li class="search-history-item js-history-pick" data-term="' + escapeHtml(term) + '">';
+                        html += '<span class="search-history-left"><i class="fa-solid fa-clock-rotate-left"></i><span>' + escapeHtml(term) + '</span></span>';
+                        html += '<button type="button" class="search-history-remove js-remove-history" data-term="' + escapeHtml(term) + '" aria-label="' + escapeHtml(window.scI18n.removeLabel) + '"><i class="fa-solid fa-xmark"></i></button>';
+                        html += '</li>';
+                    });
+                    html += '</ul></div>';
+                }
+
+                html += '</div>';
+                $container.html(html).addClass("is-open");
+            }
+
+            function openPopularPanel($container, forceRefresh) {
+                var alreadyShowingPopular = $container.hasClass("is-open") && $container.data("mode") === "popular";
+                if (cachedPopularTerms && !forceRefresh) {
+                    if (!alreadyShowingPopular) {
+                        renderSuggestionsDropdown($container, cachedPopularTerms);
+                        $container.data("mode", "popular");
+                    }
+                    return;
+                }
+                if (!alreadyShowingPopular) {
+                    renderSuggestionsDropdown($container, cachedPopularTerms || []);
+                    $container.data("mode", "popular");
+                }
+                if ($container.data("loadingPopular")) return;
+                $container.data("loadingPopular", true);
                 $.ajax({
                     type: "GET",
-                    data: { keyword: keyword },
-                    url: "{{route('livesearch')}}",
-                    success: function (products) {
-                        if (products) {
-                            $(".search_result").html(products);
-                        } else {
-                            $(".search_result").empty();
+                    url: SUGGESTIONS_URL,
+                    data: forceRefresh ? { refresh: 1 } : {},
+                    success: function (res) {
+                        if (res && Array.isArray(res.popular)) {
+                            cachedPopularTerms = res.popular;
+                            if ($container.data("mode") === "popular") {
+                                renderSuggestionsDropdown($container, cachedPopularTerms);
+                            }
                         }
                     },
+                    complete: function () {
+                        $container.data("loadingPopular", false);
+                    }
                 });
+            }
+
+            $(".search_click, .msearch_click").on("focus", function () {
+                var $input = $(this);
+                var $box = $input.closest(".main-search, .mobile-search").find(".search_result");
+                var val = $.trim($input.val());
+                if (val === "") {
+                    openPopularPanel($box, false);
+                } else if ($box.children().length) {
+                    $box.addClass("is-open");
+                }
             });
-            $(".msearch_click").on("keyup change", function () {
-                var keyword = $(".msearch_keyword").val();
+
+            $(".search_click, .msearch_click").on("click", function () {
+                var $input = $(this);
+                var $box = $input.closest(".main-search, .mobile-search").find(".search_result");
+                if (!$box.hasClass("is-open")) {
+                    var val = $.trim($input.val());
+                    if (val === "") {
+                        openPopularPanel($box, false);
+                    } else if ($box.children().length) {
+                        $box.addClass("is-open");
+                    }
+                }
+            });
+
+            $(".search_click, .msearch_click").on("input", function () {
+                var $input = $(this);
+                var $box = $input.closest(".main-search, .mobile-search").find(".search_result");
+                var keyword = $.trim($input.val());
+                clearTimeout(searchTimer);
+
+                if (keyword === "") {
+                    $box.data("mode", "popular");
+                    openPopularPanel($box, false);
+                    return;
+                }
+
+                $box.data("mode", "results");
+                searchTimer = setTimeout(function () {
+                    $.ajax({
+                        type: "GET",
+                        data: { keyword: keyword },
+                        url: "{{ route('livesearch') }}",
+                        success: function (products) {
+                            if ($.trim($input.val()) !== keyword) return;
+                            if (products) {
+                                var $existing = $box.find(".search-dropdown-card");
+                                if ($box.hasClass("is-open") && $existing.length) {
+                                    $existing.html(products);
+                                } else {
+                                    $box.html('<div class="search-dropdown-card">' + products + '</div>').addClass("is-open");
+                                }
+                            } else {
+                                $box.empty().removeClass("is-open");
+                            }
+                        }
+                    });
+                }, 220);
+            });
+
+            $(document).on("submit", ".site-search-form", function () {
+                var term = $(this).find("input[name='keyword']").val();
+                saveSearchHistory(term);
+            });
+
+            $(document).on("click", ".js-suggestion-link", function () {
+                saveSearchHistory($(this).data("term"));
+            });
+
+            $(document).on("click", ".js-history-pick", function (e) {
+                if ($(e.target).closest(".js-remove-history").length) return;
+                var term = $(this).data("term");
+                saveSearchHistory(term);
+                window.location.href = SEARCH_URL + "?keyword=" + encodeURIComponent(term);
+            });
+
+            $(document).on("click", ".js-remove-history", function (e) {
+                e.stopPropagation();
+                var $box = $(this).closest(".search_result");
+                removeSearchHistoryItem($(this).data("term"));
+                renderSuggestionsDropdown($box, cachedPopularTerms || []);
+            });
+
+            $(document).on("click", ".js-clear-history", function () {
+                var $box = $(this).closest(".search_result");
+                localStorage.removeItem(SEARCH_HISTORY_KEY);
+                renderSuggestionsDropdown($box, cachedPopularTerms || []);
+            });
+
+            $(document).on("click", ".js-refresh-popular", function () {
+                var $btn = $(this);
+                var $box = $btn.closest(".search_result");
+                $btn.addClass("is-spinning");
                 $.ajax({
                     type: "GET",
-                    data: { keyword: keyword },
-                    url: "{{route('livesearch')}}",
-                    success: function (products) {
-                        if (products) {
-                            $("#loading").hide();
-                            $(".search_result").html(products);
-                        } else {
-                            $(".search_result").empty();
+                    url: SUGGESTIONS_URL,
+                    data: { refresh: 1 },
+                    success: function (res) {
+                        if (res && Array.isArray(res.popular)) {
+                            cachedPopularTerms = res.popular;
+                            renderSuggestionsDropdown($box, cachedPopularTerms);
                         }
                     },
+                    complete: function () {
+                        $btn.removeClass("is-spinning");
+                    }
                 });
             });
-        </script>
-        <!-- search js start -->
-        <script></script>
-        <script></script>
-        <script>
+
+            $(document).on("click", function (e) {
+                if (!$(e.target).closest(".main-search, .mobile-search").length) {
+                    $(".search_result").removeClass("is-open");
+                }
+                if (!$(e.target).closest(".sc-switcher-dropdown").length) {
+                    $(".sc-switcher-dropdown").removeClass("is-open").find(".js-switcher-toggle").attr("aria-expanded", "false");
+                }
+                if (!$(e.target).closest("#scSupportWidget").length) {
+                    $("#scSupportWidget").removeClass("is-open");
+                    $("#scSupportToggle").attr("aria-expanded", "false");
+                    $("#scSupportActions").attr("aria-hidden", "true");
+                }
+            });
+
+            $("#scSupportToggle").on("click", function (e) {
+                e.stopPropagation();
+                var $widget = $("#scSupportWidget");
+                var isOpen = $widget.toggleClass("is-open").hasClass("is-open");
+                $(this).attr("aria-expanded", isOpen ? "true" : "false");
+                $("#scSupportActions").attr("aria-hidden", isOpen ? "false" : "true");
+            });
+
             $(".district").on("change", function () {
                 var id = $(this).val();
                 $.ajax({
                     type: "GET",
                     data: { id: id },
-                    url: "{{route('districts')}}",
+                    url: "{{ route('districts') }}",
                     success: function (res) {
                         if (res) {
-                            $(".area").empty();
-                            $(".area").append('<option value="">Select..</option>');
+                            $(".area").empty().append('<option value="">' + escapeHtml(window.scI18n.selectOption) + '</option>');
                             $.each(res, function (key, value) {
-                                $(".area").append('<option value="' + key + '" >' + value + "</option>");
+                                $(".area").append('<option value="' + key + '">' + value + "</option>");
                             });
                         } else {
                             $(".area").empty();
                         }
-                    },
+                    }
                 });
             });
-        </script>
-        <script>
+
             $(".toggle").on("click", function () {
                 $("#page-overlay").show();
                 $(".mobile-menu").addClass("active");
@@ -657,6 +1209,7 @@
 
             $("#page-overlay").on("click", function () {
                 $("#page-overlay").hide();
+                $("#custom-modal").hide();
                 $(".mobile-menu").removeClass("active");
                 $(".feature-products").removeClass("active");
             });
@@ -670,13 +1223,11 @@
                 $("#page-overlay").show();
                 $(".feature-products").addClass("active");
             });
-        </script>
-        <script>
+
             $(document).ready(function () {
                 $(".parent-category").each(function () {
                     const menuCatToggle = $(this).find(".menu-category-toggle");
                     const secondNav = $(this).find(".second-nav");
-
                     menuCatToggle.on("click", function () {
                         menuCatToggle.toggleClass("active");
                         secondNav.slideToggle("fast");
@@ -686,64 +1237,27 @@
                 $(".parent-subcategory").each(function () {
                     const menuSubcatToggle = $(this).find(".menu-subcategory-toggle");
                     const thirdNav = $(this).find(".third-nav");
-
                     menuSubcatToggle.on("click", function () {
                         menuSubcatToggle.toggleClass("active");
                         thirdNav.slideToggle("fast");
                         $(this).closest(".parent-subcategory").toggleClass("active");
                     });
                 });
+
+                var menuEl = document.querySelector("#menu");
+                if (menuEl && typeof MmenuLight === "function") {
+                    var menu = new MmenuLight(menuEl, "all");
+                    menu.navigation({ selectedClass: "Selected", slidingSubmenus: true, title: window.scI18n.mobileMenuTitle });
+                    var drawer = menu.offcanvas({});
+                    var menuTrigger = document.querySelector('a[href="#menu"]');
+                    if (menuTrigger) {
+                        menuTrigger.addEventListener("click", function (evnt) {
+                            evnt.preventDefault();
+                            drawer.open();
+                        });
+                    }
+                }
             });
-        </script>
-
-        <script>
-            var menu = new MmenuLight(document.querySelector("#menu"), "all");
-
-            var navigator = menu.navigation({
-                selectedClass: "Selected",
-                slidingSubmenus: true,
-                // theme: 'dark',
-                title: "ক্যাটাগরি",
-            });
-
-            var drawer = menu.offcanvas({
-                // position: 'left'
-            });
-
-            //  Open the menu.
-            document.querySelector('a[href="#menu"]').addEventListener("click", (evnt) => {
-                evnt.preventDefault();
-                drawer.open();
-            });
-        </script>
-
-        <script>
-            // document.addEventListener("DOMContentLoaded", function () {
-            //     window.addEventListener("scroll", function () {
-            //         if (window.scrollY > 200) {
-            //             document.getElementById("navbar_top").classList.add("fixed-top");
-            //         } else {
-            //             document.getElementById("navbar_top").classList.remove("fixed-top");
-            //             document.body.style.paddingTop = "0";
-            //         }
-            //     });
-            // });
-            /*=== Main Menu Fixed === */
-            // document.addEventListener("DOMContentLoaded", function () {
-            //     window.addEventListener("scroll", function () {
-            //         if (window.scrollY > 0) {
-            //             document.getElementById("m_navbar_top").classList.add("fixed-top");
-            //             // add padding top to show content behind navbar
-            //             navbar_height = document.querySelector(".navbar").offsetHeight;
-            //             document.body.style.paddingTop = navbar_height + "px";
-            //         } else {
-            //             document.getElementById("m_navbar_top").classList.remove("fixed-top");
-            //             // remove padding top from body
-            //             document.body.style.paddingTop = "0";
-            //         }
-            //     });
-            // });
-            /*=== Main Menu Fixed === */
 
             $(window).scroll(function () {
                 if ($(this).scrollTop() > 50) {
@@ -752,26 +1266,43 @@
                     $(".scrolltop").stop(true, true).fadeOut();
                 }
             });
+
             $(function () {
                 $(".scroll").click(function () {
-                    $("html,body").animate({ scrollTop: $(".gotop").offset().top }, "1000");
+                    $("html,body").animate({ scrollTop: $(".sc-page-shell").offset().top }, "600");
                     return false;
                 });
             });
+
+            $(".filter_btn").click(function () {
+                $(".filter_sidebar").addClass('active');
+                $("body").css("overflow-y", "hidden");
+            });
+            $(".filter_close").click(function () {
+                $(".filter_sidebar").removeClass('active');
+                $("body").css("overflow-y", "auto");
+            });
+
+            // Unified AJAX tracking dispatcher (reads X-GH-Track header from cart endpoints)
+            $(document).ajaxSuccess(function (event, xhr) {
+                var raw = xhr && xhr.getResponseHeader ? xhr.getResponseHeader("X-GH-Track") : null;
+                if (!raw || typeof window.scTrack !== "function") return;
+                try {
+                    var parsed = JSON.parse(atob(raw));
+                    if (parsed && parsed.event) {
+                        window.scTrack(parsed.event, parsed.data || {});
+                    }
+                } catch (err) {}
+            });
+
+            // Track contact channel clicks (WhatsApp, Messenger, Phone)
+            $(document).on("click", 'a[href^="tel:"], a[href*="wa.me"], a[href*="m.me"]', function () {
+                if (typeof window.scTrack !== "function") return;
+                var href = this.getAttribute("href") || "";
+                var channel = href.indexOf("wa.me") !== -1 ? "whatsapp" : (href.indexOf("m.me") !== -1 ? "messenger" : "phone");
+                window.scTrack("contact", { channel: channel });
+            });
         </script>
-        <script>
-            $(".filter_btn").click(function(){
-               $(".filter_sidebar").addClass('active');
-               $("body").css("overflow-y", "hidden");
-            })
-            $(".filter_close").click(function(){
-               $(".filter_sidebar").removeClass('active');
-               $("body").css("overflow-y", "auto");
-            })
-        </script>
-        <!-- Google Tag Manager (noscript) -->
-        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K29C9BKJ"
-        height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-        <!-- End Google Tag Manager (noscript) -->
+        @include('frontEnd.layouts.partials.tracking_body')
     </body>
 </html>

@@ -24,6 +24,12 @@ use Mail;
 
 class OrderController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Admin|Editor|Salesman');
+        $this->middleware('role:Admin')->only(['destroy', 'bulk_destroy']);
+    }
+
     public function index($slug,Request $request){
         if($slug == 'all'){
             $order_status = (object) [
@@ -187,12 +193,12 @@ class OrderController extends Controller
                     'recipient_address' => $order->shipping ? $order->shipping->address : '01750578495',
                     'cod_amount' => $order->amount
                 ];
-                $client = new Client();
-                $response = $client->post('$courier_info->url', [
+                $client = new Client(['timeout' => 15]);
+                $response = $client->post($courier_info->url, [
                     'json' => $consignmentData,
                     'headers' => [
-                        'Api-Key' => '$courier_info->api_key',
-                        'Secret-Key' => '$courier_info->secret_key',
+                        'Api-Key' => $courier_info->api_key,
+                        'Secret-Key' => $courier_info->secret_key,
                         'Accept' => 'application/json',
                     ],
                 ]);
@@ -270,12 +276,12 @@ class OrderController extends Controller
                         'recipient_address' => $order->shipping ? $order->shipping->address : '01750578495',
                         'cod_amount' => $order->amount
                     ];
-                    $client = new Client();
-                    $response = $client->post('$courier_info->url', [
+                    $client = new Client(['timeout' => 15]);
+                    $response = $client->post($courier_info->url, [
                         'json' => $consignmentData,
                         'headers' => [
-                            'Api-Key' => '$courier_info->api_key',
-                            'Secret-Key' => '$courier_info->secret_key',
+                            'Api-Key' => $courier_info->api_key,
+                            'Secret-Key' => $courier_info->secret_key,
                             'Accept' => 'application/json',
                         ],
                     ]);

@@ -3,7 +3,8 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>{{ $generalsetting->name }}</title>
+        <meta name="csrf-token" content="{{ csrf_token() }}" />
+        <title>{{ $campaign_data->name }} - {{ $generalsetting->name }}</title>
         <link rel="shortcut icon" href="{{asset($generalsetting->favicon)}}" type="image/x-icon" />
         <!-- fot awesome -->
         <link rel="stylesheet" href="{{ asset('public/frontEnd/campaign/css') }}/all.css" />
@@ -18,26 +19,7 @@
         <!-- common css -->
         <link rel="stylesheet" href="{{ asset('public/frontEnd/campaign/css') }}/style.css" />
         <link rel="stylesheet" href="{{ asset('public/frontEnd/campaign/css') }}/responsive.css" />
-        @foreach($pixels as $pixel)
-        <!-- Facebook Pixel Code -->
-        <script>
-          !function(f,b,e,v,n,t,s)
-          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-          n.queue=[];t=b.createElement(e);t.async=!0;
-          t.src=v;s=b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t,s)}(window, document,'script',
-          'https://connect.facebook.net/en_US/fbevents.js');
-          fbq('init', '{{{$pixel->code}}}');
-          fbq('track', 'PageView');
-        </script>
-        <noscript>
-          <img height="1" width="1" style="display:none" 
-               src="https://www.facebook.com/tr?id={{{$pixel->code}}}&ev=PageView&noscript=1"/>
-        </noscript>
-        <!-- End Facebook Pixel Code -->
-        @endforeach
+        @include('frontEnd.layouts.partials.tracking_head')
         
         <meta name="app-url" content="{{route('campaign',$campaign_data->slug)}}" />
         <meta name="robots" content="index, follow" />
@@ -77,9 +59,9 @@
                         <div class="campaign_image">
                             <div class="campaign_item">
                                 <div class="banner_t">
-                                    <h2>ড্রাই ফ্রুটের অনন্য স্বাদ আর ন্যাচারাল হানির পুষ্টিকর গুন এখন এক জায়গায় </h2>
-                                    <a href="#order_form" class="cam_order_now" id="cam_order_now"><i class="fa-solid fa-cart-shopping"></i> অর্ডার করুন </a>
-                                    <p class="megaoffer_btn">মেগা অফার 1000 Tk টাকা</p>
+                                    <h2>{{ $campaign_data->banner_title ?? $campaign_data->name }}</h2>
+                                    <a href="#order_form" class="cam_order_now" id="cam_order_now"><i class="fa-solid fa-cart-shopping"></i> {{ gh_t('Order Now') }}</a>
+                                    <p class="megaoffer_btn">{{ gh_t('Special Offers') }} — {{ gh_price($product->new_price) }}</p>
                                 </div>
                             </div>
                         </div>
@@ -93,12 +75,12 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="camp_vid">
-                            <iframe width="853" height="480" src="https://www.youtube.com/embed/tgvXXbONtQw" title="মিক্সড মাসালা ড্রাই ফ্রুটস/মধুময় বাদাম মিক্সড/ Mixed Dry Fruits/Honey Nuts Recipe" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen=""></iframe>
+                            <iframe width="853" height="480" src="https://www.youtube.com/embed/tgvXXbONtQw" title="{{ $campaign_data->name }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen=""></iframe>
                         </div>
                     </div>
                     <div class="col-sm-12">
                         <div class="ord_btn">
-                            <a href="#order_form" class="cam_order_now" id="cam_order_now"> অর্ডার করতে ক্লিক করুন <i class="fa-solid fa-hand-point-right"></i> </a>
+                            <a href="#order_form" class="cam_order_now" id="cam_order_now">{{ gh_t('Order Now') }} <i class="fa-solid fa-hand-point-right"></i></a>
                         </div>
                     </div>
                 </div>
@@ -111,15 +93,15 @@
                     <div class="col-sm-12">
                         <div class="cont_inner">
                             <div class="cont_num">
-                                <h2>আমাদের থেকে বিস্তারিত জানতে এই নাম্বারে কল করুন</h2>
-                                <a href="tel:{{$contact->phone}}">{{$contact->phone}}</a>
+                                <h2>{{ gh_t('Contact Us') }}</h2>
+                                <a href="tel:{{ $contact->hotline ?: $contact->phone }}">{{ $contact->hotline ?: $contact->phone }}</a>
                             </div>
                             <div class="discount_inn">
                                 <h2>
                                     @if($product->old_price)
-                                    <del>{{$campaign_data->name}} এর আগের দাম {{$product->old_price}}/=</del>
+                                    <del>{{ $campaign_data->name }} — {{ gh_price($product->old_price) }}</del>
                                     @endif
-                                    <p>{{$campaign_data->name}} এর বর্তমান দাম {{$product->new_price}}/=</p>
+                                    <p>{{ $campaign_data->name }} — {{ gh_price($product->new_price) }}</p>
                                 </h2>
                                 
                             </div>
@@ -137,26 +119,26 @@
 
                             <div class="rules_item">
                                 <div class="rules_head">
-                                    <h2>মধুময় বাদাম খাওয়ার উপকারিতা</h2>
+                                    <h2>Key Benefits & Quality</h2>
                                     <div class="rules_des">
                                         <ul>
-                                            <li>কোষ্ঠকাঠিন্য (কষা) দূর করতে সাহায্য করে,</li>
-                                            <li>কোষ্ঠকাঠিন্য (কষা) দূর করতে সাহায্য করে,</li>
-                                            <li>কোষ্ঠকাঠিন্য (কষা) দূর করতে সাহায্য করে,</li>
-                                            <li>কোষ্ঠকাঠিন্য (কষা) দূর করতে সাহায্য করে,</li>
+                                            <li>100% authentic and quality-checked items,</li>
+                                            <li>Carefully packed for safe doorstep delivery,</li>
+                                            <li>Fast nationwide & international shipping support,</li>
+                                            <li>Dedicated customer support after purchase.</li>
                                         </ul>
                                     </div>
                                 </div>
                             </div>
                             <div class="rules_item">
                                 <div class="rules_head">
-                                    <h2>মধুময় বাদাম খাওয়ার নিয়ম</h2>
+                                    <h2>How to Order</h2>
                                     <div class="rules_des">
                                         <ul>
-                                            <li>কোষ্ঠকাঠিন্য (কষা) দূর করতে সাহায্য করে,</li>
-                                            <li>কোষ্ঠকাঠিন্য (কষা) দূর করতে সাহায্য করে,</li>
-                                            <li>কোষ্ঠকাঠিন্য (কষা) দূর করতে সাহায্য করে,</li>
-                                            <li>কোষ্ঠকাঠিন্য (কষা) দূর করতে সাহায্য করে,</li>
+                                            <li>Review your selected package details below,</li>
+                                            <li>Enter your full name, phone number, and address,</li>
+                                            <li>Choose your preferred delivery zone,</li>
+                                            <li>Click Place Order to confirm immediately.</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -174,7 +156,7 @@
                     <div class="col-sm-12">
                         <div class="campro_inn">
                             <div class="campro_head">
-                                <h2>হানি নাট (মধু ও বাদাম)</h2>
+                                <h2>{{ $campaign_data->name }}</h2>
                             </div>
 
                             <div class="campro_img_slider owl-carousel">
@@ -190,7 +172,7 @@
                             </div>
                             <div class="col-sm-12">
                                 <div class="ord_btn">
-                                    <a href="#order_form" class="cam_order_now" id="cam_order_now"> অর্ডার করতে ক্লিক করুন <i class="fa-solid fa-hand-point-right"></i> </a>
+                                    <a href="#order_form" class="cam_order_now" id="cam_order_now">{{ gh_t('Order Now') }} <i class="fa-solid fa-hand-point-right"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -207,29 +189,17 @@
                       <div class="why_choose_inn">
                           <div class="why_choose">
                               <div class="why_choose_head">
-                                <h2>আমাদের উপর কেন আস্থা রাখবেন ??</h2>
+                                <h2>Why Choose Us</h2>
                               </div>
                               <div class="why_choose_midd">
                                   <div class="why_choose_widget">
                                       <ul>
-                                          <li>
-                                              এই মধু প্রাকৃতিক চাক থেকে সংগৃহীত।
-                                          </li>
-                                          <li>
-                                              এই মধু প্রাকৃতিক চাক থেকে সংগৃহীত।
-                                          </li>
-                                          <li>
-                                              এই মধু প্রাকৃতিক চাক থেকে সংগৃহীত।
-                                          </li>
-                                          <li>
-                                              এই মধু প্রাকৃতিক চাক থেকে সংগৃহীত।
-                                          </li>
-                                          <li>
-                                              এই মধু প্রাকৃতিক চাক থেকে সংগৃহীত।
-                                          </li>
-                                          <li>
-                                              এই মধু প্রাকৃতিক চাক থেকে সংগৃহীত।
-                                          </li>
+                                          <li>Verified authentic quality guaranteed.</li>
+                                          <li>Fast home delivery with live tracking.</li>
+                                          <li>Cash on delivery & online payment options.</li>
+                                          <li>Friendly customer support on phone & chat.</li>
+                                          <li>Hygienic and tamper-proof packaging.</li>
+                                          <li>Hassle-free replacement policy.</li>
                                       </ul>
                                   </div>
                                   <div class="why_choose_widget">
@@ -259,7 +229,7 @@
                            </div>
                             <div class="col-sm-12">
                                 <div class="ord_btn">
-                                    <a href="#order_form" class="cam_order_now" id="cam_order_now"> অর্ডার করতে ক্লিক করুন <i class="fa-solid fa-hand-point-right"></i> </a>
+                                    <a href="#order_form" class="cam_order_now" id="cam_order_now">{{ gh_t('Order Now') }} <i class="fa-solid fa-hand-point-right"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -276,7 +246,7 @@
                     <div class="col-sm-12">
                         <div class="row">
                 <div class="col-sm-12">
-                    <h2 class="campaign_offer">অফারটি সীমিত সময়ের জন্য, তাই অফার শেষ হওয়ার আগেই অর্ডার করুন</h2>
+                    <h2 class="campaign_offer">{{ gh_t('Special Offers') }} — {{ gh_t('Order Now') }}</h2>
                 </div>
             </div>
             <div class="row order_by">
@@ -286,14 +256,14 @@
                     @csrf
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="potro_font">আপনার ইনফরমেশন দিন  </h5>
+                            <h5 class="sc-clean-font">{{ gh_t('Billing & Shipping Details') }}</h5>
                         </div>
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-sm-12">
                                     <div class="form-group mb-3">
-                                        <label for="name">আপনার নাম লিখুন * </label>
-                                        <input type="text" id="name" class="form-control @error('name') is-invalid @enderror" name="name" value="{{old('name')}}" placeholder="নাম" required>
+                                        <label for="name">{{ gh_t('Full Name') }} *</label>
+                                        <input type="text" id="name" class="form-control @error('name') is-invalid @enderror" name="name" value="{{old('name')}}" placeholder="{{ gh_t('Enter your full name') }}" required>
                                         @error('name')
                                             <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
@@ -304,8 +274,8 @@
                                 <!-- col-end -->
                                 <div class="col-sm-12">
                                     <div class="form-group mb-3">
-                                        <label for="phone">আপনার মোবাইল লিখুন *</label>
-                                        <input type="number" minlength="11" id="number" maxlength="11" pattern="0[0-9]+" title="please enter number only and 0 must first character" title="Please enter an 11-digit number." id="phone" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{old('phone')}}" placeholder="+৮৮ বাদে ১১ সংখ্যা "  required>
+                                        <label for="phone">{{ gh_t('Phone Number') }} *</label>
+                                        <input type="tel" minlength="8" maxlength="18" id="phone" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{old('phone')}}" placeholder="{{ gh_t('Enter your mobile number') }}" required>
                                         @error('phone')
                                             <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
@@ -316,9 +286,9 @@
                                 <!-- col-end -->
                                 <div class="col-sm-12">
                                     <div class="form-group mb-3">
-                                        <label for="address">আপনার ঠিকানা লিখুন   *</label>
-                                        <input type="address" id="address" class="form-control @error('address') is-invalid @enderror" placeholder="জেলা, থানা, গ্রাম " name="address" value="{{old('address')}}"  required>
-                                        @error('email')
+                                        <label for="address">{{ gh_t('Delivery Address') }} *</label>
+                                        <input type="text" id="address" class="form-control @error('address') is-invalid @enderror" placeholder="{{ gh_t('House, road, area, city & postal code') }}" name="address" value="{{old('address')}}" required>
+                                        @error('address')
                                             <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
                                             </span>
@@ -327,13 +297,13 @@
                                 </div>
                                 <div class="col-sm-12">
                                     <div class="form-group mb-3">
-                                        <label for="area">আপনার এরিয়া সিলেক্ট করুন  *</label>
-                                        <select type="area" id="area" class="form-control @error('area') is-invalid @enderror" name="area"   required>
+                                        <label for="area">{{ gh_t('Select Delivery Area') }} *</label>
+                                        <select id="area" class="form-control @error('area') is-invalid @enderror" name="area" required>
                                             @foreach($shippingcharge as $key=>$value)
                                             <option value="{{$value->id}}">{{$value->name}}</option>
                                             @endforeach
                                         </select>
-                                        @error('email')
+                                        @error('area')
                                             <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
                                             </span>
@@ -343,7 +313,7 @@
                                 <!-- col-end -->
                                 <div class="col-sm-12">
                                     <div class="form-group">
-                                        <button class="order_place" type="submit">অর্ডার কন্ফার্ম করুন </button>
+                                        <button class="order_place" type="submit"><i class="fa-solid fa-bag-shopping me-1"></i> {{ gh_t('Place Order') }}</button>
                                     </div>
                                 </div>
                             </div>
@@ -358,63 +328,10 @@
                 <div class="cart_details">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="potro_font">পণ্যের বিবরণ </h5>
+                            <h5 class="sc-clean-font">{{ gh_t('Order Summary') }}</h5>
                         </div>
-                        <div class="card-body cartlist  table-responsive">
-                            <table class="cart_table table table-bordered table-striped text-center mb-0">
-                                <thead>
-                                   <tr>
-                                      <th style="width: 20%;">ডিলিট</th>
-                                      <th style="width: 40%;">প্রোডাক্ট</th>
-                                      <th style="width: 20%;">পরিমাণ</th>
-                                      <th style="width: 20%;">মূল্য</th>
-                                     </tr>
-                                </thead>
-
-                                <tbody>
-                                    @foreach(Cart::instance('shopping')->content() as $value)
-                                    <tr>
-                                        <td>
-                                            <a href="{{route('product',$value->options->slug)}}"><i class="fas fa-trash text-danger"></i></a>
-                                        </td>
-                                        <td class="text-left">
-                                             <a style="font-size: 14px;" href="{{route('product',$value->options->slug)}}"><img src="{{asset($value->options->image)}}" height="30" width="30"> {{Str::limit($value->name,20)}}</a>
-                                        </td>
-                                        <td width="15%" class="cart_qty">
-                                            <div class="qty-cart vcart-qty">
-                                                <div class="quantity">
-                                                    <button class="minus cart_decrement"  data-id="{{$value->rowId}}">-</button>
-                                                    <input type="text" value="{{$value->qty}}" readonly />
-                                                    <button class="plus  cart_increment" data-id="{{$value->rowId}}">+</button>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>৳{{$value->price*$value->qty}}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                     <tr>
-                                      <th colspan="3" class="text-end px-4">মোট</th>
-                                      <td>
-                                       <span id="net_total"><span class="alinur">৳ </span><strong>{{$subtotal}}</strong></span>
-                                      </td>
-                                     </tr>
-                                     <tr>
-                                      <th colspan="3" class="text-end px-4">ডেলিভারি চার্জ</th>
-                                      <td>
-                                       <span id="cart_shipping_cost"><span class="alinur">৳ </span><strong>{{$shipping}}</strong></span>
-                                      </td>
-                                     </tr>
-                                     <tr>
-                                      <th colspan="3" class="text-end px-4">সর্বমোট</th>
-                                      <td>
-                                       <span id="grand_total"><span class="alinur">৳ </span><strong>{{$subtotal+$shipping}}</strong></span>
-                                      </td>
-                                     </tr>
-                                    </tfoot>
-                            </table>
-
+                        <div class="card-body cartlist table-responsive">
+                            @include('frontEnd.layouts.ajax.cart')
                         </div>
                     </div>
                 </div>
@@ -470,62 +387,69 @@
             });
         </script>
            <script>
-            $(".cart_remove").on("click", function () {
+            $.ajaxSetup({
+                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+            });
+            $(document).ajaxSuccess(function (e, xhr) {
+                var raw = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-GH-Track') : null;
+                if (!raw || typeof window.scTrack !== 'function') return;
+                try {
+                    var parsed = JSON.parse(atob(raw));
+                    if (parsed && parsed.event) window.scTrack(parsed.event, parsed.data || {});
+                } catch (err) {}
+            });
+            $(document).on("click", ".cart_remove", function () {
                 var id = $(this).data("id");
                 $("#loading").show();
                 if (id) {
                     $.ajax({
-                        type: "GET",
+                        type: "POST",
                         data: { id: id },
                         url: "{{route('cart.remove')}}",
                         success: function (data) {
                             if (data) {
                                 $(".cartlist").html(data);
                                 $("#loading").hide();
-                                return cart_count() + mobile_cart() + cart_summary();
                             }
                         },
                     });
                 }
             });
-            $(".cart_increment").on("click", function () {
+            $(document).on("click", ".cart_increment", function () {
                 var id = $(this).data("id");
                 $("#loading").show();
                 if (id) {
                     $.ajax({
-                        type: "GET",
+                        type: "POST",
                         data: { id: id },
                         url: "{{route('cart.increment')}}",
                         success: function (data) {
                             if (data) {
                                 $(".cartlist").html(data);
                                 $("#loading").hide();
-                                return cart_count() + mobile_cart();
                             }
                         },
                     });
                 }
             });
 
-            $(".cart_decrement").on("click", function () {
+            $(document).on("click", ".cart_decrement", function () {
                 var id = $(this).data("id");
                 $("#loading").show();
                 if (id) {
                     $.ajax({
-                        type: "GET",
+                        type: "POST",
                         data: { id: id },
                         url: "{{route('cart.decrement')}}",
                         success: function (data) {
                             if (data) {
                                 $(".cartlist").html(data);
                                 $("#loading").hide();
-                                return cart_count() + mobile_cart();
                             }
                         },
                     });
                 }
             });
-
         </script>
         <script>
             $('.review_slider').owlCarousel({   
@@ -581,6 +505,24 @@
                     1170: {
                         items: 3,
                     },
+                }
+            });
+        </script>
+        @include('frontEnd.layouts.partials.tracking_body')
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                if (typeof window.scTrack === "function") {
+                    @php $campCurr = gh_currency_code(); @endphp
+                    var campCurr = @json($campCurr);
+                    var campItem = {
+                        item_id: @json((string) $product->id),
+                        item_name: @json($product->name),
+                        price: {{ gh_convert($product->new_price) }},
+                        currency: campCurr,
+                        quantity: 1
+                    };
+                    window.scTrack("view_item", { currency: campCurr, value: campItem.price, items: [campItem] });
+                    window.scTrack("begin_checkout", { currency: campCurr, value: campItem.price, items: [campItem] });
                 }
             });
         </script>

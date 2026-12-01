@@ -12,7 +12,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('sizes.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('sizes.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Size Edit</h4>
             </div>
@@ -29,7 +29,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="sizeName" class="form-label">Size Name *</label>
-                            <input type="text" class="form-control @error('sizeName') is-invalid @enderror" name="sizeName" value="{{ $edit_data->sizeName}}"  id="sizeName" required="">
+                            <input type="text" class="form-control @error('sizeName') is-invalid @enderror" name="sizeName" value="{{ $edit_data->sizeName}}"  id="sizeName" required="" placeholder="e.g. XL, 42, Large">
                             @error('sizeName')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -54,7 +54,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

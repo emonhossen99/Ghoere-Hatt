@@ -110,25 +110,25 @@ input:checked + .slider:before {
 ul.nav-second-level svg {
     height: 14px;
 }
-.custom-btn-list button {
+.adm-row-actions button {
     background: transparent;
     border: 0;
 }
 
-.custom-btn-list button i, .custom-btn-list a i {
+.adm-row-actions button i, .adm-row-actions a i {
     color: #444;
     font-size: 16px;
 }
-.button-list.custom-btn-list a, .button-list.custom-btn-list button {
+.button-list.adm-row-actions a, .button-list.adm-row-actions button {
     margin: 3px 5px;
     padding: 0;
 }
-.action2-btn {
+.adm-action-bar {
     margin: 0;
     padding: 0;
     margin-bottom: 20px;
 }
-.action2-btn li {
+.adm-action-bar li {
     display: inline-block;
     list-style: none;
     margin: 2px 0;
@@ -136,7 +136,7 @@ ul.nav-second-level svg {
 .card-body thead {
     background: #EEF2F7;
 }
-form.custom_form input, form.custom_form input:focus {
+form.adm-search-form input, form.adm-search-form input:focus {
     height: 40px;
     border: 1px solid #ddd;
     border-radius: 50px;
@@ -207,10 +207,10 @@ ul#side-menu li {
     border-bottom: 1px solid #ddd;
 }
 @media only screen and (min-width:320px) and (max-width:767px) {
-    form.custom_form {
+    form.adm-search-form {
         margin-bottom: 15px;
     }
-    .action2-btn a, .action2-btn button {
+    .adm-action-bar a, .adm-action-bar button {
         padding: 3px 12px;
     }
 }

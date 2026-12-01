@@ -1,64 +1,77 @@
 @extends('frontEnd.layouts.master')
-@section('title','Customer Register')
+@section('title', gh_t('Customer Registration'))
 @section('content')
-<section class="auth-section">
+<section class="auth-section py-4">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-sm-5">
-                <div class="form-content">
-                    <p class="auth-title"> কাস্টমার রেজিস্ট্রেশন </p>
-                    <form action="{{route('customer.store')}}" method="POST"  data-parsley-validate="">
-                        @csrf
-                        <div class="form-group mb-3">
-                            <label for="name">নাম</label>
-                            <input type="text" id="name" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" placeholder=" আপনার নাম " required>
-                            @error('name')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                        <!-- col-end -->
-                        <div class="form-group mb-3">
-                            <label for="phone"> মোবাইল নাম্বার </label>
-                            <input type="number" id="phone" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{ old('phone') }}" placeholder="মোবাইল নাম্বার" required>
-                            @error('phone')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                        <!-- col-end -->
-                        <!--<div class="form-group mb-3">-->
-                        <!--    <label for="email"> ইমেইল </label>-->
-                        <!--    <input type="email" id="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" placeholder="ইমেইল">-->
-                        <!--    @error('email')-->
-                        <!--        <span class="invalid-feedback" role="alert">-->
-                        <!--            <strong>{{ $message }}</strong>-->
-                        <!--        </span>-->
-                        <!--    @enderror-->
-                        <!--</div>-->
-                        <!-- col-end -->
-                        <div class="form-group mb-3">
-                            <label for="password"> পাসওয়ার্ড </label>
-                            <input type="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="পাসওয়ার্ড " name="password" value="{{ old('password') }}" required>
-                            @error('password')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                        <!-- col-end -->
-                        <button class="submit-btn">রেজিস্ট্রেশন</button>
-                         <div class="register-now no-account">
-                        <p><i class="fa-solid fa-user"></i> রেজিস্ট্রেশন করা থাকলে?</p>
-                        <a href="{{route('customer.login')}}"><i data-feather="edit-3"></i> লগিন করুন </a>
+            <div class="col-12 col-sm-9 col-md-7 col-lg-5">
+                <div class="sc-auth-card">
+                    <div class="sc-auth-header">
+                        <div class="sc-auth-icon"><i class="fa-solid fa-user-plus"></i></div>
+                        <h1>{{ gh_t('Customer Registration') }}</h1>
+                        <p>{{ gh_t('Create an account to order faster and track deliveries') }}</p>
                     </div>
-                        </div>
-                     <!-- col-end -->
-                     
-                    
-                     </form>
+                    <div class="sc-auth-body">
+                        <form action="{{ route('customer.store') }}" method="POST" data-parsley-validate="">
+                            @csrf
+                            <div class="mb-3">
+                                <label for="name" class="form-label">{{ gh_t('Full Name') }} *</label>
+                                <div class="sc-input-wrap">
+                                    <i class="fa-regular fa-user sc-input-icon"></i>
+                                    <input type="text" id="name" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" placeholder="{{ gh_t('Enter your full name') }}" required>
+                                </div>
+                                @error('name')
+                                    <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">{{ gh_t('Phone Number') }} *</label>
+                                <div class="sc-input-wrap">
+                                    <i class="fa-solid fa-phone sc-input-icon"></i>
+                                    <input type="tel" id="phone" minlength="8" maxlength="18" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{ old('phone') }}" placeholder="{{ gh_t('Enter your mobile number') }}" required>
+                                </div>
+                                @error('phone')
+                                    <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">{{ gh_t('Email (Optional)') }}</label>
+                                <div class="sc-input-wrap">
+                                    <i class="fa-regular fa-envelope sc-input-icon"></i>
+                                    <input type="email" id="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" placeholder="example@email.com">
+                                </div>
+                                @error('email')
+                                    <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
+                                @enderror
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label">{{ gh_t('Password') }} *</label>
+                                <div class="sc-input-wrap has-toggle">
+                                    <i class="fa-solid fa-lock sc-input-icon"></i>
+                                    <input type="password" id="password" minlength="6" class="form-control @error('password') is-invalid @enderror" placeholder="{{ gh_t('Minimum 6 characters') }}" name="password" required>
+                                    <button type="button" class="sc-pass-toggle js-toggle-pass" data-target="#password" aria-label="Show password">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
+                                @error('password')
+                                    <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
+                                @enderror
+                            </div>
+
+                            <button type="submit" class="submit-btn">
+                                <i class="fa-solid fa-check-circle"></i> {{ gh_t('Complete Registration') }}
+                            </button>
+                        </form>
+
+                        <div class="sc-auth-divider"><span>{{ gh_t('Already have an account?') }}</span></div>
+
+                        <a href="{{ route('customer.login') }}" class="sc-auth-alt-btn">
+                            <i class="fa-solid fa-right-to-bracket"></i> {{ gh_t('Sign In') }}
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -66,6 +79,14 @@
 </section>
 @endsection
 @push('script')
-<script src="{{asset('public/frontEnd/')}}/js/parsley.min.js"></script>
-<script src="{{asset('public/frontEnd/')}}/js/form-validation.init.js"></script>
+<script src="{{ asset('public/frontEnd/js/parsley.min.js') }}"></script>
+<script src="{{ asset('public/frontEnd/js/form-validation.init.js') }}"></script>
+<script>
+$(document).on("click", ".js-toggle-pass", function () {
+    var $input = $($(this).data("target"));
+    var isPass = $input.attr("type") === "password";
+    $input.attr("type", isPass ? "text" : "password");
+    $(this).find("i").toggleClass("fa-eye fa-eye-slash");
+});
+</script>
 @endpush

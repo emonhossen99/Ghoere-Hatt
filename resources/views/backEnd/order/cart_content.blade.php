@@ -6,10 +6,10 @@
   <td><img height="30" src="{{asset($value->options->image)}}"></td>
   <td>{{$value->name}}</td>
   <td>
-    <div class="qty-cart vcart-qty">
+    <div class="qty-cart sc-cart-qty">
       <div class="quantity">
           <button class="minus cart_decrement" value="{{$value->qty}}"  data-id="{{$value->rowId}}">-</button>
-          <input type="text" value="{{$value->qty}}" readonly />
+          <input type="text" value="{{$value->qty}}" readonly placeholder="Qty" />
           <button class="plus cart_increment" value="{{$value->qty}}" data-id="{{$value->rowId}}">+</button>
       </div>
   </div>

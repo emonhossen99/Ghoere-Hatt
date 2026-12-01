@@ -69,10 +69,10 @@
           <td><img height="30" src="{{asset($value->options->image)}}" /></td>
           <td>{{$value->name}}</td>
           <td>
-           <div class="qty-cart vcart-qty">
+           <div class="qty-cart sc-cart-qty">
             <div class="quantity">
              <button class="minus cart_decrement" value="{{$value->qty}}" data-id="{{$value->rowId}}">-</button>
-             <input type="text" value="{{$value->qty}}" readonly />
+             <input type="text" value="{{$value->qty}}" readonly placeholder="Enter value..." />
              <button class="plus cart_increment" value="{{$value->qty}}" data-id="{{$value->rowId}}">+</button>
             </div>
            </div>
@@ -127,11 +127,11 @@
          <div class="form-group mb-3">
           <select type="area" id="area" class="form-control @error('area') is-invalid @enderror" name="area" required>
            <option value="">Select....</option>
-            <option value="1">ঢাকা সিটির ভিতরে হোম ডেলিভারি</option>
+            <option value="1">Inside City Home Delivery</option>
 
-            <option value="2">ঢাকা সিটির বাহিরে হোম ডেলিভারি</option>
+            <option value="2">Outside City Home Delivery</option>
 
-            <option value="3">কুরিয়ার অফিস থেকে ডেলিভারি</option>
+            <option value="3">Courier Office Delivery</option>
 
           </select>
           @error('email')
@@ -170,7 +170,7 @@
        </table>
       </div>
       <div>
-       <input type="submit" class="btn btn-success" value="Order Submit" />
+       <button type="submit" class="btn btn-success" /><i class="fe-check-circle me-1"></i> Order Submit</button>
       </div>
      </form>
     </div>

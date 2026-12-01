@@ -13,7 +13,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('campaign.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('campaign.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Landing Page Edit</h4>
             </div>
@@ -32,7 +32,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="banner_title" class="form-label">Banner Title *</label>
-                            <input type="text" class="form-control @error('banner_title') is-invalid @enderror" name="banner_title" value="{{ $edit_data->banner_title}}"  id="banner_title" required="">
+                            <input type="text" class="form-control @error('banner_title') is-invalid @enderror" name="banner_title" value="{{ $edit_data->banner_title}}"  id="banner_title" required="" placeholder="Enter campaign banner title">
                             @error('banner_title')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -59,7 +59,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="banner_title" class="form-label">Banner Title</label>
-                            <input type="text" class="form-control @error('banner_title') is-invalid @enderror" name="banner_title" value="{{ $edit_data->banner_title}}"  id="banner_title">
+                            <input type="text" class="form-control @error('banner_title') is-invalid @enderror" name="banner_title" value="{{ $edit_data->banner_title}}"  id="banner_title" placeholder="Enter campaign banner title">
                             @error('banner_title')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -72,7 +72,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="name" class="form-label">Landing Page Title *</label>
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ $edit_data->name}}"  id="name" required="">
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ $edit_data->name}}" id="name" required="" placeholder="Enter landing page title">
                             @error('name')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -137,7 +137,7 @@
                         <div class="product_img">
                             @foreach($edit_data->images as $image)
                             <img src="{{asset($image->image)}}" class="edit-image border" alt="" />
-                            <a href="{{route('campaign.image.destroy',['id'=>$image->id])}}" class="btn btn-xs btn-danger waves-effect waves-light"><i class="mdi mdi-close"></i></a>
+                            <button type="button" onclick="if(confirm('Remove this image?')) { $.post('{{route('campaign.image.destroy')}}', {_token: '{{csrf_token()}}', id: '{{$image->id}}'}, function(){ location.reload(); }); }" class="btn btn-xs btn-danger waves-effect waves-light"><i class="mdi mdi-close"></i></button>
                             @endforeach
                         </div>
                     </div>
@@ -146,7 +146,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="review" class="form-label">Review *</label>
-                            <input type="text" class="form-control @error('review') is-invalid @enderror" name="review" value="{{ $edit_data->review}}"  id="review" required="">
+                            <input type="text" class="form-control @error('review') is-invalid @enderror" name="review" value="{{ $edit_data->review}}"  id="review" required="" placeholder="Write customer review here...">
                             @error('review')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -158,7 +158,7 @@
                     <div class="col-sm-12 mb-3">
                         <div class="form-group">
                             <label for="short_description" class="form-label">Short Description</label>
-                            <textarea name="short_description"  rows="6" class="summernote form-control @error('short_description') is-invalid @enderror">{{$edit_data->short_description}}</textarea>
+                            <textarea name="short_description"  rows="6" class="summernote form-control @error('short_description') is-invalid @enderror" placeholder="Enter short summary description...">{{$edit_data->short_description}}</textarea>
                             @error('short_description')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -171,7 +171,7 @@
                     <div class="col-sm-12 mb-3">
                         <div class="form-group">
                             <label for="description" class="form-label">Description</label>
-                            <textarea name="description"  rows="6" class="summernote form-control @error('description') is-invalid @enderror">{{$edit_data->description}}</textarea>
+                            <textarea name="description"  rows="6" class="summernote form-control @error('description') is-invalid @enderror" placeholder="Enter detailed description...">{{$edit_data->description}}</textarea>
                             @error('description')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -197,7 +197,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

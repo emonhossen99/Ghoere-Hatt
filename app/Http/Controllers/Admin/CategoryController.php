@@ -103,7 +103,7 @@ class CategoryController extends Controller
     }
     public function destroy(Request $request)
     {
-        $delete_data = Category::find($request->hidden_id);
+        $delete_data = Category::findOrFail($request->hidden_id);
         $this->imageDelete($delete_data->image);
         $delete_data->delete();
         Toastr::success('Success','Data delete successfully');

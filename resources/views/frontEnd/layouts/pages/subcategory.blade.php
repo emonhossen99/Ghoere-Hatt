@@ -14,7 +14,7 @@
 <meta name="twitter:site" content="{{$subcategory->subcategoryName}}" />
 <meta name="twitter:title" content="{{$subcategory->subcategoryName}}" />
 <meta name="twitter:description" content="{{ $subcategory->meta_description}}" />
-<meta name="twitter:creator" content="gomobd.com" />
+<meta name="twitter:creator" content="{{ $generalsetting->name ?? 'Online Store' }}" />
 <meta property="og:url" content="{{route('subcategory',$subcategory->slug)}}" />
 <meta name="twitter:image" content="{{asset($subcategory->image)}}" />
 
@@ -30,19 +30,19 @@
 <section class="product-section">
     <div class="container">
         <div class="sorting-section">
-            <div class="row">
+            <div class="row align-items-center g-2">
                 <div class="col-sm-6">
                     <div class="category-breadcrumb d-flex align-items-center">
-                        <a href="{{ route('home') }}">Home</a>
+                        <a href="{{ route('home') }}">{{ gh_t('Home') }}</a>
                         <span>/</span>
                         <strong>{{ $subcategory->subcategoryName }}</strong>
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <div class="row">
+                    <div class="row align-items-center g-2">
                         <div class="col-sm-6">
                             <div class="showing-data">
-                                <span>Showing {{ $products->firstItem() }}-{{ $products->lastItem() }} of {{ $products->total() }} Results</span>
+                                <span>1-{{ $products->lastItem() ?? 0 }} / {{ $products->total() }}</span>
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -77,12 +77,13 @@
                 
                 <div class="filter_close"><i class="fa fa-long-arrow-left"></i> Filter</div>
                 <form action="" class="attribute-submit">
+                    @if($subcategory->childcategories->isNotEmpty())
                     <div class="sidebar_item wraper__item">
                         <div class="accordion" id="category_sidebar">
                             <div class="accordion-item">
                                 <h2 class="accordion-header">
                                     <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseCat" aria-expanded="true" aria-controls="collapseOne">
+                                        data-bs-target="#collapseCat" aria-expanded="true" aria-controls="collapseCat">
                                         {{ $subcategory->subcategoryName }}
                                     </button>
                                 </h2>
@@ -92,8 +93,7 @@
                                         <ul>
                                             @foreach ($subcategory->childcategories as $key => $childcat)
                                                 <li>
-                                                    <a
-                                                        href="{{ url('product/' . $childcat->slug) }}">{{ $childcat->childcategoryName }}</a>
+                                                    <a href="{{ url('products/' . $childcat->slug) }}">{{ $childcat->childcategoryName }}</a>
                                                 </li>
                                             @endforeach
                                         </ul>
@@ -102,14 +102,15 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     <!--sidebar item end-->
                     <div class="sidebar_item wraper__item">
                         <div class="accordion" id="price_sidebar">
                             <div class="accordion-item">
                                 <h2 class="accordion-header">
                                     <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapsePrice" aria-expanded="true" aria-controls="collapseOne">
-                                        Price
+                                        data-bs-target="#collapsePrice" aria-expanded="true" aria-controls="collapsePrice">
+                                        {{ gh_t('Price Range') }}
                                     </button>
                                 </h2>
                                 <div id="collapsePrice" class="accordion-collapse collapse show"
@@ -119,18 +120,22 @@
                                             <div class="category-filter-item">
                                                 <div class="filter-body">
                                                     <div class="slider-box">
-                                                        <form action="" class="price-submit">
-                                                            <div class="filter-price-inputs">
-                                                                <p class="min-price">৳<input type="text"
-                                                                        name="min_price" id="min_price" readonly="" />
-                                                                </p>
-                                                                <p class="max-price">৳<input type="text"
-                                                                        name="max_price" id="max_price" readonly="" />
-                                                                </p>
-                                                            </div>
-    
-                                                            <div id="price-range" class="slider form-attribute"></div>
-                                                        </form>
+                                                        <div class="filter-price-inputs">
+                                                            <p class="min-price"><span>{{ gh_currency_symbol() }}</span><input type="text"
+                                                                    name="min_price" id="min_price" readonly="" placeholder="Min" />
+                                                            </p>
+                                                            <span class="price-dash">—</span>
+                                                            <p class="max-price"><span>{{ gh_currency_symbol() }}</span><input type="text"
+                                                                    name="max_price" id="max_price" readonly="" placeholder="Max" />
+                                                            </p>
+                                                        </div>
+                                                        <div id="price-range" class="slider form-attribute"></div>
+                                                        <div class="filter-actions-row">
+                                                            <button type="submit" class="filter-apply-btn"><i class="fa-solid fa-tag me-1"></i> {{ gh_t('Apply Price') }}</button>
+                                                            @if(request()->filled('min_price') || request()->filled('max_price') || request()->filled('childcategory'))
+                                                            <a href="{{ url('subcategory/' . $subcategory->slug) }}" class="filter-reset-link">{{ gh_t('Reset') }}</a>
+                                                            @endif
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -141,13 +146,14 @@
                         </div>
                     </div>
                     <!--sidebar item end-->
+                    @if($childcategories->isNotEmpty())
                     <div class="sidebar_item wraper__item">
                         <div class="accordion" id="filter_sidebar">
                             <div class="accordion-item">
                                 <h2 class="accordion-header">
                                     <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                         data-bs-target="#collapseFilter" aria-expanded="true"
-                                        aria-controls="collapseOne">
+                                        aria-controls="collapseFilter">
                                         Filter
                                     </button>
                                 </h2>
@@ -155,113 +161,46 @@
                                     data-bs-parent="#filter_sidebar">
                                     <div class="accordion-body cust_according_body">
                                         <div class="filter-body">
-                                            <form action="" class="subcategory-submit">
-                                                <ul class="space-y-3">
-                                                    @foreach ($childcategories as $childcategory)
-                                                        <li class="subcategory-filter-list">
-                                                            <label for="{{ $childcategory->slug . '-' . $childcategory->id }}"
-                                                                class="subcategory-filter-label">
-                                                                <input class="form-checkbox form-attribute"
-                                                                    id="{{ $childcategory->slug . '-' . $childcategory->id }}"
-                                                                    name="childcategory[]" value="{{ $childcategory->id }}"
-                                                                    type="checkbox"
-                                                                    @if (is_array(request()->get('childcategory')) && in_array($childcategory->id, request()->get('childcategory'))) checked @endif />
-                                                                <p class="subcategory-filter-name">
-                                                                    {{ $childcategory->childcategoryName }}</p>
-                                                            </label>
-                                                        </li>
-                                                    @endforeach
-                                                </ul>
-                                            </form>
+                                            <ul class="space-y-3">
+                                                @foreach ($childcategories as $childcategory)
+                                                    <li class="subcategory-filter-list">
+                                                        <label for="{{ $childcategory->slug . '-' . $childcategory->id }}"
+                                                            class="subcategory-filter-label">
+                                                            <input class="form-checkbox form-attribute"
+                                                                id="{{ $childcategory->slug . '-' . $childcategory->id }}"
+                                                                name="childcategory[]" value="{{ $childcategory->id }}"
+                                                                type="checkbox"
+                                                                @if (is_array(request()->get('childcategory')) && in_array($childcategory->id, request()->get('childcategory'))) checked @endif />
+                                                            <p class="subcategory-filter-name">
+                                                                {{ $childcategory->childcategoryName }}</p>
+                                                        </label>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    @endif
                     <!--sidebar item end-->
                 </form>
             </div>
             <div class="col-sm-9">
-                <div class="category-product main_product_inner">
-                    @foreach($products as $key=>$value)
-                    <div class="product_item wist_item  wow fadeInDown" data-wow-duration="1.5s" data-wow-delay="0.{{$key}}s">
-                        <div class="product_item_inner">
-                            @if($value->old_price)
-                            <div class="sale-badge">
-                                <div class="sale-badge-inner">
-                                    <div class="sale-badge-box">
-                                        <span class="sale-badge-text">
-                                           <p> @php $discount=(((($value->old_price)-($value->new_price))*100) / ($value->old_price)) @endphp {{number_format($discount,0)}}%</p>
-                                            ছাড়
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                            @endif
-                            <div class="pro_img">
-                                <a href="{{ route('product',$value->slug) }}">
-                                    <img src="{{ asset($value->image ? $value->image->image : '') }}" alt="{{$value->name}}" />
-                                </a>
-                              
-                            </div>
-                            <div class="pro_des">
-                                <div class="pro_name">
-                                    <a href="{{ route('product',$value->slug) }}">{{Str::limit($value->name,80)}}</a>
-                                </div>
-                                <div class="pro_price">
-                                    <p>
-                                        <del>৳ {{ $value->old_price}}</del>
-                                        ৳ {{ $value->new_price}} @if($value->old_price) @endif
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                         @if(! $value->prosizes->isEmpty() || ! $value->procolors->isEmpty())
-                        <div class="pro_btn">
-                           
-                            <div class="cart_btn order_button">
-                                <a href="{{ route('product',$value->slug) }}" class="addcartbutton">অর্ডার</a>
-                            </div>
-                            
-                        </div>
-                        @else
-
-                        <div class="pro_btn">
-                            
-                            <form action="{{route('cart.store')}}" method="POST">
-                                @csrf
-                                <input type="hidden" name="id" value="{{$value->id}}" />
-                                <input type="hidden" name="qty" value="1" />
-                                <button type="submit">অর্ডার</button>
-                            </form>
-                        </div>
-                        @endif
-                        
-                    </div>
+                @if($products->isNotEmpty())
+                <div class="category-product main_product_inner sc-infinite-grid">
+                    @foreach($products as $key => $value)
+                        @include('frontEnd.layouts.partials.product_card', ['value' => $value, 'eager' => $loop->index < 4])
                     @endforeach
                 </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="custom_paginate">
-                    {{$products->links('pagination::bootstrap-4')}}
-                   
+                @include('frontEnd.layouts.partials.infinite_scroll', ['products' => $products])
+                @else
+                <div class="text-center py-5 bg-white rounded-3 border">
+                    <h5 class="fw-bold">No products found in {{ $subcategory->subcategoryName }}</h5>
+                    <a href="{{ route('home') }}" class="view_more_btn">Back to Home</a>
                 </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="homeproduct">
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="meta_des">
-                    {!!$subcategory->meta_description!!}
-                </div>
+                @endif
             </div>
         </div>
     </div>
@@ -269,21 +208,24 @@
 
 @endsection
 @push('script')
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.11.2/jquery-ui.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <script>
         $("#price-range").click(function() {
+            showLoader();
             $(".price-submit").submit();
-        })
+        });
         $(".form-attribute").on('change click',function(){
+            showLoader();
             $(".attribute-submit").submit();
-        })
+        });
         $(".sort").change(function() {
+            showLoader();
             $(".sort-form").submit();
-        })
+        });
         $(".form-checkbox").change(function() {
+            showLoader();
             $(".subcategory-submit").submit();
-        })
+        });
     </script>
     <script>
         $(function() {
@@ -334,4 +276,6 @@
     //   $(".sort-form").submit();
     // })
 </script>
+</script>
+@include('frontEnd.layouts.partials.track_list_event', ['listName' => $subcategory->subcategoryName, 'products' => $products])
 @endpush

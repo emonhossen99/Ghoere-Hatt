@@ -14,7 +14,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('campaign.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('campaign.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Landing Page Create</h4>
             </div>
@@ -31,7 +31,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="banner_title" class="form-label">Banner Title *</label>
-                            <input type="text" class="form-control @error('banner_title') is-invalid @enderror" name="banner_title" value="{{ old('banner_title') }}"  id="banner_title" required="">
+                            <input type="text" class="form-control @error('banner_title') is-invalid @enderror" name="banner_title" value="{{ old('banner_title') }}"  id="banner_title" required="" placeholder="Enter campaign banner title">
                             @error('banner_title')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -56,7 +56,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="video" class="form-label">Video </label>
-                            <input type="text" class="form-control @error('video') is-invalid @enderror" name="video" value="{{ old('video') }}"  id="video">
+                            <input type="text" class="form-control @error('video') is-invalid @enderror" name="video" value="{{ old('video') }}"  id="video" placeholder="Enter YouTube video ID or URL">
                             @error('video')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -69,7 +69,7 @@
                     <div class="col-sm-12">
                         <div class="form-group mb-3">
                             <label for="name" class="form-label">Landing Page Title *</label>
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}"  id="name" required="">
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" id="name" required="" placeholder="Enter landing page title">
                             @error('name')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -140,7 +140,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="review" class="form-label">Review Images *</label>
-                            <input type="text" class="form-control @error('review') is-invalid @enderror" name="review" value="{{ old('review') }}"  id="review" required="">
+                            <input type="text" class="form-control @error('review') is-invalid @enderror" name="review" value="{{ old('review') }}"  id="review" required="" placeholder="Write customer review here...">
                             @error('review')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -175,7 +175,7 @@
                     <div class="col-sm-12 my-3">
                         <div class="form-group">
                             <label for="short_description" class="form-label">Short Description</label>
-                            <textarea name="short_description"  rows="6" class="summernote form-control @error('short_description') is-invalid @enderror" ></textarea>
+                            <textarea name="short_description"  rows="6" class="summernote form-control @error('short_description') is-invalid @enderror" placeholder="Enter short summary description..."></textarea>
                             @error('short_description')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -187,7 +187,7 @@
                     <div class="col-sm-12 my-3">
                         <div class="form-group">
                             <label for="description" class="form-label">Description</label>
-                            <textarea name="description"  rows="6" class="summernote form-control @error('description') is-invalid @enderror" ></textarea>
+                            <textarea name="description"  rows="6" class="summernote form-control @error('description') is-invalid @enderror" placeholder="Enter detailed description..."></textarea>
                             @error('description')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -213,7 +213,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

@@ -27,10 +27,10 @@
                 <!--<div class="row mb-3">-->
                 <!--    <div class="col-sm-8"></div>-->
                 <!--    <div class="col-sm-4">-->
-                <!--        <form class="custom_form">-->
+                <!--        <form class="adm-search-form">-->
                 <!--            <div class="form-group">-->
                 <!--                <input type="text" value="{{request()->get('keyword')}}" name="keyword" placeholder="Search">-->
-                <!--                <button class="btn  rounded-pill btn-info">Search</button>-->
+                <!--                <button class="btn  rounded-pill btn-info"><i class="fe-search me-1"></i> Search</button>-->
                 <!--            </div>-->
                 <!--        </form>-->
                 <!--    </div>-->
@@ -87,8 +87,9 @@
                     </tbody>
                 </table>
                 </div>
-                <div class="custom-paginate">
-                    {{$show_data->links('pagination::bootstrap-4')}}
+                <div class="adm-table-footer">
+                    <span class="text-muted small">Showing {{ $show_data->firstItem() ?? 0 }} to {{ $show_data->lastItem() ?? 0 }} of {{ $show_data->total() }} entries</span>
+                    {{ $show_data->links('pagination::bootstrap-4') }}
                 </div>
             </div> <!-- end card body-->
         </div> <!-- end card -->

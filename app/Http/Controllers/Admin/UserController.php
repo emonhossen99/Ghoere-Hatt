@@ -1,119 +1,135 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
+
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
-use Illuminate\Support\Arr;
 use App\Models\User;
 use App\Traits\ImageUploadTrait;
-use Toastr;
 use DB;
 use Hash;
+use Illuminate\Http\Request;
+use Spatie\Permission\Models\Role;
+use Toastr;
+
 class UserController extends Controller
 {
     use ImageUploadTrait;
+
+    public function __construct()
+    {
+        $this->middleware('role:Admin');
+    }
+
     public function index(Request $request)
     {
-        $data = User::orderBy('id','DESC')->get();
-        return view('backEnd.users.index',compact('data'));
+        $data = User::orderBy('id', 'DESC')->get();
+        return view('backEnd.users.index', compact('data'));
     }
-    
+
     public function create()
     {
         $roles = Role::select('name')->get();
-        return view('backEnd.users.create',compact('roles'));
+        return view('backEnd.users.create', compact('roles'));
     }
-    
+
     public function store(Request $request)
     {
         $this->validate($request, [
-            'name' => 'required',
+            'name' => 'required|string|max:150',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|same:confirm-password',
-            'roles' => 'required'
+            'password' => 'required|min:6|same:confirm-password',
+            'roles' => 'required|array',
+            'roles.*' => 'string|exists:roles,name',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
-        // image with intervention
+
         $imageUrl = $this->imageUpload($request->file('image'), 'users', 100, 100) ?? '';
 
-        $input = $request->all();
-        $input['password'] = Hash::make($input['password']);
-        $input['image'] = $imageUrl;
-        $input['status'] = $request->status ? 1 : 0;
-        
-        $user = User::create($input);
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'image' => $imageUrl,
+            'status' => $request->status ? 1 : 0,
+        ]);
         $user->assignRole($request->input('roles'));
-        Toastr::success('Success','Data insert successfully');
+
+        Toastr::success('Data insert successfully', 'Success');
         return redirect()->route('users.index');
     }
-    
+
     public function edit($id)
     {
-        $edit_data = User::find($id);
+        $edit_data = User::findOrFail($id);
         $roles = Role::get();
-        return view('backEnd.users.edit',compact('edit_data','roles'));
+        return view('backEnd.users.edit', compact('edit_data', 'roles'));
     }
-    
+
     public function update(Request $request)
     {
         $this->validate($request, [
-            'name' => 'required',
-            'email' => 'required|email|unique:users,email,'.$request->hidden_id,
-            'password' => 'same:confirm-password',
-            'roles' => 'required'
+            'hidden_id' => 'required|integer|exists:users,id',
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|unique:users,email,' . (int) $request->hidden_id,
+            'password' => 'nullable|min:6|same:confirm-password',
+            'roles' => 'required|array',
+            'roles.*' => 'string|exists:roles,name',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
-        
-        $update_data = User::find($request->hidden_id);
 
-        // new password
-        $input = $request->all();
-        if(!empty($input['password'])){ 
-            $input['password'] = Hash::make($input['password']);
-        }else{
-            $input = Arr::except($input,array('password'));    
+        $update_data = User::findOrFail($request->hidden_id);
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+            'status' => $request->status ? 1 : 0,
+        ];
+
+        if (!empty($request->password)) {
+            $data['password'] = Hash::make($request->password);
         }
 
-        // new image
-        $image = $request->file('image');
-        if($image){
+        if ($request->hasFile('image')) {
             $this->imageDelete($update_data->image);
-            $input['image'] = $this->imageUpload($image, 'users', 100, 100);
-        }else{
-            $input['image'] = $update_data->image;
+            $data['image'] = $this->imageUpload($request->file('image'), 'users', 100, 100);
         }
-        $input['status'] = $request->status?1:0;
-        $update_data->update($input);
 
-        // role asign
-        DB::table('model_has_roles')->where('model_id',$request->hidden_id)->delete();
+        $update_data->update($data);
+
+        DB::table('model_has_roles')->where('model_id', $update_data->id)->delete();
         $update_data->assignRole($request->input('roles'));
-        Toastr::success('Success','Data update successfully');
+
+        Toastr::success('Data update successfully', 'Success');
         return redirect()->route('users.index');
     }
- 
+
     public function inactive(Request $request)
     {
-        $inactive = User::find($request->hidden_id);
+        $inactive = User::findOrFail($request->hidden_id);
+        if ((int) $inactive->id === (int) auth()->id()) {
+            Toastr::error('You cannot deactivate your own account', 'Failed');
+            return redirect()->back();
+        }
         $inactive->status = 0;
         $inactive->save();
-        Toastr::success('Success','Data inactive successfully');
+        Toastr::success('Data inactive successfully', 'Success');
         return redirect()->back();
     }
+
     public function active(Request $request)
     {
-        $active = User::find($request->hidden_id);
+        $active = User::findOrFail($request->hidden_id);
         $active->status = 1;
         $active->save();
-        Toastr::success('Success','Data active successfully');
+        Toastr::success('Data active successfully', 'Success');
         return redirect()->back();
     }
+
     public function destroy(Request $request)
     {
-
-        $delete_data = User::find($request->hidden_id);
+        $delete_data = User::findOrFail($request->hidden_id);
         $this->imageDelete($delete_data->image);
         $delete_data->delete();
-        Toastr::success('Success','Data delete successfully');
+        Toastr::success('Data delete successfully', 'Success');
         return redirect()->back();
     }
 }

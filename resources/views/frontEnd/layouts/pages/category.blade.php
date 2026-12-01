@@ -14,7 +14,7 @@
     <meta name="twitter:site" content="{{ $category->name }}" />
     <meta name="twitter:title" content="{{ $category->name }}" />
     <meta name="twitter:description" content="{{ $category->meta_description }}" />
-    <meta name="twitter:creator" content="gomobd.com" />
+    <meta name="twitter:creator" content="{{ $generalsetting->name ?? 'Online Store' }}" />
     <meta property="og:url" content="{{ route('category', $category->slug) }}" />
     <meta name="twitter:image" content="{{ asset($category->image) }}" />
 
@@ -30,20 +30,19 @@
     <section class="product-section">
         <div class="container">
             <div class="sorting-section">
-                <div class="row">
+                <div class="row align-items-center g-2">
                     <div class="col-sm-6">
                         <div class="category-breadcrumb d-flex align-items-center">
-                            <a href="{{ route('home') }}">Home</a>
+                            <a href="{{ route('home') }}">{{ gh_t('Home') }}</a>
                             <span>/</span>
                             <strong>{{ $category->name }}</strong>
                         </div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="row">
+                        <div class="row align-items-center g-2">
                             <div class="col-sm-6">
                                 <div class="showing-data">
-                                    <span>Showing {{ $products->firstItem() }}-{{ $products->lastItem() }} of
-                                        {{ $products->total() }} Results</span>
+                                    <span>1-{{ $products->lastItem() ?? 0 }} / {{ $products->total() }}</span>
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -77,12 +76,13 @@
                 <div class="col-sm-3 filter_sidebar">
                     <div class="filter_close"><i class="fa fa-long-arrow-left"></i> Filter</div>
                     <form action="" class="attribute-submit">
+                        @if($category->subcategories->isNotEmpty())
                         <div class="sidebar_item wraper__item">
                             <div class="accordion" id="category_sidebar">
                                 <div class="accordion-item">
                                     <h2 class="accordion-header">
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                            data-bs-target="#collapseCat" aria-expanded="true" aria-controls="collapseOne">
+                                            data-bs-target="#collapseCat" aria-expanded="true" aria-controls="collapseCat">
                                             {{ $category->name }}
                                         </button>
                                     </h2>
@@ -92,8 +92,7 @@
                                             <ul>
                                                 @foreach ($category->subcategories as $key => $subcat)
                                                     <li>
-                                                        <a
-                                                            href="{{ url('subcategory/' . $subcat->slug) }}">{{ $subcat->subcategoryName }}</a>
+                                                        <a href="{{ url('subcategory/' . $subcat->slug) }}">{{ $subcat->subcategoryName }}</a>
                                                     </li>
                                                 @endforeach
                                             </ul>
@@ -102,14 +101,15 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
                         <!--sidebar item end-->
                         <div class="sidebar_item wraper__item">
                             <div class="accordion" id="price_sidebar">
                                 <div class="accordion-item">
                                     <h2 class="accordion-header">
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                            data-bs-target="#collapsePrice" aria-expanded="true" aria-controls="collapseOne">
-                                            Price
+                                            data-bs-target="#collapsePrice" aria-expanded="true" aria-controls="collapsePrice">
+                                            {{ gh_t('Price Range') }}
                                         </button>
                                     </h2>
                                     <div id="collapsePrice" class="accordion-collapse collapse show"
@@ -120,14 +120,21 @@
                                                     <div class="filter-body">
                                                         <div class="slider-box">
                                                             <div class="filter-price-inputs">
-                                                                <p class="min-price">৳<input type="text"
-                                                                        name="min_price" id="min_price" readonly="" />
+                                                                <p class="min-price"><span>{{ gh_currency_symbol() }}</span><input type="text"
+                                                                        name="min_price" id="min_price" readonly="" placeholder="Min" />
                                                                 </p>
-                                                                <p class="max-price">৳<input type="text"
-                                                                        name="max_price" id="max_price" readonly="" />
+                                                                <span class="price-dash">—</span>
+                                                                <p class="max-price"><span>{{ gh_currency_symbol() }}</span><input type="text"
+                                                                        name="max_price" id="max_price" readonly="" placeholder="Max" />
                                                                 </p>
                                                             </div>
                                                             <div id="price-range" class="slider form-attribute"></div>
+                                                            <div class="filter-actions-row">
+                                                                <button type="submit" class="filter-apply-btn"><i class="fa-solid fa-tag me-1"></i> {{ gh_t('Apply Price') }}</button>
+                                                                @if(request()->filled('min_price') || request()->filled('max_price') || request()->filled('subcategory'))
+                                                                <a href="{{ url('category/' . $category->slug) }}" class="filter-reset-link">{{ gh_t('Reset') }}</a>
+                                                                @endif
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -138,14 +145,15 @@
                             </div>
                         </div>
                         <!--sidebar item end-->
+                        @if($subcategories->isNotEmpty())
                         <div class="sidebar_item wraper__item">
                             <div class="accordion" id="filter_sidebar">
                                 <div class="accordion-item">
                                     <h2 class="accordion-header">
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                             data-bs-target="#collapseFilter" aria-expanded="true"
-                                            aria-controls="collapseOne">
-                                            Filter
+                                            aria-controls="collapseFilter">
+                                            Subcategories
                                         </button>
                                     </h2>
                                     <div id="collapseFilter" class="accordion-collapse collapse show"
@@ -174,92 +182,24 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
                         <!--sidebar item end-->
                     </form>
                 </div>
                 <div class="col-sm-9">
-                    <div class="category-product main_product_inner">
+                    @if($products->isNotEmpty())
+                    <div class="category-product main_product_inner sc-infinite-grid">
                         @foreach ($products as $key => $value)
-                            <div class="product_item wist_item  wow fadeInDown" data-wow-duration="1.5s"
-                                data-wow-delay="0.{{ $key }}s">
-                                <div class="product_item_inner">
-                                    @if($value->old_price)
-                                    <div class="sale-badge">
-                                        <div class="sale-badge-inner">
-                                            <div class="sale-badge-box">
-                                                <span class="sale-badge-text">
-                                                    <p> @php $discount=(((($value->old_price)-($value->new_price))*100) / ($value->old_price)) @endphp {{ number_format($discount, 0) }}%</p>
-                                                    ছাড়
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @endif
-                                    <div class="pro_img">
-                                        <a href="{{ route('product', $value->slug) }}">
-                                            <img src="{{ asset($value->image ? $value->image->image : '') }}"
-                                                alt="{{ $value->name }}" />
-                                        </a>
-
-                                    </div>
-                                    <div class="pro_des">
-                                        <div class="pro_name">
-                                            <a
-                                                href="{{ route('product', $value->slug) }}">{{ Str::limit($value->name, 80) }}</a>
-                                        </div>
-                                        <div class="pro_price">
-                                            <p>
-                                                <del>৳ {{ $value->old_price }}</del>
-                                                ৳ {{ $value->new_price }} @if ($value->old_price)
-                                                @endif
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                @if (!$value->prosizes->isEmpty() || !$value->procolors->isEmpty())
-                                    <div class="pro_btn">
-                                       
-                                        <div class="cart_btn order_button">
-                                            <a href="{{ route('product', $value->slug) }}"
-                                                class="addcartbutton">অর্ডার</a>
-                                        </div>
-
-                                    </div>
-                                @else
-                                    <div class="pro_btn">
-                                        
-                                        <form action="{{ route('cart.store') }}" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="id" value="{{ $value->id }}" />
-                                            <input type="hidden" name="qty" value="1" />
-                                            <button type="submit">অর্ডার</button>
-                                        </form>
-                                    </div>
-                                @endif
-
-                            </div>
+                            @include('frontEnd.layouts.partials.product_card', ['value' => $value, 'eager' => $loop->index < 4])
                         @endforeach
                     </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="custom_paginate">
-                        {{ $products->links('pagination::bootstrap-4') }}
-
+                    @include('frontEnd.layouts.partials.infinite_scroll', ['products' => $products])
+                    @else
+                    <div class="text-center py-5 bg-white rounded-3 border">
+                        <h5 class="fw-bold">No products found in {{ $category->name }}</h5>
+                        <a href="{{ route('home') }}" class="view_more_btn">Back to Home</a>
                     </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="homeproduct">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="meta_des">
-                        {!! $category->meta_description !!}
-                    </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -267,21 +207,24 @@
 
 @endsection
 @push('script')
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.11.2/jquery-ui.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <script>
         $("#price-range").click(function() {
+            showLoader();
             $(".price-submit").submit();
-        })
+        });
         $(".form-attribute").on('change click',function(){
+            showLoader();
             $(".attribute-submit").submit();
-        })
+        });
         $(".sort").change(function() {
+            showLoader();
             $(".sort-form").submit();
-        })
+        });
         $(".form-checkbox").change(function() {
+            showLoader();
             $(".subcategory-submit").submit();
-        })
+        });
     </script>
     <script>
         $(function() {
@@ -325,4 +268,5 @@
 
         });
     </script>
+    @include('frontEnd.layouts.partials.track_list_event', ['listName' => $category->name, 'products' => $products])
 @endpush

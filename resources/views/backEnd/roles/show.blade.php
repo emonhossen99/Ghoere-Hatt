@@ -8,7 +8,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('users.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('users.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Roles Show</h4>
             </div>

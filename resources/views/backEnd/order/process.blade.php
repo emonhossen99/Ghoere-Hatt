@@ -79,7 +79,7 @@
                              <div class="col-sm-12">
                               <div class="form-group mb-3">
                                    <label for="address" class="form-label">Customer Address </label>
-                                   <textarea name="address" class="form-control @error('address') is-invalid @enderror">{{$data->shipping?$data->shipping->address:''}}</textarea>
+                                   <textarea name="address" class="form-control @error('address') is-invalid @enderror" placeholder="Enter full street address">{{$data->shipping?$data->shipping->address:''}}</textarea>
                                     @error('address')
                                       <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -124,7 +124,7 @@
                   
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

@@ -13,7 +13,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{ route('shippingcharges.create') }}" class="btn btn-primary waves-effect waves-light btn-sm rounded-pill">Create</a>
+                    <a href="{{ route('shippingcharges.create') }}" class="btn btn-primary waves-effect waves-light btn-sm rounded-pill"><i class="fe-plus-circle me-1"></i> Create</a>
                 </div>
                 <h4 class="page-title">Shipping Charge Manage</h4>
             </div>

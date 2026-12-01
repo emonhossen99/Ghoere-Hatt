@@ -12,7 +12,7 @@
             <div class="col-12">
                 <div class="page-title-box">
                     <div class="page-title-right">
-                        <a href="{{ route('reviews.index') }}" class="btn btn-primary rounded-pill">Manage</a>
+                        <a href="{{ route('reviews.index') }}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                     </div>
                     <h4 class="page-title">Review Create</h4>
                 </div>
@@ -93,7 +93,7 @@
                             <div class="col-sm-6 mb-3">
                                 <div class="form-group">
                                     <label for="review" class="form-label">Review *</label>
-                                    <textarea name="review" rows="1" class="summernote form-control @error('review') is-invalid @enderror">{{ old('review') }}</textarea>
+                                    <textarea name="review" rows="1" class="summernote form-control @error('review') is-invalid @enderror" placeholder="Write customer review here...">{{ old('review') }}</textarea>
                                     @error('review')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
@@ -118,7 +118,7 @@
                             </div>
                             <!-- col end -->
                             <div>
-                                <input type="submit" class="btn btn-success" value="Submit">
+                                <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                             </div>
 
                         </form>

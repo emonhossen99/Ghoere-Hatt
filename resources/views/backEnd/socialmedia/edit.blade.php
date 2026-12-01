@@ -11,7 +11,7 @@
         <div class="col-12">
             <div class="page-title-box">
                 <div class="page-title-right">
-                    <a href="{{route('socialmedias.index')}}" class="btn btn-primary rounded-pill">Manage</a>
+                    <a href="{{route('socialmedias.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
                 <h4 class="page-title">Social Media Edit</h4>
             </div>
@@ -28,7 +28,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="title" class="form-label">Title *</label>
-                            <input type="text" class="form-control @error('title') is-invalid @enderror" name="title" value="{{ $edit_data->title}}" id="title" required="">
+                            <input type="text" class="form-control @error('title') is-invalid @enderror" name="title" value="{{ $edit_data->title}}" id="title" required="" placeholder="Enter title">
                             @error('title')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -40,7 +40,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="icon" class="form-label">Icon *</label>
-                            <input type="text" class="form-control @error('icon') is-invalid @enderror" name="icon" value="{{ $edit_data->icon}}"  id="icon" required="">
+                            <input type="text" class="form-control @error('icon') is-invalid @enderror" name="icon" value="{{ $edit_data->icon}}"  id="icon" required="" placeholder="e.g. fa-brands fa-facebook-f">
                             @error('icon')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -52,7 +52,7 @@
                     <div class="col-sm-6">
                         <div class="form-group mb-3">
                             <label for="link" class="form-label">Link *</label>
-                            <input type="text" class="form-control @error('link') is-invalid @enderror" name="link" value="{{ $edit_data->link }}"  id="link" required="">
+                            <input type="text" class="form-control @error('link') is-invalid @enderror" name="link" value="{{ $edit_data->link }}"  id="link" required="" placeholder="https://...">
                             @error('link')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -89,7 +89,7 @@
                     </div>
                     <!-- col end -->
                     <div>
-                        <input type="submit" class="btn btn-success" value="Submit">
+                        <button type="submit" class="btn btn-success"><i class="fe-check-circle me-1"></i> Submit</button>
                     </div>
 
                 </form>

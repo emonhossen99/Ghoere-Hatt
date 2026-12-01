@@ -10,7 +10,11 @@ use File;
 use Toastr;
 class OrderStatusController extends Controller
 {
-    
+    public function __construct()
+    {
+        $this->middleware('role:Admin');
+    }
+
     public function index(Request $request)
     {
         $data = OrderStatus::orderBy('id','DESC')->get();

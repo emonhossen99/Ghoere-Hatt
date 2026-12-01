@@ -10,6 +10,14 @@ use Toastr;
 class BrandController extends Controller
 {
     use ImageUploadTrait;
+
+    public function __construct()
+    {
+        $this->middleware('permission:attribute-list|attribute-create|attribute-edit|attribute-delete', ['only' => ['index', 'show']]);
+        $this->middleware('permission:attribute-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:attribute-edit', ['only' => ['edit', 'update', 'active', 'inactive']]);
+        $this->middleware('permission:attribute-delete', ['only' => ['destroy']]);
+    }
     
     public function index(Request $request)
     {
