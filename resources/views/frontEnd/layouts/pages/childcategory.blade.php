@@ -157,9 +157,10 @@
                 </div>
                 @include('frontEnd.layouts.partials.infinite_scroll', ['products' => $products])
                 @else
-                <div class="text-center py-5 bg-white rounded-3 border">
-                    <h5 class="fw-bold">No products found in {{ $childcategory->childcategoryName }}</h5>
-                    <a href="{{ route('home') }}" class="view_more_btn">Back to Home</a>
+                <div class="empty-content bg-white rounded-3 border">
+                    <span class="sc-empty-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" width="52" height="52" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.5" r="1.25" fill="currentColor"/><circle cx="14.8" cy="9.5" r="1.25" fill="currentColor"/><path d="M8.5 15.8c.9-1.6 2.1-2.3 3.5-2.3s2.6.7 3.5 2.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+                    <h5 class="fw-bold mb-1">No products found in {{ $childcategory->childcategoryName }}</h5>
+                    <a href="{{ route('home') }}" class="view_more_btn"><i class="fa-solid fa-arrow-left me-1"></i> Back to Home</a>
                 </div>
                 @endif
             </div>

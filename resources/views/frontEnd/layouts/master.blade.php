@@ -47,7 +47,6 @@
         <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
         @stack('css')
-        <link rel="preload" as="style" href="{{ asset('public/frontEnd/css/modern-theme.css') }}" />
         <link rel="stylesheet" href="{{ asset('public/frontEnd/css/bootstrap.min.css') }}" />
         <link rel="stylesheet" href="{{ asset('public/frontEnd/css/all.min.css') }}" />
         <link rel="stylesheet" href="{{ asset('public/frontEnd/css/owl.carousel.min.css') }}" />
@@ -55,7 +54,7 @@
         <link rel="stylesheet" href="{{ asset('public/frontEnd/css/nav-drawer.css') }}" />
         <link rel="stylesheet" href="{{ asset('public/frontEnd/css/style.css') }}" />
         <link rel="stylesheet" href="{{ asset('public/frontEnd/css/responsive.css') }}" />
-        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/modern-theme.css') }}" />
+        <link rel="stylesheet" href="{{ asset('public/frontEnd/css/modern-theme.css') }}?v={{ filemtime(public_path('frontEnd/css/modern-theme.css')) }}" />
 
         <!-- Non-critical CSS loaded asynchronously for faster First Contentful Paint -->
         <link rel="stylesheet" href="{{ asset('public/frontEnd/css/animate.css') }}" media="print" onload="this.media='all'" />
@@ -171,14 +170,14 @@
         </div>
 
         <header id="navbar_top">
-            @if(isset($announcement) && $announcement->status == 1 && !empty($announcement->text))
+            @if(($generalsetting->show_announcement_bar ?? 1) && isset($announcement) && $announcement->status == 1 && !empty($announcement->text))
             <div class="header-announcement-bar" style="background-color: {{ $announcement->bg_color ?? '#fe5200' }}; color: {{ $announcement->text_color ?? '#ffffff' }};">
                 <div class="header-announcement-track">
                     <span class="header-announcement-text">{{ $announcement->text }}</span>
                 </div>
             </div>
             @endif
-            @if($showLangSwitch || $showCurrSwitch)
+            @if(($generalsetting->show_top_utility_bar ?? 1) && (($contact && ($contact->hotline || $contact->phone || $contact->email)) || $showLangSwitch || $showCurrSwitch))
             <div class="sc-top-utility-bar d-none d-lg-block">
                 <div class="container">
                     <div class="sc-utility-inner">
@@ -188,8 +187,10 @@
                                 <i class="fa-solid fa-phone-volume"></i> {{ $contact->hotline ?: $contact->phone }}
                             </a>
                             @endif
-                            @if($contact && $contact->email)
+                            @if($contact && ($contact->hotline || $contact->phone) && $contact->email)
                             <span class="sc-utility-sep">|</span>
+                            @endif
+                            @if($contact && $contact->email)
                             <a href="mailto:{{ $contact->email }}" class="sc-utility-contact">
                                 <i class="fa-regular fa-envelope"></i> {{ $contact->email }}
                             </a>
@@ -604,14 +605,7 @@
         <div id="page-overlay"></div>
         <div id="loading" role="status" aria-live="polite" aria-label="Loading">
             <div class="loader-card">
-                <div class="sc-loader-orbit">
-                    <div class="custom-loader"></div>
-                    <span class="sc-loader-dot"></span>
-                </div>
-                <div class="loader-meta">
-                    <span class="loader-label" id="ghLoaderLabel">Loading page...</span>
-                    <span class="loader-sublabel">{{ $generalsetting->name ?? 'Online Store' }}</span>
-                </div>
+                @include('partials.dual_loader_svg', ['size' => 56, 'outerColor' => 'var(--brand-primary, #fe5200)', 'innerColor' => '#0f172a'])
             </div>
         </div>
 
@@ -634,15 +628,9 @@
             });
 
             var ghLoaderTimer = null;
-            function showLoader(labelText) {
-                if (labelText) {
-                    $("#ghLoaderLabel").text(labelText);
-                } else {
-                    $("#ghLoaderLabel").text("Processing...");
-                }
+            function showLoader() {
                 $("#loading").addClass("is-visible");
                 $("#content").addClass("ui-transitioning");
-                $("#top-nav-progress").addClass("active").css("width", "78%");
                 clearTimeout(ghLoaderTimer);
                 ghLoaderTimer = setTimeout(hideLoader, 9000);
             }
@@ -651,10 +639,6 @@
                 clearTimeout(ghLoaderTimer);
                 $("#loading").removeClass("is-visible");
                 $("#content").removeClass("ui-transitioning");
-                $("#top-nav-progress").css("width", "100%");
-                setTimeout(function () {
-                    $("#top-nav-progress").removeClass("active").css("width", "0%");
-                }, 240);
             }
 
             $(document).ready(function () {
@@ -716,11 +700,11 @@
 
             // Global Empty State ("Data Not Found" + emoji) for empty frontend tables
             $(function () {
-                var EMPTY_HTML = '<div class="sc-empty-state"><span class="sc-empty-emoji" aria-hidden="true">😔</span><h5 class="sc-empty-title">Data Not Found</h5><p class="sc-empty-desc">No records found right now.</p></div>';
-                $('table').each(function () {
+                var EMPTY_HTML = '<div class="sc-empty-state"><span class="sc-empty-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" width="52" height="52" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.5" r="1.25" fill="currentColor"/><circle cx="14.8" cy="9.5" r="1.25" fill="currentColor"/><path d="M8.5 15.8c.9-1.6 2.1-2.3 3.5-2.3s2.6.7 3.5 2.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span><h5 class="sc-empty-title">Data Not Found</h5><p class="sc-empty-desc">No records found right now.</p></div>';
+                $('table').not('.cart_table').each(function () {
                     var $tbl = $(this);
                     var $tbody = $tbl.find('tbody').first();
-                    if ($tbody.length && $tbody.children('tr').length === 0) {
+                    if ($tbody.length && !$tbody.is('[data-no-auto-empty]') && $tbody.children('tr').length === 0) {
                         var cols = Math.max(1, $tbl.find('thead th, thead td').length || 1);
                         $tbody.html('<tr class="sc-empty-row"><td colspan="' + cols + '">' + EMPTY_HTML + '</td></tr>');
                     }

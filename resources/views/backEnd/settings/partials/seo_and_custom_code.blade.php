@@ -109,6 +109,30 @@
 <div class="col-sm-6 mb-3">
     <div class="p-3 border rounded bg-light d-flex align-items-center justify-content-between">
         <div>
+            <strong>Show Top Announcement Bar</strong>
+            <div class="text-muted small">Display the top promotional announcement bar above the header</div>
+        </div>
+        <label class="switch mb-0">
+            <input type="checkbox" value="1" name="show_announcement_bar" @if(old('show_announcement_bar', $model->show_announcement_bar ?? 1)) checked @endif>
+            <span class="slider round"></span>
+        </label>
+    </div>
+</div>
+<div class="col-sm-6 mb-3">
+    <div class="p-3 border rounded bg-light d-flex align-items-center justify-content-between">
+        <div>
+            <strong>Show Top Utility Bar</strong>
+            <div class="text-muted small">Display contact phone/email and switcher bar above the header</div>
+        </div>
+        <label class="switch mb-0">
+            <input type="checkbox" value="1" name="show_top_utility_bar" @if(old('show_top_utility_bar', $model->show_top_utility_bar ?? 1)) checked @endif>
+            <span class="slider round"></span>
+        </label>
+    </div>
+</div>
+<div class="col-sm-6 mb-3">
+    <div class="p-3 border rounded bg-light d-flex align-items-center justify-content-between">
+        <div>
             <strong>Show Storefront Language Switcher</strong>
             <div class="text-muted small">Allow visitors to switch between active languages in the header</div>
         </div>

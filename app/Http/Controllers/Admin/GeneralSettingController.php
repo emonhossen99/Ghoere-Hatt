@@ -91,6 +91,8 @@ class GeneralSettingController extends Controller
             'custom_body_html' => $request->custom_body_html,
             'show_language_switcher' => $request->boolean('show_language_switcher') ? 1 : 0,
             'show_currency_switcher' => $request->boolean('show_currency_switcher') ? 1 : 0,
+            'show_announcement_bar' => $request->boolean('show_announcement_bar') ? 1 : 0,
+            'show_top_utility_bar' => $request->boolean('show_top_utility_bar') ? 1 : 0,
             'primary_color' => $request->primary_color ?: '#fe5200',
             'secondary_color' => $request->secondary_color ?: '#0f172a',
             'header_color' => $request->header_color ?: '#ffffff',
@@ -120,6 +122,7 @@ class GeneralSettingController extends Controller
         }
 
         GeneralSetting::create($input);
+        GeneralSetting::syncAnnouncementVisibility((bool) $input['show_announcement_bar']);
         AppServiceProvider::clearSiteCache();
         Toastr::success('Data insert successfully', 'Success');
 
@@ -165,6 +168,7 @@ class GeneralSettingController extends Controller
         }
 
         $update_data->update($input);
+        GeneralSetting::syncAnnouncementVisibility((bool) $input['show_announcement_bar']);
         AppServiceProvider::clearSiteCache();
         Toastr::success('Data update successfully', 'Success');
 

@@ -66,9 +66,9 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(15, 23, 42, 0.28);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
+    background: rgba(248, 250, 252, 0.68);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -82,30 +82,59 @@ body {
 }
 
 .admin-loader-box {
-    background: #ffffff;
-    border: 1px solid var(--admin-border);
-    padding: 16px 24px;
-    border-radius: 4px;
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
     display: flex;
-    flex-direction: row;
     align-items: center;
-    gap: 14px;
+    justify-content: center;
+}
+
+.sc-dual-arc-svg {
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.1));
+}
+
+.sc-dual-arc-svg .sc-arc-outer {
+    transform-origin: 32px 32px;
+    animation: adminSpin 0.88s linear infinite;
+}
+
+.sc-dual-arc-svg .sc-arc-inner {
+    transform-origin: 32px 32px;
+    animation: adminSpinReverse 0.62s linear infinite;
 }
 
 .admin-spinner {
-    width: 34px;
-    height: 34px;
+    position: relative;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    border: 3px solid #e2e8f0;
+    border: 3.5px solid transparent;
     border-top-color: var(--admin-indigo);
-    border-right-color: var(--admin-primary);
-    animation: adminSpin 0.65s linear infinite;
+    border-left-color: var(--admin-indigo);
+    animation: adminSpin 0.85s linear infinite;
     flex-shrink: 0;
+}
+
+.admin-spinner::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-right-color: var(--admin-primary);
+    border-bottom-color: var(--admin-primary);
+    animation: adminSpinReverse 0.6s linear infinite;
 }
 
 @keyframes adminSpin {
     to { transform: rotate(360deg); }
+}
+
+@keyframes adminSpinReverse {
+    to { transform: rotate(-360deg); }
 }
 
 /* Staggered Entrance Animations */
@@ -485,37 +514,88 @@ td.dataTables_empty {
     border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+#sidebar-menu > ul > li {
+    border-bottom: 0 !important;
+    margin-bottom: 2px;
+}
+
 #sidebar-menu > ul > li > a {
     margin: 2px 10px !important;
     padding: 10px 14px !important;
-    border-radius: 6px !important;
+    border-radius: 7px !important;
     font-weight: 500;
     font-size: 13.5px;
-    color: rgba(226, 232, 240, 0.85) !important;
-    transition: all 0.18s ease;
+    color: rgba(226, 232, 240, 0.86) !important;
+    display: flex;
+    align-items: center;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 #sidebar-menu > ul > li > a:hover,
 #sidebar-menu > ul > li > a[aria-expanded="true"],
-#sidebar-menu > ul > li.menuitem-active > a {
-    background: rgba(79, 70, 229, 0.22) !important;
+#sidebar-menu > ul > li.menuitem-active > a,
+#sidebar-menu > ul > li > a.active {
+    background: rgba(79, 70, 229, 0.24) !important;
     color: #ffffff !important;
     box-shadow: inset 3px 0 0 #6366f1;
 }
 
+#sidebar-menu .nav-second-level {
+    padding: 4px 0 8px 0 !important;
+    margin: 2px 10px 6px 26px !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+#sidebar-menu .nav-second-level li {
+    border-bottom: 0 !important;
+    margin: 2px 0;
+}
+
 #sidebar-menu .nav-second-level li a {
-    margin: 1px 12px 1px 22px;
-    padding: 7px 12px !important;
-    border-radius: 5px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 4px 0 10px !important;
+    padding: 7px 12px 7px 22px !important;
+    border-radius: 6px;
     font-size: 12.8px !important;
+    font-weight: 500;
     color: rgba(203, 213, 225, 0.78) !important;
-    transition: all 0.16s ease;
+    transition: background 0.16s ease, color 0.16s ease, padding-left 0.16s ease;
+}
+
+#sidebar-menu .nav-second-level li a svg,
+#sidebar-menu .nav-second-level li a i {
+    display: none !important;
+}
+
+#sidebar-menu .nav-second-level li a::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.55);
+    transform: translateY(-50%);
+    transition: background 0.16s ease, transform 0.16s ease;
 }
 
 #sidebar-menu .nav-second-level li a:hover,
-#sidebar-menu .nav-second-level li.menuitem-active > a {
-    background: rgba(255, 255, 255, 0.08);
+#sidebar-menu .nav-second-level li.menuitem-active > a,
+#sidebar-menu .nav-second-level li a.active {
+    background: rgba(99, 102, 241, 0.16) !important;
     color: #ffffff !important;
+    padding-left: 25px !important;
+}
+
+#sidebar-menu .nav-second-level li a:hover::before,
+#sidebar-menu .nav-second-level li.menuitem-active > a::before,
+#sidebar-menu .nav-second-level li a.active::before {
+    background: #818cf8;
+    transform: translateY(-50%) scale(1.25);
 }
 
 .sc-admin-toolbar {
@@ -562,6 +642,41 @@ td.dataTables_empty {
     min-width: 210px;
 }
 
+.sc-admin-toolbar .adm-search-form button {
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.dataTables_wrapper .dataTables_filter label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 0;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    min-width: 220px;
+    height: 36px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #0f172a;
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
 .sc-pro-table thead th {
     background: #f8fafc !important;
     color: #475569 !important;
@@ -604,6 +719,77 @@ td.dataTables_empty {
     color: #ffffff !important;
 }
 
+.navbar-custom .container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+}
+
+.navbar-custom .topnav-menu-left {
+    order: 2;
+    margin-right: auto !important;
+}
+
+.navbar-custom .topnav-menu.float-end {
+    order: 3;
+    float: none !important;
+    margin-left: auto !important;
+}
+
+.navbar-custom .logo-box {
+    order: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 70px;
+}
+
+.navbar-custom .logo-box img {
+    max-height: 44px;
+    width: auto;
+    border-radius: 6px;
+    object-fit: contain;
+}
+
+.navbar-custom .topnav-menu {
+    display: flex !important;
+    align-items: center !important;
+    height: 70px !important;
+    gap: 4px;
+}
+
+.navbar-custom .topnav-menu > li {
+    float: none !important;
+    display: inline-flex;
+    align-items: center;
+    height: 70px;
+}
+
+.navbar-custom .topnav-menu .nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center;
+    height: 70px !important;
+    line-height: 1 !important;
+    gap: 6px;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.dataTables_wrapper .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.dataTables_wrapper .dataTables_filter {
+    text-align: right;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    max-width: 100%;
+}
+
 
 /* Align Page Title & Add Now CTA + Styled Sad Empty Emoji + DataTables Bottom Pagination */
 .page-title-box {
@@ -615,7 +801,16 @@ td.dataTables_empty {
     margin-bottom: 18px;
 }
 
+.page-title-box .page-title {
+    order: 1 !important;
+    margin: 0 auto 0 0 !important;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
 .page-title-box .page-title-right {
+    order: 2 !important;
     margin-left: auto !important;
     float: none !important;
     display: flex;
@@ -633,8 +828,6 @@ td.dataTables_empty {
 }
 
 .sc-empty-emoji svg {
-    width: 48px;
-    height: 48px;
     display: block;
 }
 

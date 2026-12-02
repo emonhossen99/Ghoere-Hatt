@@ -105,9 +105,12 @@
                             </ul>
                         </div>
 
+                        @php
+                            $cleanProductTitle = trim((string) preg_replace('/\s*[-–|]?\s*\bCode\s*:\s*[A-Za-z0-9\-_]+\s*$/i', '', $details->name));
+                        @endphp
                         <div class="product">
                             <div class="product-cart">
-                                <h1 class="name sc-detail-title">{{ $details->name }}</h1>
+                                <h1 class="name sc-detail-title">{{ $cleanProductTitle !== '' ? $cleanProductTitle : $details->name }}</h1>
 
                                 <div class="sc-detail-price-row">
                                     <span class="sc-price-now">{{ gh_price($details->new_price) }}</span>
@@ -117,7 +120,7 @@
                                     @endif
                                 </div>
 
-                                <div class="details-ratting-wrapper sc-detail-rating-row">
+                                <div class="details-ratting-wrapper sc-detail-rating-row {{ $details->product_code ? 'has-sku' : '' }}">
                                     @php
                                         $averageRating = $reviews->avg('ratting') ?? 0;
                                         $filledStars = floor($averageRating);
@@ -137,10 +140,12 @@
                                         <span>{{ number_format((float) $averageRating, 1) }}/5</span>
                                     </div>
                                     <a class="all-reviews-button js-open-reviews-tab" href="#scDetailTabs">{{ gh_t('See Reviews') }} ({{ $reviews->count() }})</a>
-                                    @if($details->product_code)
-                                    <span class="sc-sku-chip">{{ gh_t('Product Code') }}: <strong>{{ $details->product_code }}</strong></span>
-                                    @endif
                                 </div>
+                                @if($details->product_code)
+                                <div class="sc-detail-sku-row">
+                                    <span class="sc-sku-chip">{{ gh_t('Product Code') }}: <strong>{{ $details->product_code }}</strong></span>
+                                </div>
+                                @endif
 
                                 <form action="{{ route('cart.store') }}" method="POST" name="formName">
                                     @csrf
@@ -313,7 +318,7 @@
                             </div>
                         @else
                             <div class="empty-content py-4">
-                                <span class="sc-empty-emoji mb-2" aria-hidden="true">😔</span>
+                                <span class="sc-empty-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" width="52" height="52" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.5" r="1.25" fill="currentColor"/><circle cx="14.8" cy="9.5" r="1.25" fill="currentColor"/><path d="M8.5 15.8c.9-1.6 2.1-2.3 3.5-2.3s2.6.7 3.5 2.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
                                 <p class="empty-text mb-0">This product has no reviews yet. Be the first one to write a review.</p>
                             </div>
                         @endif
@@ -374,6 +379,7 @@
     </div>
 </section>
 
+@if($products->isNotEmpty())
 <section class="related-product-section">
     <div class="container">
         <div class="row">
@@ -392,6 +398,7 @@
         </div>
     </div>
 </section>
+@endif
 
 @endsection @push('script')
 <script src="{{ asset('public/frontEnd/js/owl.carousel.min.js') }}"></script>

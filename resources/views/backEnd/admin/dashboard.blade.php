@@ -265,6 +265,81 @@
         </div>
     </div>
 
+    @if(Auth::user() && (Auth::user()->can('setting-edit') || Auth::user()->hasRole('Admin')) && isset($headerSetting))
+    @php
+        $headerBarToggles = [
+            [
+                'key' => 'show_announcement_bar',
+                'title' => 'Top Announcement Bar',
+                'desc' => 'Promo ticker strip at very top of header',
+                'checked' => (bool) ($headerSetting->show_announcement_bar ?? 1),
+                'icon' => 'fe-volume-2',
+            ],
+            [
+                'key' => 'show_top_utility_bar',
+                'title' => 'Top Utility Bar',
+                'desc' => 'Contact number, email & switchers bar',
+                'checked' => (bool) ($headerSetting->show_top_utility_bar ?? 1),
+                'icon' => 'fe-layout',
+            ],
+            [
+                'key' => 'show_language_switcher',
+                'title' => 'Language Switcher',
+                'desc' => 'Allow customers to switch store language',
+                'checked' => (bool) ($headerSetting->show_language_switcher ?? 1),
+                'icon' => 'fe-globe',
+            ],
+            [
+                'key' => 'show_currency_switcher',
+                'title' => 'Currency Switcher',
+                'desc' => 'Allow customers to switch store currency',
+                'checked' => (bool) ($headerSetting->show_currency_switcher ?? 1),
+                'icon' => 'fe-dollar-sign',
+            ],
+        ];
+    @endphp
+    <div class="row g-3 mb-3">
+        <div class="col-12 anim-enter" style="--anim-delay: 520ms;">
+            <div class="card mb-0">
+                <div class="card-body py-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h4 class="header-title mb-0"><i class="fe-sliders text-primary me-1"></i> Storefront Header Bars Visibility</h4>
+                            <small class="text-muted">Show or hide top header bars dynamically without editing code</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ route('announcement.index') }}" class="btn btn-xs btn-soft-primary px-2 py-1"><i class="fe-edit-3 me-1"></i> Announcement Text</a>
+                            <a href="{{ route('settings.index') }}" class="btn btn-xs btn-soft-secondary px-2 py-1"><i class="fe-settings me-1"></i> General Settings</a>
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        @foreach($headerBarToggles as $hb)
+                        <div class="col-md-6 col-xl-3">
+                            <div class="p-2 px-3 border rounded bg-light d-flex align-items-center justify-content-between gap-2 h-100">
+                                <div class="overflow-hidden">
+                                    <div class="fw-semibold text-dark d-flex align-items-center gap-1" style="font-size:13px;">
+                                        <i class="{{ $hb['icon'] }} text-primary"></i>
+                                        <span class="text-truncate">{{ $hb['title'] }}</span>
+                                    </div>
+                                    <small class="text-muted d-block text-truncate" style="font-size:11px;">{{ $hb['desc'] }}</small>
+                                    <span class="badge mt-1 js-hb-badge {{ $hb['checked'] ? 'bg-soft-success text-success' : 'bg-soft-danger text-danger' }}" data-hb-badge="{{ $hb['key'] }}">
+                                        {{ $hb['checked'] ? 'Visible' : 'Hidden' }}
+                                    </span>
+                                </div>
+                                <label class="switch mb-0 flex-shrink-0">
+                                    <input type="checkbox" class="js-header-bar-toggle" data-key="{{ $hb['key'] }}" {{ $hb['checked'] ? 'checked' : '' }}>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- Tables Row -->
     <div class="row g-3">
         <div class="col-xl-7 anim-enter" style="--anim-delay: 520ms;">
@@ -458,6 +533,51 @@ document.addEventListener('DOMContentLoaded', function () {
             grid: { borderColor: '#f1f5f9' }
         }).render();
     }
+
+    document.querySelectorAll('.js-header-bar-toggle').forEach(function (input) {
+        input.addEventListener('change', function () {
+            var key = this.dataset.key;
+            var checked = this.checked ? 1 : 0;
+            var el = this;
+            var badge = document.querySelector('[data-hb-badge="' + key + '"]');
+            el.disabled = true;
+
+            fetch('{{ route('admin.header_bars.toggle') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ key: key, value: checked })
+            })
+            .then(function (res) {
+                if (!res.ok) throw new Error('Request failed');
+                return res.json();
+            })
+            .then(function (data) {
+                if (badge) {
+                    badge.textContent = checked ? 'Visible' : 'Hidden';
+                    badge.classList.toggle('bg-soft-success', !!checked);
+                    badge.classList.toggle('text-success', !!checked);
+                    badge.classList.toggle('bg-soft-danger', !checked);
+                    badge.classList.toggle('text-danger', !checked);
+                }
+                if (typeof toastr !== 'undefined') {
+                    toastr.success(data.message || 'Updated successfully');
+                }
+            })
+            .catch(function () {
+                el.checked = !checked;
+                if (typeof toastr !== 'undefined') {
+                    toastr.error('Failed to update header visibility');
+                }
+            })
+            .finally(function () {
+                el.disabled = false;
+            });
+        });
+    });
 });
 </script>
 @endsection

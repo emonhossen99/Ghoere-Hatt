@@ -136,6 +136,7 @@ Route::get('/ajax-product-childcategory', [ProductController::class, 'getChildca
 // auth route
 Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'ipcheck', 'check_refer'], 'prefix' => 'admin'], function () {
     Route::get('dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+    Route::post('header-visibility/toggle', [DashboardController::class, 'toggleHeaderBar'])->name('admin.header_bars.toggle');
     Route::get('change-password', [DashboardController::class, 'changepassword'])->name('change_password');
     Route::post('new-password', [DashboardController::class, 'newpassword'])->name('new_password');
 

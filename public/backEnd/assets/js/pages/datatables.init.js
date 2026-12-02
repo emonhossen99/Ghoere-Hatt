@@ -1,6 +1,9 @@
 $(document).ready(function () {
   $("#basic-datatable").DataTable({
-    language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+    language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
     drawCallback: function () {
       $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
     },
@@ -16,18 +19,27 @@ $(document).ready(function () {
       { extend: "print", text: "<i class='fe-printer me-1'></i> Print", className: "btn-light" },
       { extend: "pdf", text: "<i class='fe-file-text me-1'></i> PDF", className: "btn-light" },
     ],
-    language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+    language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
   });
   $("#selection-datatable").DataTable({
     select: { style: "multi" },
-    language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+    language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
     drawCallback: function () {
       $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
     },
   }),
     $("#key-datatable").DataTable({
       keys: !0,
-      language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+      language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
       drawCallback: function () {
         $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
       },
@@ -43,27 +55,39 @@ $(document).ready(function () {
       scrollY: "350px",
       scrollCollapse: !0,
       paging: !1,
-      language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+      language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
       drawCallback: function () {
         $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
       },
     }),
     $("#scroll-horizontal-datatable").DataTable({
       scrollX: !0,
-      language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+      language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
       drawCallback: function () {
         $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
       },
     }),
     $("#complex-header-datatable").DataTable({
-      language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+      language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
       drawCallback: function () {
         $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
       },
       columnDefs: [{ visible: !1, targets: -1 }],
     }),
     $("#row-callback-datatable").DataTable({
-      language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+      language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
       drawCallback: function () {
         $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
       },
@@ -73,7 +97,10 @@ $(document).ready(function () {
     }),
     $("#state-saving-datatable").DataTable({
       stateSave: !0,
-      language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } },
+      language: {
+      searchPlaceholder: "Search records...",
+      paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+    },
       drawCallback: function () {
         $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
       },

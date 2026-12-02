@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="{{asset('public/backEnd/')}}/assets/css/toastr.min.css" />
     <!-- custom css -->
     <link href="{{asset('public/backEnd/')}}/assets/css/custom.css" rel="stylesheet" type="text/css" />
-    <link href="{{asset('public/backEnd/')}}/assets/css/modern-admin.css" rel="stylesheet" type="text/css" />
+    <link href="{{asset('public/backEnd/')}}/assets/css/modern-admin.css?v={{ filemtime(public_path('backEnd/assets/css/modern-admin.css')) }}" rel="stylesheet" type="text/css" />
     <!-- Head js -->
     @yield('css')
     <script src="{{asset('public/backEnd/')}}/assets/js/head.js"></script>
@@ -35,11 +35,7 @@
     <div id="admin-top-progress" aria-hidden="true"></div>
     <div id="admin-loader" role="status" aria-label="Loading">
       <div class="admin-loader-box">
-        <div class="admin-spinner"></div>
-        <div style="display:flex;flex-direction:column;line-height:1.25;">
-          <span id="adminLoaderLabel" style="font-size:13.5px;font-weight:700;color:#0f172a;">Loading panel...</span>
-          <span style="font-size:11px;font-weight:500;color:#64748b;">{{ $generalsetting->name ?? 'Admin' }}</span>
-        </div>
+        @include('partials.dual_loader_svg', ['size' => 56, 'outerColor' => '#4f46e5', 'innerColor' => '#fe5200'])
       </div>
     </div>
     <!-- Begin page -->
@@ -116,7 +112,7 @@
                   </a>
                   @empty
                   <div class="text-center py-4 text-muted">
-                    <span class="sc-empty-emoji" style="font-size:28px;" aria-hidden="true">😔</span>
+                    <span class="sc-empty-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.5" r="1.25" fill="currentColor"/><circle cx="14.8" cy="9.5" r="1.25" fill="currentColor"/><path d="M8.5 15.8c.9-1.6 2.1-2.3 3.5-2.3s2.6.7 3.5 2.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
                     <p class="mb-0 small">No notifications yet</p>
                   </div>
                   @endforelse
@@ -281,76 +277,85 @@
 
           <!--- Sidemenu -->
           <div id="sidebar-menu">
+            @php
+              $navOrdersOpen = request()->routeIs('admin.orders', 'admin.order.*');
+              $navProductsOpen = request()->routeIs('products.*', 'categories.*', 'subcategories.*', 'childcategories.*', 'brands.*', 'colors.*', 'sizes.*');
+              $navReviewsOpen = request()->routeIs('reviews.*');
+              $navLandingOpen = request()->routeIs('campaign.*');
+              $navUsersOpen = request()->routeIs('users.*', 'roles.*', 'permissions.*', 'customers.*') && !request()->routeIs('customers.ip_block');
+              $navSettingsOpen = request()->routeIs('settings.*', 'languages.*', 'currencies.*', 'socialmedias.*', 'contact.*', 'pages.*', 'shippingcharges.*', 'orderstatus.*', 'announcement.*');
+              $navApiOpen = request()->routeIs('paymentgeteway.*', 'smsgeteway.*', 'courierapi.*');
+              $navPixelGtmOpen = request()->routeIs('tagmanagers.*', 'pixels.*');
+              $navBannerOpen = request()->routeIs('banner_category.*', 'banners.*');
+              $navReportsOpen = request()->routeIs('admin.stock_report', 'customers.ip_block', 'admin.order_report');
+            @endphp
             <ul id="side-menu">
-              <li>
-                <a href="{{route('dashboard')}}">
+              <li class="{{ request()->routeIs('dashboard', 'change_password') ? 'menuitem-active' : '' }}">
+                <a href="{{route('dashboard')}}" class="{{ request()->routeIs('dashboard', 'change_password') ? 'active' : '' }}">
                   <i data-feather="airplay"></i>
                   <span> Dashboard </span>
                 </a>
               </li>
 
-              <li>
-                <a href="{{route('admin.notifications.index')}}">
-                  <i data-feather="bell"></i>
-                  <span> Notifications </span>
-                  @if(($unreadNotificationCount ?? 0) > 0)
-                  <span class="badge bg-danger float-end">{{ $unreadNotificationCount }}</span>
-                  @endif
-                </a>
-              </li>
-
-              <li>
-                <a href="#sidebar-orders" data-bs-toggle="collapse">
+              <li class="{{ $navOrdersOpen ? 'menuitem-active' : '' }}">
+                <a href="#sidebar-orders" data-bs-toggle="collapse" aria-expanded="{{ $navOrdersOpen ? 'true' : 'false' }}" class="{{ $navOrdersOpen ? '' : 'collapsed' }}">
                   <i data-feather="shopping-cart"></i>
                   <span> Orders </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="sidebar-orders">
+                <div class="collapse {{ $navOrdersOpen ? 'show' : '' }}" id="sidebar-orders">
                   <ul class="nav-second-level">
-                    <li>
-                      <a href="{{route('admin.orders',['slug'=>'all'])}}"><i data-feather="file-plus"></i> All Order</a>
+                    @php
+                      $isAllOrdersActive = (request()->routeIs('admin.orders') && request()->route('slug') === 'all') || request()->routeIs('admin.order.*');
+                    @endphp
+                    <li class="{{ $isAllOrdersActive ? 'menuitem-active' : '' }}">
+                      <a href="{{route('admin.orders',['slug'=>'all'])}}" class="{{ $isAllOrdersActive ? 'active' : '' }}"><i data-feather="file-plus"></i> All Order</a>
                     </li>
                     @foreach($orderstatus as $value)
-                    <li>
-                      <a href="{{route('admin.orders',['slug'=>$value->slug])}}"><i data-feather="file-plus"></i>{{$value->name}}</a>
+                    @php $isOrderStatusActive = request()->routeIs('admin.orders') && request()->route('slug') === $value->slug; @endphp
+                    <li class="{{ $isOrderStatusActive ? 'menuitem-active' : '' }}">
+                      <a href="{{route('admin.orders',['slug'=>$value->slug])}}" class="{{ $isOrderStatusActive ? 'active' : '' }}"><i data-feather="file-plus"></i>{{$value->name}}</a>
                     </li>
                     @endforeach
                   </ul>
                 </div>
               </li>
               <!-- nav items -->
-              <li>
-                <a href="#siebar-product" data-bs-toggle="collapse">
+              <li class="{{ $navProductsOpen ? 'menuitem-active' : '' }}">
+                <a href="#siebar-product" data-bs-toggle="collapse" aria-expanded="{{ $navProductsOpen ? 'true' : 'false' }}" class="{{ $navProductsOpen ? '' : 'collapsed' }}">
                   <i data-feather="database"></i>
                   <span> Products </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="siebar-product">
+                <div class="collapse {{ $navProductsOpen ? 'show' : '' }}" id="siebar-product">
                   <ul class="nav-second-level">
-                    <li>
-                      <a href="{{route('products.index')}}"><i data-feather="file-plus"></i> Product Manage</a>
+                    @php
+                      $isProdManageActive = request()->routeIs('products.*') && !request()->routeIs('products.price_edit');
+                    @endphp
+                    <li class="{{ $isProdManageActive ? 'menuitem-active' : '' }}">
+                      <a href="{{route('products.index')}}" class="{{ $isProdManageActive ? 'active' : '' }}"><i data-feather="file-plus"></i> Product Manage</a>
                     </li>
-                    <li>
-                      <a href="{{route('categories.index')}}"><i data-feather="file-plus"></i> Categories</a>
+                    <li class="{{ request()->routeIs('categories.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('categories.index')}}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Categories</a>
                     </li>
-                    <li>
-                      <a href="{{route('subcategories.index')}}"><i data-feather="file-plus"></i> Subcategories</a>
+                    <li class="{{ request()->routeIs('subcategories.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('subcategories.index')}}" class="{{ request()->routeIs('subcategories.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Subcategories</a>
                     </li>
-                    <li>
-                      <a href="{{route('childcategories.index')}}"><i data-feather="file-plus"></i> Childcategories</a>
+                    <li class="{{ request()->routeIs('childcategories.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('childcategories.index')}}" class="{{ request()->routeIs('childcategories.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Childcategories</a>
                     </li>
-                    <li>
-                      <a href="{{route('brands.index')}}"><i data-feather="file-plus"></i> Brands</a>
+                    <li class="{{ request()->routeIs('brands.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('brands.index')}}" class="{{ request()->routeIs('brands.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Brands</a>
                     </li>
-                    <li>
-                      <a href="{{route('colors.index')}}"><i data-feather="file-plus"></i> Colors</a>
+                    <li class="{{ request()->routeIs('colors.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('colors.index')}}" class="{{ request()->routeIs('colors.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Colors</a>
                     </li>
-                    <li>
-                      <a href="{{route('sizes.index')}}"><i data-feather="file-plus"></i> Sizes</a>
+                    <li class="{{ request()->routeIs('sizes.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('sizes.index')}}" class="{{ request()->routeIs('sizes.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Sizes</a>
                     </li>
                     
-                    <li>
-                      <a href="{{route('products.price_edit')}}"><i data-feather="file-plus"></i> Price Edit</a>
+                    <li class="{{ request()->routeIs('products.price_edit') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('products.price_edit')}}" class="{{ request()->routeIs('products.price_edit') ? 'active' : '' }}"><i data-feather="file-plus"></i> Price Edit</a>
                     </li>
                     
                   </ul>
@@ -360,186 +365,186 @@
               @php
                 $pending_reviews = \App\Models\Review::where('status', 'pending')->count();
               @endphp
-              <li>
-                <a href="#sidebar-product-review" data-bs-toggle="collapse">
+              <li class="{{ $navReviewsOpen ? 'menuitem-active' : '' }}">
+                <a href="#sidebar-product-review" data-bs-toggle="collapse" aria-expanded="{{ $navReviewsOpen ? 'true' : 'false' }}" class="{{ $navReviewsOpen ? '' : 'collapsed' }}">
                   <i data-feather="star"></i>
                   <span> Reviews </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="sidebar-product-review">
+                <div class="collapse {{ $navReviewsOpen ? 'show' : '' }}" id="sidebar-product-review">
                   <ul class="nav-second-level">                   
-                    <li>
-                      <a href="{{route('reviews.pending')}}"><i data-feather="file-plus"></i> Pending Reviews ({{ $pending_reviews }})</a>
+                    <li class="{{ request()->routeIs('reviews.pending') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('reviews.pending')}}" class="{{ request()->routeIs('reviews.pending') ? 'active' : '' }}"><i data-feather="file-plus"></i> Pending Reviews ({{ $pending_reviews }})</a>
                     </li>
-                    <li>
-                      <a href="{{route('reviews.pending')}}"><i data-feather="file-plus"></i> Create</a>
+                    <li class="{{ request()->routeIs('reviews.create') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('reviews.create')}}" class="{{ request()->routeIs('reviews.create') ? 'active' : '' }}"><i data-feather="file-plus"></i> Create</a>
                     </li>
-                    <li>
-                      <a href="{{route('reviews.index')}}"><i data-feather="file-plus"></i> All Reviews</a>
+                    <li class="{{ request()->routeIs('reviews.index', 'reviews.edit') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('reviews.index')}}" class="{{ request()->routeIs('reviews.index', 'reviews.edit') ? 'active' : '' }}"><i data-feather="file-plus"></i> All Reviews</a>
                     </li>
                   </ul>
                 </div>
               </li>
               <!-- nav items end -->
-              <li>
-                <a href="#sidebar-landing-page" data-bs-toggle="collapse">
+              <li class="{{ $navLandingOpen ? 'menuitem-active' : '' }}">
+                <a href="#sidebar-landing-page" data-bs-toggle="collapse" aria-expanded="{{ $navLandingOpen ? 'true' : 'false' }}" class="{{ $navLandingOpen ? '' : 'collapsed' }}">
                   <i data-feather="airplay"></i>
                   <span> Landing Page </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="sidebar-landing-page">
+                <div class="collapse {{ $navLandingOpen ? 'show' : '' }}" id="sidebar-landing-page">
                   <ul class="nav-second-level">                   
                     
-                    <li>
-                      <a href="{{route('campaign.create')}}"><i data-feather="file-plus"></i> Create</a>
+                    <li class="{{ request()->routeIs('campaign.create') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('campaign.create')}}" class="{{ request()->routeIs('campaign.create') ? 'active' : '' }}"><i data-feather="file-plus"></i> Create</a>
                     </li>
-                    <li>
-                      <a href="{{route('campaign.index')}}"><i data-feather="file-plus"></i> Campaign</a>
+                    <li class="{{ request()->routeIs('campaign.index', 'campaign.edit', 'campaign.show') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('campaign.index')}}" class="{{ request()->routeIs('campaign.index', 'campaign.edit', 'campaign.show') ? 'active' : '' }}"><i data-feather="file-plus"></i> Campaign</a>
                     </li>
                   </ul>
                 </div>
               </li>
               <!-- nav items end -->
               
-              <li>
-                <a href="#sidebar-users" data-bs-toggle="collapse">
+              <li class="{{ $navUsersOpen ? 'menuitem-active' : '' }}">
+                <a href="#sidebar-users" data-bs-toggle="collapse" aria-expanded="{{ $navUsersOpen ? 'true' : 'false' }}" class="{{ $navUsersOpen ? '' : 'collapsed' }}">
                   <i data-feather="user"></i>
                   <span> Users </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="sidebar-users">
+                <div class="collapse {{ $navUsersOpen ? 'show' : '' }}" id="sidebar-users">
                   <ul class="nav-second-level">
-                    <li>
-                      <a href="{{route('users.index')}}"><i data-feather="file-plus"></i> User</a>
+                    <li class="{{ request()->routeIs('users.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('users.index')}}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> User</a>
                     </li>
-                    <li>
-                      <a href="{{route('roles.index')}}"><i data-feather="file-plus"></i> Roles</a>
+                    <li class="{{ request()->routeIs('roles.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('roles.index')}}" class="{{ request()->routeIs('roles.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Roles</a>
                     </li>
-                    <li>
-                      <a href="{{route('permissions.index')}}"><i data-feather="file-plus"></i> Permissions</a>
+                    <li class="{{ request()->routeIs('permissions.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('permissions.index')}}" class="{{ request()->routeIs('permissions.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Permissions</a>
                     </li>
-                    <li>
-                      <a href="{{route('customers.index')}}"><i data-feather="file-plus"></i> Customers</a>
+                    <li class="{{ (request()->routeIs('customers.*') && !request()->routeIs('customers.ip_block')) ? 'menuitem-active' : '' }}">
+                      <a href="{{route('customers.index')}}" class="{{ (request()->routeIs('customers.*') && !request()->routeIs('customers.ip_block')) ? 'active' : '' }}"><i data-feather="file-plus"></i> Customers</a>
                     </li>
                   </ul>
                 </div>
               </li>
               <!-- nav items -->
-              <li>
-                <a href="#siebar-sitesetting" data-bs-toggle="collapse">
+              <li class="{{ $navSettingsOpen ? 'menuitem-active' : '' }}">
+                <a href="#siebar-sitesetting" data-bs-toggle="collapse" aria-expanded="{{ $navSettingsOpen ? 'true' : 'false' }}" class="{{ $navSettingsOpen ? '' : 'collapsed' }}">
                   <i data-feather="settings"></i>
                   <span> Site Setting </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="siebar-sitesetting">
+                <div class="collapse {{ $navSettingsOpen ? 'show' : '' }}" id="siebar-sitesetting">
                   <ul class="nav-second-level">
-                    <li>
-                      <a href="{{route('settings.index')}}"><i data-feather="file-plus"></i> General Setting</a>
+                    <li class="{{ request()->routeIs('settings.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('settings.index')}}" class="{{ request()->routeIs('settings.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> General Setting</a>
                     </li>
-                    <li>
-                      <a href="{{route('languages.index')}}"><i data-feather="globe"></i> Languages</a>
+                    <li class="{{ request()->routeIs('languages.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('languages.index')}}" class="{{ request()->routeIs('languages.*') ? 'active' : '' }}"><i data-feather="globe"></i> Languages</a>
                     </li>
-                    <li>
-                      <a href="{{route('currencies.index')}}"><i data-feather="dollar-sign"></i> Currencies</a>
+                    <li class="{{ request()->routeIs('currencies.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('currencies.index')}}" class="{{ request()->routeIs('currencies.*') ? 'active' : '' }}"><i data-feather="dollar-sign"></i> Currencies</a>
                     </li>
                     <li>
                       <a href="{{route('pixels.index')}}"><i data-feather="file-plus"></i> Pixels Setting</a>
                     </li>
-                    <li>
-                      <a href="{{route('socialmedias.index')}}"><i data-feather="file-plus"></i> Social Media</a>
+                    <li class="{{ request()->routeIs('socialmedias.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('socialmedias.index')}}" class="{{ request()->routeIs('socialmedias.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Social Media</a>
                     </li>
-                    <li>
-                      <a href="{{route('contact.index')}}"><i data-feather="file-plus"></i> Contact</a>
+                    <li class="{{ request()->routeIs('contact.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('contact.index')}}" class="{{ request()->routeIs('contact.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Contact</a>
                     </li>
-                    <li>
-                      <a href="{{route('pages.index')}}"><i data-feather="file-plus"></i> Create Page</a>
+                    <li class="{{ request()->routeIs('pages.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('pages.index')}}" class="{{ request()->routeIs('pages.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Create Page</a>
                     </li>
-                    <li>
-                      <a href="{{route('shippingcharges.index')}}"><i data-feather="file-plus"></i> Shipping Charge</a>
+                    <li class="{{ request()->routeIs('shippingcharges.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('shippingcharges.index')}}" class="{{ request()->routeIs('shippingcharges.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Shipping Charge</a>
                     </li>
-                    <li>
-                      <a href="{{route('orderstatus.index')}}"><i data-feather="file-plus"></i> Order Status</a>
+                    <li class="{{ request()->routeIs('orderstatus.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('orderstatus.index')}}" class="{{ request()->routeIs('orderstatus.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Order Status</a>
                     </li>
-                    <li>
-                      <a href="{{route('announcement.index')}}"><i data-feather="file-plus"></i> Announcement</a>
+                    <li class="{{ request()->routeIs('announcement.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('announcement.index')}}" class="{{ request()->routeIs('announcement.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Announcement</a>
                     </li>
                   </ul>
                 </div>
               </li>
               <!-- nav items end -->
-              <li>
-                <a href="#sidebar-api-integration" data-bs-toggle="collapse">
+              <li class="{{ $navApiOpen ? 'menuitem-active' : '' }}">
+                <a href="#sidebar-api-integration" data-bs-toggle="collapse" aria-expanded="{{ $navApiOpen ? 'true' : 'false' }}" class="{{ $navApiOpen ? '' : 'collapsed' }}">
                   <i data-feather="save"></i>
                   <span> API Integration </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="sidebar-api-integration">
+                <div class="collapse {{ $navApiOpen ? 'show' : '' }}" id="sidebar-api-integration">
                   <ul class="nav-second-level">                   
-                    <li>
-                      <a href="{{route('paymentgeteway.manage')}}"><i data-feather="file-plus"></i> Payment Gateway</a>
+                    <li class="{{ request()->routeIs('paymentgeteway.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('paymentgeteway.manage')}}" class="{{ request()->routeIs('paymentgeteway.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Payment Gateway</a>
                     </li>
-                    <li>
-                      <a href="{{route('smsgeteway.manage')}}"><i data-feather="file-plus"></i> SMS Gateway</a>
+                    <li class="{{ request()->routeIs('smsgeteway.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('smsgeteway.manage')}}" class="{{ request()->routeIs('smsgeteway.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> SMS Gateway</a>
                     </li>
-                    <li>
-                      <a href="{{route('courierapi.manage')}}"><i data-feather="file-plus"></i> Courier API</a>
+                    <li class="{{ request()->routeIs('courierapi.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('courierapi.manage')}}" class="{{ request()->routeIs('courierapi.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Courier API</a>
                     </li>
                   </ul>
                 </div>
               </li>
               <!-- nav items end -->
-              <li>
-                <a href="#sidebar-pixel-gtm" data-bs-toggle="collapse">
+              <li class="{{ $navPixelGtmOpen ? 'menuitem-active' : '' }}">
+                <a href="#sidebar-pixel-gtm" data-bs-toggle="collapse" aria-expanded="{{ $navPixelGtmOpen ? 'true' : 'false' }}" class="{{ $navPixelGtmOpen ? '' : 'collapsed' }}">
                   <i data-feather="save"></i>
                   <span> G. Pixel and GTM </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="sidebar-pixel-gtm">
+                <div class="collapse {{ $navPixelGtmOpen ? 'show' : '' }}" id="sidebar-pixel-gtm">
                   <ul class="nav-second-level">                   
-                    <li>
-                      <a href="{{route('tagmanagers.index')}}"><i data-feather="file-plus"></i> Tag Manager</a>
+                    <li class="{{ request()->routeIs('tagmanagers.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('tagmanagers.index')}}" class="{{ request()->routeIs('tagmanagers.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Tag Manager</a>
                     </li>
-                    <li>
-                      <a href="{{route('pixels.index')}}"><i data-feather="file-plus"></i> Pixel Manage</a>
+                    <li class="{{ request()->routeIs('pixels.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('pixels.index')}}" class="{{ request()->routeIs('pixels.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Pixel Manage</a>
                     </li>
                   </ul>
                 </div>
               </li>
               <!-- nav items end -->
-              <li>
-                <a href="#siebar-banner" data-bs-toggle="collapse">
+              <li class="{{ $navBannerOpen ? 'menuitem-active' : '' }}">
+                <a href="#siebar-banner" data-bs-toggle="collapse" aria-expanded="{{ $navBannerOpen ? 'true' : 'false' }}" class="{{ $navBannerOpen ? '' : 'collapsed' }}">
                   <i data-feather="image"></i>
                   <span> Banner & Ads </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="siebar-banner">
+                <div class="collapse {{ $navBannerOpen ? 'show' : '' }}" id="siebar-banner">
                   <ul class="nav-second-level">
-                    <li>
-                      <a href="{{route('banner_category.index')}}"><i data-feather="file-plus"></i> Banner Category</a>
+                    <li class="{{ request()->routeIs('banner_category.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('banner_category.index')}}" class="{{ request()->routeIs('banner_category.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Banner Category</a>
                     </li>
-                    <li>
-                      <a href="{{route('banners.index')}}"><i data-feather="file-plus"></i> Banner & Ads</a>
+                    <li class="{{ request()->routeIs('banners.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('banners.index')}}" class="{{ request()->routeIs('banners.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Banner & Ads</a>
                     </li>
                   </ul>
                 </div>
               </li>
               <!-- nav items end -->
-              <li>
-                <a href="#sitebar-report" data-bs-toggle="collapse">
+              <li class="{{ $navReportsOpen ? 'menuitem-active' : '' }}">
+                <a href="#sitebar-report" data-bs-toggle="collapse" aria-expanded="{{ $navReportsOpen ? 'true' : 'false' }}" class="{{ $navReportsOpen ? '' : 'collapsed' }}">
                   <i data-feather="pie-chart"></i>
                   <span> Reports </span>
                   <span class="menu-arrow"></span>
                 </a>
-                <div class="collapse" id="sitebar-report">
+                <div class="collapse {{ $navReportsOpen ? 'show' : '' }}" id="sitebar-report">
                   <ul class="nav-second-level">
-                    <li>
-                      <a href="{{route('admin.stock_report')}}"><i data-feather="file-plus"></i> Stock Report</a>
+                    <li class="{{ request()->routeIs('admin.stock_report') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('admin.stock_report')}}" class="{{ request()->routeIs('admin.stock_report') ? 'active' : '' }}"><i data-feather="file-plus"></i> Stock Report</a>
                     </li>
-                    <li>
-                      <a href="{{route('customers.ip_block')}}"><i data-feather="file-plus"></i> IP Block</a>
+                    <li class="{{ request()->routeIs('customers.ip_block') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('customers.ip_block')}}" class="{{ request()->routeIs('customers.ip_block') ? 'active' : '' }}"><i data-feather="file-plus"></i> IP Block</a>
                     </li>
-                    <li>
-                      <a href="{{route('admin.order_report')}}"><i data-feather="file-plus"></i> Order Reports</a>
+                    <li class="{{ request()->routeIs('admin.order_report') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('admin.order_report')}}" class="{{ request()->routeIs('admin.order_report') ? 'active' : '' }}"><i data-feather="file-plus"></i> Order Reports</a>
                     </li>
                   </ul>
                 </div>
@@ -744,8 +749,7 @@
       });
 
       var adminLoaderTimer = null;
-      function showAdminLoader(labelText) {
-        $('#adminLoaderLabel').text(labelText || 'Processing...');
+      function showAdminLoader() {
         $('#admin-loader').addClass('is-visible');
         $('#admin-top-progress').addClass('active').css('width', '78%');
         clearTimeout(adminLoaderTimer);
@@ -886,7 +890,7 @@
     @yield('script')
     <script>
       (function () {
-        var EMPTY_HTML = '<div class="sc-empty-state"><span class="sc-empty-emoji" aria-hidden="true">😔</span><h5 class="sc-empty-title">Data Not Found</h5><p class="sc-empty-desc">No records found right now.</p></div>';
+        var EMPTY_HTML = '<div class="sc-empty-state"><span class="sc-empty-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" width="52" height="52" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.5" r="1.25" fill="currentColor"/><circle cx="14.8" cy="9.5" r="1.25" fill="currentColor"/><path d="M8.5 15.8c.9-1.6 2.1-2.3 3.5-2.3s2.6.7 3.5 2.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span><h5 class="sc-empty-title">Data Not Found</h5><p class="sc-empty-desc">No records found right now.</p></div>';
         $(function () {
           if ($.fn && $.fn.dataTable) {
             $.extend(true, $.fn.dataTable.defaults, {
@@ -932,6 +936,35 @@
           }
           decorateButtons();
           $(document).on('draw.dt', decorateButtons);
+
+          function decorateSearchInputs() {
+            var rawTitle = $.trim($('.page-title').first().text() || '');
+            var cleanEntity = rawTitle
+              .replace(/\(\d+\)/g, '')
+              .replace(/\b(manage|list|all|report|reports|setting|settings)\b/gi, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase();
+            var fallbackPlaceholder = cleanEntity ? ('Search ' + cleanEntity + '...') : 'Search records...';
+
+            $('.dataTables_filter input, .adm-search-form input, input[type="search"]').each(function () {
+              var $inp = $(this);
+              if (!$.trim($inp.attr('placeholder') || '')) {
+                $inp.attr('placeholder', fallbackPlaceholder);
+              }
+            });
+          }
+          decorateSearchInputs();
+          $(document).on('init.dt draw.dt', decorateSearchInputs);
+
+          // Ensure server-matched active submenu remains expanded if app.min.js toggles only exact URLs
+          var $activeChild = $('#side-menu .nav-second-level li.menuitem-active').first();
+          if ($activeChild.length) {
+            var $collapse = $activeChild.closest('.collapse');
+            $collapse.addClass('show');
+            $collapse.prev('a').removeClass('collapsed').attr('aria-expanded', 'true');
+            $collapse.closest('li').addClass('menuitem-active');
+          }
         });
       })();
     </script>

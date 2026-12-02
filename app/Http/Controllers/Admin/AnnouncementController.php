@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
+use App\Models\GeneralSetting;
+use App\Providers\AppServiceProvider;
 use Illuminate\Http\Request;
 use Toastr;
 
@@ -37,13 +39,17 @@ class AnnouncementController extends Controller
             'text_color' => 'nullable|string|max:30',
         ]);
 
+        $newStatus = $request->status ? 1 : 0;
         $update_data = Announcement::findOrFail($request->id);
         $update_data->update([
             'text' => $request->text,
             'bg_color' => $request->bg_color ?: '#fe5200',
             'text_color' => $request->text_color ?: '#ffffff',
-            'status' => $request->status ? 1 : 0,
+            'status' => $newStatus,
         ]);
+
+        GeneralSetting::query()->update(['show_announcement_bar' => $newStatus]);
+        AppServiceProvider::clearSiteCache();
 
         Toastr::success('Success', 'Announcement updated successfully');
         return redirect()->back();

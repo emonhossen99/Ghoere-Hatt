@@ -14,8 +14,8 @@
             <th style="width: 20%;">{{ gh_t('Price') }}</th>
         </tr>
     </thead>
-    <tbody>
-        @foreach(Cart::instance('shopping')->content() as $value)
+    <tbody data-no-auto-empty="1">
+        @forelse(Cart::instance('shopping')->content() as $value)
         <tr>
             <td>
                 <a href="javascript:void(0);" class="cart_remove" data-id="{{ $value->rowId }}" title="{{ gh_t('Remove') }}"><i class="fas fa-trash text-danger"></i></a>
@@ -43,7 +43,18 @@
             </td>
             <td><strong>{{ gh_price($value->price) }}</strong></td>
         </tr>
-        @endforeach
+        @empty
+        <tr class="sc-empty-row">
+            <td colspan="4" class="py-4 text-center">
+                <div class="sc-empty-state">
+                    <span class="sc-empty-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" width="48" height="48" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.5" r="1.25" fill="currentColor"/><circle cx="14.8" cy="9.5" r="1.25" fill="currentColor"/><path d="M8.5 15.8c.9-1.6 2.1-2.3 3.5-2.3s2.6.7 3.5 2.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+                    <h5 class="sc-empty-title mb-1">{{ gh_t('Data Not Found') }}</h5>
+                    <p class="sc-empty-desc mb-2">{{ gh_t('Your cart is currently empty.') }}</p>
+                    <a href="{{ route('home') }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-bag-shopping me-1"></i> {{ gh_t('Continue Shopping') }}</a>
+                </div>
+            </td>
+        </tr>
+        @endforelse
     </tbody>
     <tfoot>
         <tr>

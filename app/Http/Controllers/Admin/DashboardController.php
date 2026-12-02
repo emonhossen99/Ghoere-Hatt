@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\GeneralSetting;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\Product;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Auth;
 use Carbon\Carbon;
 use DB;
@@ -86,6 +88,8 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
+        $headerSetting = GeneralSetting::where('status', 1)->first() ?? GeneralSetting::first();
+
         return view('backEnd.admin.dashboard', compact(
             'total_order',
             'today_order',
@@ -105,8 +109,51 @@ class DashboardController extends Controller
             'monthly_sale',
             'chartPeriodLabel',
             'status_breakdown',
-            'top_categories'
+            'top_categories',
+            'headerSetting'
         ));
+    }
+
+    /**
+     * Toggle storefront top header bar visibility directly from the admin dashboard.
+     */
+    public function toggleHeaderBar(Request $request)
+    {
+        $user = Auth::user();
+        abort_unless($user && ($user->can('setting-edit') || $user->hasRole('Admin')), 403);
+
+        $validated = $request->validate([
+            'key' => 'required|in:show_announcement_bar,show_top_utility_bar,show_language_switcher,show_currency_switcher',
+            'value' => 'required|boolean',
+        ]);
+
+        $setting = GeneralSetting::where('status', 1)->first() ?? GeneralSetting::first();
+        if (!$setting) {
+            return response()->json(['status' => 'error', 'message' => 'General setting record not found.'], 404);
+        }
+
+        $boolVal = (bool) $validated['value'];
+        $key = $validated['key'];
+
+        $setting->update([$key => $boolVal ? 1 : 0]);
+        if ($key === 'show_announcement_bar') {
+            GeneralSetting::syncAnnouncementVisibility($boolVal);
+        }
+        AppServiceProvider::clearSiteCache();
+
+        $labels = [
+            'show_announcement_bar' => 'Announcement Bar',
+            'show_top_utility_bar' => 'Top Utility Bar',
+            'show_language_switcher' => 'Language Switcher',
+            'show_currency_switcher' => 'Currency Switcher',
+        ];
+
+        return response()->json([
+            'status' => 'success',
+            'key' => $key,
+            'value' => $boolVal ? 1 : 0,
+            'message' => ($labels[$key] ?? 'Header Bar') . ' is now ' . ($boolVal ? 'visible' : 'hidden') . '.',
+        ]);
     }
 
     public function changepassword()

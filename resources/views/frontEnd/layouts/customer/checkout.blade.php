@@ -177,6 +177,7 @@
 <script>
     $("#area").on("change", function() {
         var id = $(this).val();
+        if (typeof showLoader === "function") showLoader();
         $.ajax({
             type: "GET",
             data: { id: id },
@@ -185,6 +186,9 @@
             success: function(response) {
                 $(".cartlist").html(response);
             },
+            complete: function() {
+                if (typeof hideLoader === "function") hideLoader();
+            }
         });
     });
 </script>

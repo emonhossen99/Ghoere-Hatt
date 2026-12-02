@@ -24,14 +24,7 @@
             @endfor
         </div>
         <div class="sc-scroll-loader-pill">
-            <div class="sc-scroll-spinner" aria-hidden="true">
-                <span class="sc-ring"></span>
-                <span class="sc-core"></span>
-            </div>
-            <div class="sc-scroll-loader-text">
-                <strong>{{ gh_t('Loading more products') }}<span class="sc-dot-wave"><i></i><i></i><i></i></span></strong>
-                <span id="sc-scroll-progress-text">{{ $loadedCount }} / {{ $totalCount }}</span>
-            </div>
+            @include('partials.dual_loader_svg', ['size' => 46, 'outerColor' => 'var(--brand-primary, #fe5200)', 'innerColor' => '#0f172a'])
         </div>
     </div>
 
@@ -76,7 +69,6 @@
         var errBox = document.getElementById("sc-scroll-error");
         var retryBtn = document.getElementById("sc-scroll-retry");
         var sentinel = document.getElementById("sc-scroll-sentinel");
-        var progressText = document.getElementById("sc-scroll-progress-text");
 
         var nextUrl = wrap.getAttribute("data-next-url") || "";
         var total = parseInt(wrap.getAttribute("data-total") || "0", 10);
@@ -97,9 +89,6 @@
             var el = document.querySelector(".showing-data span");
             if (el && totalItems > 0) {
                 el.textContent = "1-" + lastItem + " / " + totalItems;
-            }
-            if (progressText) {
-                progressText.textContent = lastItem + " / " + totalItems;
             }
             if (endText) {
                 endText.textContent = showAllLabel + " (" + totalItems + ")";

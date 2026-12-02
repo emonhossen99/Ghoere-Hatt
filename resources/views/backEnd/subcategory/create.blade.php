@@ -1,5 +1,5 @@
 @extends('backEnd.layouts.master')
-@section('title','Subategory Create')
+@section('title','Subcategory Create')
 @section('css')
 <link href="{{asset('public/backEnd')}}/assets/libs/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
 <link href="{{asset('public/backEnd')}}/assets/css/switchery.min.css" rel="stylesheet" type="text/css" />
@@ -14,7 +14,7 @@
                 <div class="page-title-right">
                     <a href="{{route('subcategories.index')}}" class="btn btn-primary rounded-pill"><i class="fe-list me-1"></i> Manage</a>
                 </div>
-                <h4 class="page-title">Subategory Create</h4>
+                <h4 class="page-title">Subcategory Create</h4>
             </div>
         </div>
     </div>       
