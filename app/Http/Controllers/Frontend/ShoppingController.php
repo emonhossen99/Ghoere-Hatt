@@ -3,13 +3,25 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use App\Models\Product;
 use Cart;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
 use Toastr;
 
 class ShoppingController extends Controller
 {
+    private function shoppingSubtotal(): float
+    {
+        $raw = (string) Cart::instance('shopping')->subtotal();
+        return max(0.0, (float) str_replace(',', '', $raw));
+    }
+
+    private function recalcCartCoupon(): float
+    {
+        return Coupon::recalculateSessionDiscount($this->shoppingSubtotal());
+    }
     private function buildProductTrackPayload($product, int $qty, ?string $size = null, ?string $color = null): array
     {
         $price = (float) ($product->new_price ?? $product->price ?? 0);
@@ -61,6 +73,7 @@ class ShoppingController extends Controller
             ],
         ]);
 
+        $this->recalcCartCoupon();
         $payload = $this->buildProductTrackPayload($productInfo, $quantity);
         return $this->withTrackHeader(response()->json($cartinfo), 'add_to_cart', $payload);
     }
@@ -102,6 +115,7 @@ class ShoppingController extends Controller
             ],
         ]);
 
+        $this->recalcCartCoupon();
         $payload = $this->buildProductTrackPayload($product, $qty, $request->product_size, $request->product_color);
 
         if ($request->ajax()) {
@@ -141,6 +155,7 @@ class ShoppingController extends Controller
         }
 
         Cart::instance('shopping')->update($request->id, 0);
+        $this->recalcCartCoupon();
         $data = Cart::instance('shopping')->content();
         $response = response()->view('frontEnd.layouts.ajax.cart', compact('data'));
 
@@ -154,6 +169,7 @@ class ShoppingController extends Controller
         if ($item) {
             $qty = min(100, (int) $item->qty + 1);
             Cart::instance('shopping')->update($request->id, $qty);
+            $this->recalcCartCoupon();
             $trackPayload = [
                 'currency' => 'BDT',
                 'value' => (float) $item->price,
@@ -181,6 +197,7 @@ class ShoppingController extends Controller
         if ($item && (int) $item->qty > 1) {
             $qty = max(1, (int) $item->qty - 1);
             Cart::instance('shopping')->update($request->id, $qty);
+            $this->recalcCartCoupon();
             $trackPayload = [
                 'currency' => 'BDT',
                 'value' => (float) $item->price,
@@ -211,5 +228,66 @@ class ShoppingController extends Controller
     {
         $data = Cart::instance('shopping')->count();
         return view('frontEnd.layouts.ajax.mobilecart_qty', compact('data'));
+    }
+
+    public function couponApply(Request $request)
+    {
+        $request->validate([
+            'code' => 'required|string|max:50',
+        ]);
+
+        $code = strtoupper(trim((string) $request->code));
+        $coupon = Coupon::where('code', $code)->first();
+
+        if (!$coupon) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Invalid coupon code.'], 422);
+            }
+            Toastr::error('Invalid coupon code.', 'Failed!');
+            return redirect()->back();
+        }
+
+        $subtotal = $this->shoppingSubtotal();
+        $result = $coupon->validateForSubtotal($subtotal);
+
+        if (!$result['valid']) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['status' => 'error', 'message' => $result['message']], 422);
+            }
+            Toastr::error($result['message'], 'Failed!');
+            return redirect()->back();
+        }
+
+        Session::put('coupon', $coupon->code);
+        Session::put('discount', $result['discount']);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => $result['message'],
+                'code' => $coupon->code,
+                'discount' => $result['discount'],
+                'cart_html' => view('frontEnd.layouts.ajax.cart')->render(),
+            ]);
+        }
+
+        Toastr::success($result['message'], 'Success!');
+        return redirect()->back();
+    }
+
+    public function couponRemove(Request $request)
+    {
+        Session::forget(['coupon', 'discount']);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Coupon removed.',
+                'cart_html' => view('frontEnd.layouts.ajax.cart')->render(),
+            ]);
+        }
+
+        Toastr::info('Coupon removed.', 'Info');
+        return redirect()->back();
     }
 }

@@ -204,21 +204,9 @@
 
           <ul class="list-unstyled topnav-menu topnav-menu-left m-0">
             <li>
-              <button class="button-menu-mobile waves-effect waves-light">
+              <button class="button-menu-mobile waves-effect waves-light" aria-label="Toggle Menu">
                 <i class="fe-menu"></i>
               </button>
-            </li>
-
-            <li>
-              <!-- Mobile menu toggle (Horizontal Layout)-->
-              <a class="navbar-toggle nav-link" data-bs-toggle="collapse" data-bs-target="#topnav-menu-content">
-                <div class="lines">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-              </a>
-              <!-- End mobile menu toggle-->
             </li>
 
             <li class="dropdown d-none d-xl-block">
@@ -279,7 +267,7 @@
           <div id="sidebar-menu">
             @php
               $navOrdersOpen = request()->routeIs('admin.orders', 'admin.order.*');
-              $navProductsOpen = request()->routeIs('products.*', 'categories.*', 'subcategories.*', 'childcategories.*', 'brands.*', 'colors.*', 'sizes.*');
+              $navProductsOpen = request()->routeIs('products.*', 'categories.*', 'subcategories.*', 'childcategories.*', 'brands.*', 'colors.*', 'sizes.*', 'coupons.*');
               $navReviewsOpen = request()->routeIs('reviews.*');
               $navLandingOpen = request()->routeIs('campaign.*');
               $navUsersOpen = request()->routeIs('users.*', 'roles.*', 'permissions.*', 'customers.*') && !request()->routeIs('customers.ip_block');
@@ -356,6 +344,10 @@
                     
                     <li class="{{ request()->routeIs('products.price_edit') ? 'menuitem-active' : '' }}">
                       <a href="{{route('products.price_edit')}}" class="{{ request()->routeIs('products.price_edit') ? 'active' : '' }}"><i data-feather="file-plus"></i> Price Edit</a>
+                    </li>
+
+                    <li class="{{ request()->routeIs('coupons.*') ? 'menuitem-active' : '' }}">
+                      <a href="{{route('coupons.index')}}" class="{{ request()->routeIs('coupons.*') ? 'active' : '' }}"><i data-feather="file-plus"></i> Coupons</a>
                     </li>
                     
                   </ul>
@@ -965,6 +957,13 @@
             $collapse.prev('a').removeClass('collapsed').attr('aria-expanded', 'true');
             $collapse.closest('li').addClass('menuitem-active');
           }
+
+          // Close mobile sidebar drawer cleanly when tapping main content area
+          $(document).on('click', '.content-page', function () {
+            if (window.innerWidth < 992 && $('body').hasClass('sidebar-enable')) {
+              $('body').removeClass('sidebar-enable');
+            }
+          });
         });
       })();
     </script>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\District;
 use App\Models\GeneralSetting;
@@ -431,7 +432,6 @@ class CustomerController extends Controller
         // Recalculate prices and shipping server-side from database records
         $shipping_area = ShippingCharge::where('status', 1)->findOrFail($request->area);
         $shippingfee = (float) $shipping_area->amount;
-        $discount = max(0, (float) Session::get('discount', 0));
 
         $productIds = $cartContent->pluck('id')->unique()->all();
         $dbProducts = Product::whereIn('id', $productIds)->where('status', 1)->get()->keyBy('id');
@@ -447,6 +447,7 @@ class CustomerController extends Controller
             $subtotal += ((float) $dbProduct->new_price) * $qty;
         }
 
+        $discount = max(0, Coupon::recalculateSessionDiscount((float) $subtotal));
         $grandTotal = max(0, ($subtotal + $shippingfee) - $discount);
 
         $order = DB::transaction(function () use ($request, $cartContent, $dbProducts, $shipping_area, $shippingfee, $discount, $grandTotal) {
@@ -526,6 +527,7 @@ class CustomerController extends Controller
         Session::put('allowed_order_ids', array_unique($allowed));
 
         Cart::instance('shopping')->destroy();
+        Coupon::consumeSessionCoupon();
         Toastr::success('Thanks, Your order place successfully', 'Success!');
 
         $site_setting = GeneralSetting::where('status', 1)->first();

@@ -38,6 +38,7 @@ use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\CouponController;
 
 Auth::routes(['register' => false, 'reset' => false, 'confirm' => false]);
 
@@ -78,6 +79,8 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
     Route::get('mobilecart/count', [ShoppingController::class, 'mobilecart_qty'])->name('mobile.cart.count');
     Route::post('cart/decrement', [ShoppingController::class, 'cart_decrement'])->name('cart.decrement');
     Route::post('cart/increment', [ShoppingController::class, 'cart_increment'])->name('cart.increment');
+    Route::post('cart/coupon-apply', [ShoppingController::class, 'couponApply'])->name('cart.coupon.apply');
+    Route::post('cart/coupon-remove', [ShoppingController::class, 'couponRemove'])->name('cart.coupon.remove');
 });
 
 Route::group(['prefix' => 'customer', 'namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refer']], function () {
@@ -227,6 +230,16 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'ipcheck'
     // announcement
     Route::get('announcement', [AnnouncementController::class, 'index'])->name('announcement.index');
     Route::post('announcement/update', [AnnouncementController::class, 'update'])->name('announcement.update');
+
+    // coupons
+    Route::get('coupons/manage', [CouponController::class, 'index'])->name('coupons.index');
+    Route::get('coupons/create', [CouponController::class, 'create'])->name('coupons.create');
+    Route::post('coupons/save', [CouponController::class, 'store'])->name('coupons.store');
+    Route::get('coupons/{id}/edit', [CouponController::class, 'edit'])->name('coupons.edit');
+    Route::post('coupons/update', [CouponController::class, 'update'])->name('coupons.update');
+    Route::post('coupons/inactive', [CouponController::class, 'inactive'])->name('coupons.inactive');
+    Route::post('coupons/active', [CouponController::class, 'active'])->name('coupons.active');
+    Route::post('coupons/destroy', [CouponController::class, 'destroy'])->name('coupons.destroy');
 
     // languages & translations
     Route::get('languages/manage', [LanguageController::class, 'index'])->name('languages.index');

@@ -1,16 +1,16 @@
 @php
     $subtotal = Cart::instance('shopping')->subtotal();
-    $subtotal = str_replace(',', '', $subtotal);
-    $subtotal = str_replace('.00', '', $subtotal);
-    $shipping = Session::get('shipping') ? Session::get('shipping') : 0;
-    $discount = Session::get('discount') ? Session::get('discount') : 0;
+    $subtotal = (float) str_replace([',', '.00'], '', (string) $subtotal);
+    $shipping = (float) (Session::get('shipping') ? Session::get('shipping') : 0);
+    $discount = (float) \App\Models\Coupon::recalculateSessionDiscount($subtotal);
 @endphp
+<div class="table-responsive">
 <table class="cart_table table table-bordered table-striped text-center mb-0">
     <thead>
         <tr>
-            <th style="width: 15%;">{{ gh_t('Delete') }}</th>
-            <th style="width: 45%;">{{ gh_t('Product') }}</th>
-            <th style="width: 20%;">{{ gh_t('Quantity') }}</th>
+            <th style="width: 10%;">{{ gh_t('Delete') }}</th>
+            <th style="width: 48%;">{{ gh_t('Product') }}</th>
+            <th style="width: 22%;">{{ gh_t('Quantity') }}</th>
             <th style="width: 20%;">{{ gh_t('Price') }}</th>
         </tr>
     </thead>
@@ -20,16 +20,16 @@
             <td>
                 <a href="javascript:void(0);" class="cart_remove" data-id="{{ $value->rowId }}" title="{{ gh_t('Remove') }}"><i class="fas fa-trash text-danger"></i></a>
             </td>
-            <td class="text-start">
-                <a href="{{ route('product', $value->options->slug) }}" class="d-inline-flex align-items-center gap-2 text-dark fw-semibold text-decoration-none">
-                    <img src="{{ \App\Helpers\MediaHelper::url($value->options->image ?? '') }}" alt="{{ $value->name }}" style="height:34px;width:34px;object-fit:cover;border-radius:4px;" />
-                    <span>{{ Str::limit($value->name, 26) }}</span>
+            <td class="text-start sc-cart-prod-cell">
+                <a href="{{ route('product', $value->options->slug) }}" class="sc-cart-prod-link text-dark fw-semibold text-decoration-none">
+                    <img src="{{ \App\Helpers\MediaHelper::url($value->options->image ?? '') }}" alt="{{ $value->name }}" />
+                    <span class="sc-cart-prod-name">{{ Str::limit($value->name, 42) }}</span>
                 </a>
-                @if($value->options->product_size)
-                <p class="mb-0 mt-1 small text-muted">{{ gh_t('Size') }}: {{ $value->options->product_size }}</p>
-                @endif
-                @if($value->options->product_color)
-                <p class="mb-0 small text-muted">{{ gh_t('Color') }}: {{ $value->options->product_color }}</p>
+                @if($value->options->product_size || $value->options->product_color)
+                <div class="sc-cart-prod-meta">
+                    @if($value->options->product_size)<small>{{ gh_t('Size') }}: {{ $value->options->product_size }}</small>@endif
+                    @if($value->options->product_color)<small>{{ gh_t('Color') }}: {{ $value->options->product_color }}</small>@endif
+                </div>
                 @endif
             </td>
             <td class="cart_qty">
@@ -65,9 +65,19 @@
             <th colspan="3" class="text-end px-4">{{ gh_t('Delivery Charge') }}</th>
             <td><span id="cart_shipping_cost"><strong>{{ gh_price($shipping) }}</strong></span></td>
         </tr>
+        @if($discount > 0)
+        <tr>
+            <th colspan="3" class="text-end px-4 text-success">{{ gh_t('Discount') }} @if(Session::get('coupon'))<small>({{ Session::get('coupon') }})</small>@endif</th>
+            <td><span id="cart_discount_cost" class="text-success"><strong>-{{ gh_price($discount) }}</strong></span></td>
+        </tr>
+        @endif
         <tr>
             <th colspan="3" class="text-end px-4">{{ gh_t('Grand Total') }}</th>
-            <td><span id="grand_total"><strong class="text-primary">{{ gh_price($subtotal + $shipping) }}</strong></span></td>
+            <td><span id="grand_total"><strong class="text-primary">{{ gh_price(max(0, ($subtotal + $shipping) - $discount)) }}</strong></span></td>
         </tr>
     </tfoot>
 </table>
+</div>
+@if(Cart::instance('shopping')->count() > 0)
+    @include('frontEnd.layouts.partials.coupon_box')
+@endif

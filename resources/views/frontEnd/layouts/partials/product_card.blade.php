@@ -45,24 +45,26 @@
         </div>
     </div>
 
-    @if($hasVariants)
-        <div class="pro_btn">
-            <div class="cart_btn order_button">
-                <a href="{{ route('product', $value->slug) }}" class="btn-order-link">
-                    <i class="fa-solid fa-bag-shopping"></i> {{ gh_t('Order Now') }}
-                </a>
-            </div>
-        </div>
-    @else
-        <div class="pro_btn">
-            <form action="{{ route('cart.store') }}" method="POST">
+    <div class="pro_btn sc-card-actions">
+        @if($hasVariants)
+            <button type="button" class="sc-card-btn sc-card-btn-cart quick_view" data-id="{{ $value->id }}">
+                <i class="fa-solid fa-cart-plus"></i><span>{{ gh_t('Add to Cart') }}</span>
+            </button>
+            <a href="{{ route('product', $value->slug) }}" class="sc-card-btn sc-card-btn-order">
+                <i class="fa-solid fa-bag-shopping"></i><span>{{ gh_t('Order Now') }}</span>
+            </a>
+        @else
+            <button type="button" class="sc-card-btn sc-card-btn-cart addcartbutton" data-id="{{ $value->id }}">
+                <i class="fa-solid fa-cart-plus"></i><span>{{ gh_t('Add to Cart') }}</span>
+            </button>
+            <form action="{{ route('cart.store') }}" method="POST" class="m-0">
                 @csrf
                 <input type="hidden" name="id" value="{{ $value->id }}" />
                 <input type="hidden" name="qty" value="1" />
-                <button type="submit">
-                    <i class="fa-solid fa-cart-plus"></i> {{ gh_t('Order Now') }}
+                <button type="submit" class="sc-card-btn sc-card-btn-order">
+                    <i class="fa-solid fa-bag-shopping"></i><span>{{ gh_t('Order Now') }}</span>
                 </button>
             </form>
-        </div>
-    @endif
+        @endif
+    </div>
 </article>

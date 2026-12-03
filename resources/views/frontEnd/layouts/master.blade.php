@@ -842,7 +842,12 @@
                     url: "{{ route('cart.remove') }}",
                     success: function (data) {
                         if (data) {
-                            $(".cartlist").html(data);
+                            if ($(".cartlist").length) {
+                                $(".cartlist").html(data);
+                            } else if ($("#cartlist").length) {
+                                window.location.reload();
+                                return;
+                            }
                             cart_count();
                             mobile_cart();
                             cart_summary();
@@ -862,7 +867,12 @@
                     url: "{{ route('cart.increment') }}",
                     success: function (data) {
                         if (data) {
-                            $(".cartlist").html(data);
+                            if ($(".cartlist").length) {
+                                $(".cartlist").html(data);
+                            } else if ($("#cartlist").length) {
+                                window.location.reload();
+                                return;
+                            }
                             cart_count();
                             mobile_cart();
                         }
@@ -881,7 +891,12 @@
                     url: "{{ route('cart.decrement') }}",
                     success: function (data) {
                         if (data) {
-                            $(".cartlist").html(data);
+                            if ($(".cartlist").length) {
+                                $(".cartlist").html(data);
+                            } else if ($("#cartlist").length) {
+                                window.location.reload();
+                                return;
+                            }
                             cart_count();
                             mobile_cart();
                         }
@@ -910,6 +925,34 @@
                     }
                 });
             }
+
+            $(document).on("submit", ".js-coupon-apply-form, .js-coupon-remove-form", function (e) {
+                if (!$(".cartlist").length) {
+                    return;
+                }
+                e.preventDefault();
+                var $form = $(this);
+                showLoader();
+                $.ajax({
+                    type: "POST",
+                    url: $form.attr("action"),
+                    data: $form.serialize(),
+                    dataType: "json",
+                    success: function (res) {
+                        if (res && res.cart_html) {
+                            $(".cartlist").html(res.cart_html);
+                        }
+                        if (res && res.message) {
+                            toastr.success(res.message);
+                        }
+                    },
+                    error: function (xhr) {
+                        var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : "Unable to update coupon.";
+                        toastr.error(msg);
+                    },
+                    complete: function () { hideLoader(); }
+                });
+            });
 
             function cart_summary() {
                 $.ajax({

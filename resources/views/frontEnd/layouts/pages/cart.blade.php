@@ -18,21 +18,27 @@
 </section>
 <!-- breadcrumb end -->
 <section class="sc-cart-page">
- @php $subtotal = Cart::instance('shopping')->subtotal(); $subtotal=str_replace(',','',$subtotal); $subtotal=str_replace('.00', '',$subtotal); view()->share('subtotal',$subtotal); $shipping =
- Session::get('shipping')?Session::get('shipping'):0; $discount = Session::get('discount')?Session::get('discount'):0; $currCode = gh_currency_code(); @endphp
+ @php
+     $subtotal = Cart::instance('shopping')->subtotal();
+     $subtotal = (float) str_replace([',', '.00'], '', (string) $subtotal);
+     view()->share('subtotal', $subtotal);
+     $shipping = (float) (Session::get('shipping') ? Session::get('shipping') : 0);
+     $discount = (float) \App\Models\Coupon::recalculateSessionDiscount($subtotal);
+     $currCode = gh_currency_code();
+ @endphp
  <div class="container">
-  <div class="row" id="cartlist">
-   <div class="col-sm-9">
+  <div class="row g-3" id="cartlist">
+   <div class="col-lg-8">
     <div class="sc-cart-card">
      <div class="cart-title">
       <h4>{{ gh_t('Shopping Cart') }}</h4>
      </div>
      <div class="sc-cart-body">
       <div class="table-responsive">
-       <table class="table">
+       <table class="table align-middle mb-0">
         <thead>
          <tr>
-          <th>{{ gh_t('Product') }}</th>
+          <th>{{ gh_t('Image') }}</th>
           <th>{{ gh_t('Product') }}</th>
           <th>{{ gh_t('Price') }}</th>
           <th>{{ gh_t('Qty') }}</th>
@@ -43,21 +49,23 @@
         <tbody>
          @foreach($data as $value)
          <tr>
-          <td><img height="30" src="{{asset($value->options->image)}}" alt="" /></td>
-          <td class="cart_name">{{$value->name}}</td>
+          <td><img height="36" width="36" style="object-fit:cover;border-radius:4px;" src="{{ \App\Helpers\MediaHelper::url($value->options->image ?? '') }}" alt="{{ $value->name }}" /></td>
+          <td class="cart_name">
+              <a href="{{ route('product', $value->options->slug) }}" class="text-dark fw-semibold text-decoration-none">{{ $value->name }}</a>
+          </td>
           <td>{{ gh_price($value->price) }}</td>
           <td>
            <div class="qty-cart sc-cart-qty">
             <div class="quantity">
-             <button class="minus cart_decrement" data-id="{{$value->rowId}}">-</button>
+             <button type="button" class="minus cart_decrement" data-id="{{$value->rowId}}">-</button>
              <input type="text" value="{{$value->qty}}" readonly placeholder="{{ gh_t('Qty') }}" />
-             <button class="plus cart_increment" data-id="{{$value->rowId}}">+</button>
+             <button type="button" class="plus cart_increment" data-id="{{$value->rowId}}">+</button>
             </div>
            </div>
           </td>
-          <td>{{ gh_price($value->price * $value->qty) }}</td>
+          <td><strong>{{ gh_price($value->price * $value->qty) }}</strong></td>
           <td>
-           <button class="remove-cart cart_remove" data-id="{{$value->rowId}}"><i data-feather="x"></i></button>
+           <button type="button" class="remove-cart cart_remove" data-id="{{$value->rowId}}"><i data-feather="x"></i></button>
           </td>
          </tr>
          @endforeach
@@ -66,40 +74,37 @@
       </div>
      </div>
     </div>
-    <div class="coupon-form">
-     <form action="">
-      <input type="text" placeholder="Apply coupon" />
-      <button>Apply</button>
-     </form>
-    </div>
    </div>
-   <div class="col-sm-3">
+   <div class="col-lg-4">
     <div class="cart-summary">
      <h5>{{ gh_t('Cart Summary') }}</h5>
-     <table class="table">
+     <table class="table mb-2">
       <tbody>
        <tr>
         <td>{{ gh_t('Items') }}</td>
-        <td>{{Cart::instance('shopping')->count()}} ({{ gh_t('Qty') }})</td>
+        <td class="text-end">{{Cart::instance('shopping')->count()}} ({{ gh_t('Qty') }})</td>
        </tr>
        <tr>
         <td>{{ gh_t('Subtotal') }}</td>
-        <td>{{ gh_price($subtotal) }}</td>
+        <td class="text-end">{{ gh_price($subtotal) }}</td>
        </tr>
        <tr>
         <td>{{ gh_t('Shipping') }}</td>
-        <td>{{ gh_price($shipping) }}</td>
+        <td class="text-end">{{ gh_price($shipping) }}</td>
        </tr>
        <tr>
         <td>{{ gh_t('Discount') }}</td>
-        <td>{{ gh_price($discount) }}</td>
+        <td class="text-end {{ $discount > 0 ? 'text-success fw-bold' : '' }}">{{ $discount > 0 ? '-' : '' }}{{ gh_price($discount) }}</td>
        </tr>
        <tr>
-        <td>{{ gh_t('Total') }}</td>
-        <td><strong>{{ gh_price(($subtotal + $shipping) - $discount) }}</strong></td>
+        <td><strong>{{ gh_t('Total') }}</strong></td>
+        <td class="text-end"><strong class="text-primary">{{ gh_price(max(0, ($subtotal + $shipping) - $discount)) }}</strong></td>
        </tr>
       </tbody>
      </table>
+
+     @include('frontEnd.layouts.partials.coupon_box')
+
      <a href="{{route('customer.checkout')}}" class="go_cart"><i class="fa-solid fa-bag-shopping me-1"></i> {{ gh_t('Proceed to Checkout') }}</a>
     </div>
    </div>

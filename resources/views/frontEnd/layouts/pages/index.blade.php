@@ -109,7 +109,7 @@
                     @endforeach
                 </div>
             </div>
-            <div class="col-sm-12">
+            <div class="col-sm-12 d-flex justify-content-center mt-2">
                 <a href="{{ route('hotdeals') }}" class="view_more_btn">{{ gh_t('View All Hot Deals') }} <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>

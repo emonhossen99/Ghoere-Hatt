@@ -1219,7 +1219,55 @@ section.slider-section { padding: 14px 0 6px !important; margin: 0 !important; }
 .pro_price del { color: var(--text-muted) !important; font-size: 12.5px !important; font-weight: 500 !important; }
 
 /* Unified Buttons (4px Border Radius) */
-.pro_btn { display: grid !important; grid-template-columns: 1fr !important; gap: 6px; margin-top: auto; }
+.pro_btn { display: grid !important; grid-template-columns: 1fr !important; gap: 5px !important; margin-top: auto; }
+
+.pro_btn .sc-card-btn,
+.pro_btn button.sc-card-btn,
+.pro_btn a.sc-card-btn {
+    border-radius: 4px !important;
+    font-weight: 600 !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.01em;
+    padding: 6px 10px !important;
+    min-height: 31px !important;
+    height: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: filter var(--transition-base), transform var(--transition-base), box-shadow var(--transition-base) !important;
+}
+
+.pro_btn .sc-card-btn-cart {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border: 1px solid #0f172a !important;
+}
+
+.pro_btn .sc-card-btn-cart:hover {
+    background: #1e293b !important;
+    border-color: #1e293b !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+}
+
+.pro_btn .sc-card-btn-order {
+    background: var(--btn-bg) !important;
+    color: var(--btn-text) !important;
+    border: 1px solid var(--btn-bg) !important;
+}
+
+.pro_btn .sc-card-btn-order:hover {
+    filter: brightness(0.92);
+    color: var(--btn-text) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px color-mix(in srgb, var(--btn-bg) 32%, transparent);
+}
 
 .pro_btn button,
 .pro_btn .cart_btn a,
@@ -2198,7 +2246,7 @@ footer .copyright p { color: #94a3b8 !important; text-align: center; font-size: 
     .pro_name a { font-size: 13px !important; line-height: 1.35; }
     .pro_price p { font-size: 14.5px !important; }
     .pro_price del { font-size: 11.5px !important; }
-    .pro_btn button, .pro_btn .cart_btn a { font-size: 12.5px !important; padding: 7px 10px !important; min-height: 34px; }
+    .pro_btn button, .pro_btn .cart_btn a, .pro_btn .sc-card-btn { font-size: 11.5px !important; padding: 5px 8px !important; min-height: 29px !important; }
     .sale-badge-pill { font-size: 10px; padding: 3px 7px; }
     .search-panel-section { padding: 12px 14px; }
     .popular-tag-pill { font-size: 12px; padding: 5px 10px; }
@@ -3745,6 +3793,56 @@ footer .copyright p { color: #94a3b8 !important; text-align: center; font-size: 
     box-shadow: 0 8px 20px rgba(254, 82, 0, 0.34);
 }
 
+/* Override legacy 20x20 .cartlist span rule so checkout product names stay full width & legible */
+.cartlist .cart_table {
+    width: 100%;
+    min-width: 480px;
+}
+
+.cartlist .cart_table th,
+.cartlist .cart_table td {
+    vertical-align: middle !important;
+}
+
+.cartlist .cart_table td span,
+.cartlist .cart_table .sc-cart-prod-name {
+    width: auto !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    display: inline !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+
+.cartlist .cart_table .sc-cart-prod-cell {
+    min-width: 185px;
+}
+
+.cartlist .cart_table .sc-cart-prod-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px;
+    text-align: left;
+}
+
+.cartlist .cart_table .sc-cart-prod-link img {
+    width: 40px !important;
+    height: 40px !important;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.cartlist .cart_table .sc-cart-prod-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+    padding-left: 50px;
+    color: var(--text-muted);
+}
+
 /* RTL Language Support (e.g., Arabic) */
 [dir="rtl"] .sc-switcher-menu {
     right: auto;
@@ -4684,4 +4782,107 @@ a.sc-contact-method:hover {
     .sc-info-nav ul { flex-wrap: nowrap; }
     .sc-contact-info-hero, .sc-policy-hero { padding: 18px 18px; }
     .sc-contact-info-list, .sc-contact-form-card, .sc-policy-body { padding: 18px !important; }
+}
+
+/* Cart Summary & Checkout Inline Coupon Box */
+.cart-summary {
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+}
+
+.cart-summary h5 {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.sc-summary-coupon {
+    margin: 12px 0 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-subtle);
+}
+
+.sc-coupon-input-group {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.sc-coupon-input-group .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    font-size: 13.5px;
+    padding: 0 12px !important;
+}
+
+.sc-coupon-input-group .form-control:focus {
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 0 0 3px rgba(254, 82, 0, 0.12) !important;
+}
+
+.sc-coupon-input-group .btn {
+    width: auto !important;
+    height: 40px;
+    min-height: 40px !important;
+    padding: 0 16px !important;
+    border-radius: 6px !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.sc-coupon-applied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+}
+
+.sc-coupon-applied-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.sc-coupon-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #065f46;
+}
+
+.sc-coupon-applied-info small {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #047857;
+}
+
+.sc-coupon-remove-btn {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 5px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.sc-coupon-remove-btn:hover {
+    background: #fef2f2;
 }
