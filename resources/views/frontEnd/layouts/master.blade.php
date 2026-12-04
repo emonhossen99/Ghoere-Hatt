@@ -815,8 +815,10 @@
                     return;
                 }
                 e.preventDefault();
-                var id = $(this).data("id");
-                var qty = $(this).parent().find("input").val() || 1;
+                var $btn = $(this);
+                var $scope = $btn.closest("form").length ? $btn.closest("form") : $btn.parent();
+                var id = $btn.data("id");
+                var qty = Math.max(1, parseInt($scope.find('input[name="qty"], input').first().val(), 10) || 1);
                 if (!id) return;
                 showLoader();
                 $.ajax({
@@ -827,6 +829,10 @@
                         toastr.success(window.scI18n.cartAddedMsg, window.scI18n.cartAddedTitle);
                         cart_count();
                         mobile_cart();
+                        if ($btn.closest("#custom-modal").length) {
+                            $("#custom-modal").hide();
+                            $("#page-overlay").hide();
+                        }
                     },
                     complete: function () { hideLoader(); }
                 });

@@ -1,7 +1,7 @@
 <div class="modal-view quick-product">
-	<button class="close-modal">x</button>
+	<button type="button" class="close-modal" aria-label="{{ gh_t('Close') }}">&times;</button>
 	<div class="quick-product-img">
-		<img src="{{asset($data->image->image)}}" alt="">
+		<img src="{{ \App\Helpers\MediaHelper::url($data->image?->image) }}" alt="{{ $data->name }}">
 	</div>
 	<div class="quick-product-content">
 		<div class="product-details-cart">
@@ -11,17 +11,24 @@
             <div class="details_short">
                 {!! \App\Helpers\HtmlSanitizer::clean($data->short_description) !!}
             </div>
-            <form action="{{route('cart.store')}}" method="POST">
+            <form action="{{route('cart.store')}}" method="POST" class="sc-quick-form">
                 @csrf
                 <input type="hidden" name="id" value="{{$data->id}}">                
                 
-                <div class="qty-cart">
+                <div class="qty-cart sc-quick-actions">
                     <div class="quantity">
                         <span class="minus">-</span>
                         <input type="text" name="qty" value="1" placeholder="{{ gh_t('Qty') }}" />
                         <span class="plus">+</span>
                     </div>
-                    <button type="submit" class="add-to-cart cart_store" data-id="{{$data->id}}">{{ gh_t('Add to Cart') }}</button>
+                    <div class="sc-quick-btn-group">
+                        <button type="button" class="sc-card-btn sc-card-btn-cart cart_store" data-id="{{$data->id}}">
+                            <i class="fa-solid fa-cart-plus"></i><span>{{ gh_t('Add to Cart') }}</span>
+                        </button>
+                        <button type="submit" class="sc-card-btn sc-card-btn-order">
+                            <i class="fa-solid fa-bag-shopping"></i><span>{{ gh_t('Order Now') }}</span>
+                        </button>
+                    </div>
                 </div>
             </form>
             <a href="{{route('product',['id'=>$data->id])}}" style="display: none;" class="details-wishlist">Go To Details</a>
@@ -30,7 +37,7 @@
                     <tbody>                                    
                         <tr>
                             <td class="sc-clean-font">
-                               {{ gh_t('Category') }}: {{ $data->category->name }}
+                               {{ gh_t('Category') }}: {{ $data->category?->name }}
                             </td>                                        
                         </tr>
                         <tr>
@@ -44,27 +51,23 @@
         </div>
 	</div>
 </div>
-<script src="{{asset('public/frontEnd/js/jquery-3.6.3.min.js')}}"></script>
 <script>
-	$('.close-modal').on('click',function(){
-        $("#custom-modal").hide();
-        $("#page-overlay").hide();
-     });
-</script>
-<script>
-    $(document).ready(function() {
-        $('.minus').click(function () {
+    (function ($) {
+        var $modal = $('#custom-modal');
+        $modal.find('.close-modal').off('click').on('click', function () {
+            $modal.hide();
+            $('#page-overlay').hide();
+        });
+        $modal.find('.minus').off('click').on('click', function () {
             var $input = $(this).parent().find('input');
-            var count = parseInt($input.val()) - 1;
-            count = count < 1 ? 1 : count;
-            $input.val(count);
-            $input.change();
+            var count = (parseInt($input.val(), 10) || 1) - 1;
+            $input.val(count < 1 ? 1 : count).change();
             return false;
         });
-        $('.plus').click(function () {
+        $modal.find('.plus').off('click').on('click', function () {
             var $input = $(this).parent().find('input');
-            $input.val(parseInt($input.val()) + 1);
-            $input.change();
+            var count = (parseInt($input.val(), 10) || 1) + 1;
+            $input.val(count).change();
             return false;
         });
         if (typeof window.scTrack === "function") {
@@ -83,6 +86,6 @@
                 }]
             });
         }
-    });
+    })(jQuery);
 </script>
 <!-- cart js start -->
