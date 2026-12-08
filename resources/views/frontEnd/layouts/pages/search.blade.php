@@ -57,7 +57,7 @@
                 <div class="text-center py-5 bg-white rounded-3 border">
                     <i class="fa-solid fa-magnifying-glass fa-2x mb-3 text-muted"></i>
                     <h5 class="fw-bold">No products matched "{{ $keyword }}"</h5>
-                    <p class="text-muted mb-3">Try searching with a different keyword or browse our categories.</p>
+                    <p class="text-muted mb-3 text-center">Try searching with a different keyword or browse our categories.</p>
                     <a href="{{ route('home') }}" class="view_more_btn">Back to Home</a>
                 </div>
                 @endif
