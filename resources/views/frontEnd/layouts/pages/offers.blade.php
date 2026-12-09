@@ -19,7 +19,7 @@
                     <div class="row align-items-center">
                         <div class="col-sm-6">
                             <div class="showing-data">
-                                <span>1-{{ $products->lastItem() ?? 0 }} / {{ $products->total() }}</span>
+                                <span>{{ $products->firstItem() ?? 0 }}-{{ $products->lastItem() ?? 0 }} / {{ $products->total() }}</span>
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -52,12 +52,16 @@
             </div>
             <div class="col-sm-12">
                 @if($products->isNotEmpty())
-                <div class="category-product main_product_inner grid-6-cols sc-infinite-grid">
+                <div class="category-product main_product_inner grid-6-cols">
                     @foreach($products as $key => $value)
                         @include('frontEnd.layouts.partials.product_card', ['value' => $value, 'eager' => $loop->index < 6])
                     @endforeach
                 </div>
-                @include('frontEnd.layouts.partials.infinite_scroll', ['products' => $products])
+                @if($products->hasPages())
+                <div class="custom_paginate">
+                    {{ $products->onEachSide(1)->links('pagination::bootstrap-4') }}
+                </div>
+                @endif
                 @else
                 <div class="text-center py-5 bg-white rounded-3 border">
                     <i class="fa-solid fa-tag fa-2x mb-3 text-muted"></i>

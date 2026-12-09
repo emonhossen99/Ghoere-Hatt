@@ -125,16 +125,13 @@
         </div>
         <div class="col-sm-12">
          <div class="form-group mb-3">
-          <select type="area" id="area" class="form-control @error('area') is-invalid @enderror" name="area" required>
-           <option value="">Select....</option>
-            <option value="1">Inside City Home Delivery</option>
-
-            <option value="2">Outside City Home Delivery</option>
-
-            <option value="3">Courier Office Delivery</option>
-
+          <select id="area" class="form-control @error('area') is-invalid @enderror" name="area" required>
+           <option value="">Select Delivery Area...</option>
+           @foreach($shippingcharge as $value)
+            <option value="{{ $value->id }}">{{ $value->name }} ({{ gh_price($value->amount, false) }})</option>
+           @endforeach
           </select>
-          @error('email')
+          @error('area')
           <span class="invalid-feedback" role="alert">
            <strong>{{ $message }}</strong>
           </span>

@@ -14,7 +14,7 @@
     <meta name="twitter:site" content="{{ $category->name }}" />
     <meta name="twitter:title" content="{{ $category->name }}" />
     <meta name="twitter:description" content="{{ $category->meta_description }}" />
-    <meta name="twitter:creator" content="{{ $generalsetting->name ?? 'Online Store' }}" />
+    <meta name="twitter:creator" content="{{ $generalsetting->name ?? 'Emon' }}" />
     <meta property="og:url" content="{{ route('category', $category->slug) }}" />
     <meta name="twitter:image" content="{{ asset($category->image) }}" />
 
@@ -42,7 +42,7 @@
                         <div class="row align-items-center g-2">
                             <div class="col-sm-6">
                                 <div class="showing-data">
-                                    <span>1-{{ $products->lastItem() ?? 0 }} / {{ $products->total() }}</span>
+                                    <span>{{ $products->firstItem() ?? 0 }}-{{ $products->lastItem() ?? 0 }} / {{ $products->total() }}</span>
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -188,12 +188,16 @@
                 </div>
                 <div class="col-sm-9">
                     @if($products->isNotEmpty())
-                    <div class="category-product main_product_inner sc-infinite-grid">
+                    <div class="category-product main_product_inner">
                         @foreach ($products as $key => $value)
                             @include('frontEnd.layouts.partials.product_card', ['value' => $value, 'eager' => $loop->index < 4])
                         @endforeach
                     </div>
-                    @include('frontEnd.layouts.partials.infinite_scroll', ['products' => $products])
+                    @if($products->hasPages())
+                    <div class="custom_paginate">
+                        {{ $products->onEachSide(1)->links('pagination::bootstrap-4') }}
+                    </div>
+                    @endif
                     @else
                     <div class="empty-content bg-white rounded-3 border">
                         <span class="sc-empty-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" width="52" height="52" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.5" r="1.25" fill="currentColor"/><circle cx="14.8" cy="9.5" r="1.25" fill="currentColor"/><path d="M8.5 15.8c.9-1.6 2.1-2.3 3.5-2.3s2.6.7 3.5 2.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>

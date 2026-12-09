@@ -297,13 +297,18 @@
                                                 </a>
                                                 <div class="sc-header-account-menu">
                                                     <div class="sc-acct-head">
-                                                        <strong>{{ Auth::guard('customer')->user()->name }}</strong>
-                                                        <small>{{ Auth::guard('customer')->user()->phone }}</small>
+                                                        <div class="sc-acct-head-avatar">{{ strtoupper(substr(Auth::guard('customer')->user()->name, 0, 1)) }}</div>
+                                                        <div class="sc-acct-head-meta">
+                                                            <strong>{{ Auth::guard('customer')->user()->name }}</strong>
+                                                            <small>{{ Auth::guard('customer')->user()->phone }}</small>
+                                                        </div>
                                                     </div>
-                                                    <a href="{{ route('customer.account') }}"><i class="fa-solid fa-gauge-high"></i> {{ gh_t('Dashboard') }}</a>
-                                                    <a href="{{ route('customer.orders') }}"><i class="fa-solid fa-bag-shopping"></i> {{ gh_t('My Orders') }}</a>
-                                                    <a href="{{ route('customer.profile_edit') }}"><i class="fa-regular fa-pen-to-square"></i> {{ gh_t('Edit Profile') }}</a>
-                                                    <a href="{{ route('customer.logout') }}" class="text-danger" onclick="event.preventDefault(); document.getElementById('hdr-cust-logout').submit();"><i class="fa-solid fa-right-from-bracket"></i> {{ gh_t('Logout') }}</a>
+                                                    <div class="sc-acct-links">
+                                                        <a href="{{ route('customer.account') }}"><i class="fa-solid fa-gauge-high"></i><span>{{ gh_t('Dashboard') }}</span></a>
+                                                        <a href="{{ route('customer.orders') }}"><i class="fa-solid fa-bag-shopping"></i><span>{{ gh_t('My Orders') }}</span></a>
+                                                        <a href="{{ route('customer.profile_edit') }}"><i class="fa-regular fa-pen-to-square"></i><span>{{ gh_t('Edit Profile') }}</span></a>
+                                                        <a href="{{ route('customer.logout') }}" class="text-danger sc-acct-logout" onclick="event.preventDefault(); document.getElementById('hdr-cust-logout').submit();"><i class="fa-solid fa-right-from-bracket"></i><span>{{ gh_t('Logout') }}</span></a>
+                                                    </div>
                                                     <form id="hdr-cust-logout" action="{{ route('customer.logout') }}" method="POST" class="d-none">@csrf</form>
                                                 </div>
                                             </li>
@@ -316,13 +321,18 @@
                                                 </a>
                                                 <div class="sc-header-account-menu">
                                                     <div class="sc-acct-head">
-                                                        <strong>{{ Auth::guard('web')->user()->name }}</strong>
-                                                        <small>Administrator</small>
+                                                        <div class="sc-acct-head-avatar">{{ strtoupper(substr(Auth::guard('web')->user()->name, 0, 1)) }}</div>
+                                                        <div class="sc-acct-head-meta">
+                                                            <strong>{{ Auth::guard('web')->user()->name }}</strong>
+                                                            <small>Administrator</small>
+                                                        </div>
                                                     </div>
-                                                    <a href="{{ route('dashboard') }}"><i class="fa-solid fa-gauge-high"></i> {{ gh_t('Dashboard') }}</a>
-                                                    <a href="{{ route('admin.orders', ['slug' => 'all']) }}"><i class="fa-solid fa-bag-shopping"></i> Orders</a>
-                                                    <a href="{{ route('products.index') }}"><i class="fa-solid fa-box"></i> Products</a>
-                                                    <a href="{{ route('settings.index') }}"><i class="fa-solid fa-gear"></i> Settings</a>
+                                                    <div class="sc-acct-links">
+                                                        <a href="{{ route('dashboard') }}"><i class="fa-solid fa-gauge-high"></i><span>{{ gh_t('Dashboard') }}</span></a>
+                                                        <a href="{{ route('admin.orders', ['slug' => 'all']) }}"><i class="fa-solid fa-bag-shopping"></i><span>Orders</span></a>
+                                                        <a href="{{ route('products.index') }}"><i class="fa-solid fa-box"></i><span>Products</span></a>
+                                                        <a href="{{ route('settings.index') }}"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+                                                    </div>
                                                 </div>
                                             </li>
                                             @else
@@ -591,7 +601,7 @@
                 @endif
             </div>
             <button type="button" class="sc-support-toggle" id="scSupportToggle" aria-expanded="false" aria-label="Toggle support channels">
-                <i class="fa-brands fa-facebook-messenger icon-open"></i>
+                <i class="fa-solid fa-headset icon-open"></i>
                 <i class="fa-solid fa-xmark icon-close"></i>
             </button>
         </div>

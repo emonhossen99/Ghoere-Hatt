@@ -27,7 +27,6 @@ form input::placeholder {
 }
 button:focus,
 button {
-    border: none !important;
     box-shadow: none !important;
 }
 input:focus {
@@ -491,4 +490,383 @@ button.order_place {
 }
 .form_sec {
     padding:30px 0;
+}
+
+/* ==========================================================================
+   Landing Page Fixes: Hero, Product Image Badge, Cart Table, Coupon & AJAX UI
+   ========================================================================== */
+.campaign_hero_section {
+    position: relative;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+}
+.campaign_hero_section .container {
+    position: relative;
+    z-index: 2;
+}
+.campaign_hero_section .campaign_item {
+    height: 530px;
+    padding-top: 1px;
+}
+.campaign_hero_cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.campaign_hero_cta .megaoffer_btn {
+    margin-left: 0;
+}
+
+.camp_vid {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+}
+.camp_vid iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Product Showcase Pill inside Offer Box */
+.discount_inn_product {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    text-align: left;
+}
+.discount_prod_thumb {
+    width: 84px;
+    height: 84px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    flex-shrink: 0;
+}
+.discount_prod_meta {
+    flex: 1 1 260px;
+    max-width: 560px;
+}
+.discount_prod_title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+.discount_prod_prices {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.discount_prod_prices del {
+    font-size: 18px;
+    color: #64748b;
+    padding-bottom: 0;
+    display: inline;
+}
+.discount_prod_prices .offer_now_price {
+    font-size: 24px;
+    font-weight: 800;
+    color: #008519;
+    margin: 0;
+    border-top: 0;
+    padding-top: 0;
+}
+
+/* Highlights & Description Cards */
+.rules_inner {
+    padding: 16px;
+    background: #ffffff;
+}
+.rules_inner.is-single .rules_item {
+    width: 100%;
+}
+.rules_item {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px;
+}
+.rules_des.rich-content {
+    padding: 16px 14px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #1e293b;
+}
+.rules_des.rich-content ul {
+    padding-left: 16px;
+    margin: 8px 0;
+}
+.rules_des.rich-content ul li {
+    display: list-item;
+    list-style: disc;
+    border-bottom: 1px solid #e2e8f0;
+    line-height: 1.7;
+    padding: 6px 0;
+}
+.rules_des.rich-content ul li:before {
+    display: none;
+}
+
+.campro_img_item {
+    height: 290px;
+    background: #f8fafc;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+}
+.campro_img_item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.why_choose_midd.is-single .why_choose_widget {
+    width: 100%;
+}
+.why_img img {
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+.review_heading_box {
+    text-align: center;
+    margin-bottom: 22px;
+}
+.review_heading_box h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+}
+.review_item img {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+/* Order Summary Cart Table & Product Image Fix */
+.cartlist .cart_table th,
+.cartlist .cart_table td {
+    vertical-align: middle !important;
+    padding: 10px 8px;
+}
+.cartlist .cart_table .sc-cart-prod-cell {
+    min-width: 175px;
+    text-align: left !important;
+}
+.cartlist .cart_table .sc-cart-prod-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px;
+    text-align: left;
+    color: #0f172a !important;
+    text-decoration: none !important;
+}
+.cartlist .cart_table .sc-cart-prod-link img {
+    width: 48px !important;
+    height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
+    object-fit: cover !important;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+.cartlist .cart_table .sc-cart-prod-name {
+    display: inline-block;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    word-break: break-word;
+}
+.cartlist .cart_table .sc-cart-prod-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+    padding-left: 58px;
+    color: #64748b;
+}
+.cartlist .cart_table .qty-cart {
+    width: 112px;
+    margin: 0 auto;
+}
+.cartlist .cart_table .qty-cart .quantity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    margin: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ffffff;
+}
+.cartlist .cart_table .quantity .minus,
+.cartlist .cart_table .quantity .plus {
+    position: static;
+    width: 32px;
+    height: 36px;
+    line-height: 34px;
+    font-size: 18px;
+    font-weight: 700;
+    background: #f8fafc;
+    color: #0f172a;
+    border: 0 !important;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+}
+.cartlist .cart_table .quantity .minus {
+    border-right: 1px solid #cbd5e1 !important;
+}
+.cartlist .cart_table .quantity .plus {
+    border-left: 1px solid #cbd5e1 !important;
+}
+.cartlist .cart_table .quantity input {
+    width: 46px;
+    height: 34px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 0;
+    background: transparent;
+    text-align: center;
+    padding: 0;
+}
+
+/* Coupon Box Matching Main Storefront Buttons */
+.sc-summary-coupon {
+    margin: 14px 0 6px;
+    padding-top: 14px;
+    border-top: 1px dashed #cbd5e1;
+}
+.sc-coupon-input-group {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+}
+.sc-coupon-input-group .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 42px;
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    font-size: 14px;
+    padding: 0 12px !important;
+}
+.sc-coupon-input-group .form-control:focus {
+    border-color: var(--brand-primary, #fe5200) !important;
+    box-shadow: 0 0 0 3px rgba(254, 82, 0, 0.14) !important;
+}
+.sc-coupon-input-group .btn,
+.cartlist .btn-primary {
+    background: var(--btn-bg, #fe5200) !important;
+    border-color: var(--btn-bg, #fe5200) !important;
+    color: var(--btn-text, #ffffff) !important;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 20px !important;
+    border-radius: 6px !important;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+}
+.sc-coupon-input-group .btn:hover,
+.cartlist .btn-primary:hover {
+    opacity: 0.92;
+}
+.sc-coupon-applied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+}
+.sc-coupon-applied-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.sc-coupon-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #065f46;
+}
+.sc-coupon-applied-info small {
+    font-size: 13px;
+    font-weight: 700;
+    color: #047857;
+}
+.sc-coupon-remove-btn {
+    background: #ffffff !important;
+    border: 1px solid #fecaca !important;
+    color: #dc2626 !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+.sc-coupon-remove-btn:hover {
+    background: #fef2f2 !important;
+}
+button.order_place {
+    background: #2c6036;
+    color: #ffffff;
+    border: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 18px;
+    font-size: 20px;
+    font-weight: 600;
+    border-radius: 5px;
+    transition: opacity 0.2s ease;
+}
+button.order_place:hover:not(:disabled) {
+    background: #008519;
+}
+button.order_place:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+.campaign-payment-methods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.campaign-payment-methods .form-check {
+    margin: 0;
+    padding: 8px 12px 8px 32px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
 }

@@ -39,7 +39,7 @@
     <div class="container">
         <div class="row">
             <div class="col-sm-6">
-                <a href="" class="no-print"><strong><i class="fe-arrow-left"></i> Back To Order</strong></a>
+                <a href="{{ route('admin.orders', ['slug' => 'all']) }}" class="no-print"><strong><i class="fe-arrow-left"></i> Back To Order</strong></a>
             </div>
             <div class="col-sm-6">
                 <button onclick="printFunction()"class="no-print btn btn-xs btn-success waves-effect waves-light"><i class="fa fa-print"></i></button>
@@ -50,7 +50,10 @@
                         <tr>
                             <td style="width: 40%; float: left; padding-top: 15px;">
                                 <img src="{{asset($generalsetting->white_logo)}}" width="190px" style="margin-top:25px !important" alt="">
-                                <p style="font-size: 14px; color: #222; margin: 20px 0;"><strong>Payment Method:</strong> <span style="text-transform: uppercase;">{{$order->payment?$order->payment->payment_method:''}}</span></p>
+                                <p style="font-size: 14px; color: #222; margin: 20px 0 8px;"><strong>Payment Method:</strong> <span style="text-transform: uppercase;">{{$order->payment?$order->payment->payment_method:''}}</span></p>
+                                @if(!empty($order->courier_name))
+                                <p style="font-size: 14px; color: #222; margin: 0 0 14px;"><strong>Courier:</strong> {{ $order->courier_name }} @if($order->tracking_code) (#{{ $order->tracking_code }}) @endif</p>
+                                @endif
                                 <div class="invoice_form">
                                     <p style="font-size:16px;line-height:1.8;color:#222"><strong>Invoice From:</strong></p>
                                     <p style="font-size:16px;line-height:1.8;color:#222">{{$generalsetting->name}}</p>
@@ -105,7 +108,7 @@
                             <tbody style="background:#f1f9f8">
                                 <tr>
                                     <td><strong>SubTotal</strong></td>
-                                    <td><strong>{{ gh_price($order->orderdetails->sum('sale_price'), false) }}</strong></td>
+                                    <td><strong>{{ gh_price($order->orderdetails->sum(fn($d) => $d->sale_price * $d->qty), false) }}</strong></td>
                                 </tr>
                                 <tr>
                                     <td><strong>Shipping(+)</strong></td>

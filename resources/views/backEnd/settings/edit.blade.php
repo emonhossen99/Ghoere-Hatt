@@ -46,7 +46,7 @@
                         <div class="form-group">
                             <label for="dark_logo" class="form-label">Dark Logo *</label>
                             <input type="file" class="form-control @error('dark_logo') is-invalid @enderror" name="dark_logo" id="dark_logo">
-                            <img src="{{asset($edit_data->dark_logo)}}" class="edit-image mt-2" alt="">
+                            <img src="{{asset($edit_data->dark_logo)}}" class="edit-image mt-2" style="background:#1e293b;padding:6px 10px;border-radius:6px;" alt="">
                             @error('dark_logo')
                                 <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
                             @enderror

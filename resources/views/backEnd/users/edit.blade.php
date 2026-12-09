@@ -92,9 +92,9 @@
                     <!-- col end -->
                     <div class="col-sm-6 mb-3">
                         <div class="form-group">
-                            <label for="image" class="form-label">Image *</label>
-                            <input type="file" class="form-control @error('image') is-invalid @enderror" name="image" value="{{ $edit_data->image }}"  id="image" >
-                            <img src="{{asset($edit_data->image)}}" alt="">
+                            <label for="image" class="form-label">Profile Image</label>
+                            <input type="file" class="form-control @error('image') is-invalid @enderror" name="image" id="image">
+                            <img src="{{ \App\Helpers\MediaHelper::url($edit_data->image, 'avatar') }}" alt="{{ $edit_data->name }}" class="rounded-circle mt-2" style="width:52px;height:52px;object-fit:cover;">
                             @error('image')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>

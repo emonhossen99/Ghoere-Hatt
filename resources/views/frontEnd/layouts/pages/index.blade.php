@@ -157,12 +157,11 @@
                 </div>
             </div>
             <div class="col-sm-12">
-                <div class="product_sliders sc-infinite-grid">
+                <div class="product_sliders">
                     @foreach ($explore_products as $key => $value)
                         @include('frontEnd.layouts.partials.product_card', ['value' => $value, 'eager' => false])
                     @endforeach
                 </div>
-                @include('frontEnd.layouts.partials.infinite_scroll', ['products' => $explore_products])
             </div>
         </div>
     </div>

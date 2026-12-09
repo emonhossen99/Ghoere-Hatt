@@ -127,7 +127,7 @@
     <div class="sc-lock-card">
         <div class="sc-lock-top">
             <div class="sc-lock-brand">
-                <img src="{{ asset($generalsetting->dark_logo ?? ($generalsetting->white_logo ?? '')) }}" alt="{{ $generalsetting->name ?? 'Admin Panel' }}" />
+                <img src="{{ asset($generalsetting->white_logo ?? ($generalsetting->dark_logo ?? '')) }}" alt="{{ $generalsetting->name ?? 'Admin Panel' }}" />
             </div>
             <div class="sc-lock-avatar-wrap">
                 <img src="{{ \App\Helpers\MediaHelper::url($lockedUser?->image, 'avatar') }}" alt="{{ $lockedUser?->name ?? 'Admin' }}" class="sc-lock-avatar" />

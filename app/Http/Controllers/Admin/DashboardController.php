@@ -11,6 +11,7 @@ use App\Models\OrderStatus;
 use App\Models\Product;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
+use App\Traits\ImageUploadTrait;
 use Auth;
 use Carbon\Carbon;
 use DB;
@@ -21,6 +22,8 @@ use Toastr;
 
 class DashboardController extends Controller
 {
+    use ImageUploadTrait;
+
     public function __construct()
     {
         $this->middleware('auth');
@@ -156,6 +159,51 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function profile()
+    {
+        $user = User::with('roles')->findOrFail(Auth::id());
+        return view('backEnd.admin.profile', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = User::findOrFail(Auth::id());
+
+        $validated = $this->validate($request, [
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:50',
+            'address' => 'nullable|string|max:255',
+            'bio' => 'nullable|string|max:1000',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
+
+        $data = [
+            'name' => trim($validated['name']),
+            'email' => trim($validated['email']),
+            'phone' => isset($validated['phone']) ? trim((string) $validated['phone']) : null,
+            'address' => isset($validated['address']) ? trim((string) $validated['address']) : null,
+            'bio' => isset($validated['bio']) ? trim((string) $validated['bio']) : null,
+        ];
+
+        if ($request->boolean('remove_image')) {
+            if (!empty($user->image)) {
+                $this->imageDelete($user->image);
+            }
+            $data['image'] = '';
+        } elseif ($request->hasFile('image')) {
+            if (!empty($user->image)) {
+                $this->imageDelete($user->image);
+            }
+            $data['image'] = $this->imageUpload($request->file('image'), 'users', 240, 240);
+        }
+
+        $user->update($data);
+
+        Toastr::success('Profile updated successfully!', 'Success');
+        return redirect()->route('admin.profile');
+    }
+
     public function changepassword()
     {
         return view('backEnd.admin.changepassword');
@@ -176,6 +224,9 @@ class DashboardController extends Controller
             ])->save();
 
             Toastr::success('Password changed successfully!', 'Success');
+            if ($request->input('redirect_to') === 'profile') {
+                return redirect()->route('admin.profile');
+            }
             return redirect()->route('dashboard');
         }
 

@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Childcategory;
 use App\Models\CreatePage;
 use App\Models\District;
+use App\Models\PaymentGateway;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\ShippingCharge;
@@ -82,8 +83,8 @@ class FrontendController extends Controller
                 ->orderBy('id', 'DESC')
                 ->select('id', 'name', 'slug', 'new_price', 'old_price', 'stock')
                 ->with(['image', 'prosizes', 'procolors'])
-                ->paginate(18, ['*'], 'page', 1)
-                ->withPath(route('home.more_products'));
+                ->limit(48)
+                ->get();
 
             return compact('sliders', 'topcategories', 'hotdeal_top', 'hotdeal_bottom', 'homeproducts', 'sliderbottomads', 'footertopads', 'explore_products');
         });
@@ -93,40 +94,12 @@ class FrontendController extends Controller
 
     private function catalogResponse(Request $request, string $view, array $data)
     {
-        if ($request->boolean('infinite') || $request->ajax()) {
-            $products = $data['products'];
-            $html = '';
-            foreach ($products as $value) {
-                $html .= view('frontEnd.layouts.partials.product_card', [
-                    'value' => $value,
-                    'eager' => false,
-                ])->render();
-            }
-
-            return response()->json([
-                'html' => $html,
-                'next_url' => $products->nextPageUrl(),
-                'current_page' => $products->currentPage(),
-                'last_page' => $products->lastPage(),
-                'first_item' => $products->firstItem() ?? 0,
-                'last_item' => $products->lastItem() ?? 0,
-                'total' => $products->total(),
-            ]);
-        }
-
         return view($view, $data);
     }
 
     public function moreProducts(Request $request)
     {
-        $products = Product::where('status', 1)
-            ->orderBy('id', 'DESC')
-            ->select('id', 'name', 'slug', 'new_price', 'old_price', 'stock')
-            ->with(['image', 'prosizes', 'procolors'])
-            ->paginate(18)
-            ->withPath(route('home.more_products'));
-
-        return $this->catalogResponse($request, 'frontEnd.layouts.pages.index', compact('products'));
+        return redirect()->route('home');
     }
 
     private function applyCatalogFilters($query, Request $request)
@@ -465,7 +438,10 @@ class FrontendController extends Controller
         $select_charge = $shippingcharge->first();
         Session::put('shipping', $select_charge ? $select_charge->amount : 0);
 
-        return view('frontEnd.layouts.pages.campaign.campaign', compact('campaign_data', 'product', 'shippingcharge'));
+        $bkash_gateway = PaymentGateway::where(['status' => 1, 'type' => 'bkash'])->first();
+        $shurjopay_gateway = PaymentGateway::where(['status' => 1, 'type' => 'shurjopay'])->first();
+
+        return view('frontEnd.layouts.pages.campaign.campaign', compact('campaign_data', 'product', 'shippingcharge', 'bkash_gateway', 'shurjopay_gateway'));
     }
 
     public function offers(Request $request)

@@ -18,7 +18,7 @@
 <meta name="twitter:site" content="{{ $generalsetting->name ?? config('app.name') }}" />
 <meta name="twitter:title" content="{{ $pTitle }}" />
 <meta name="twitter:description" content="{{ $pDesc }}" />
-<meta name="twitter:creator" content="{{ $generalsetting->name ?? 'Online Store' }}" />
+<meta name="twitter:creator" content="{{ $generalsetting->name ?? 'Emon' }}" />
 <meta name="twitter:image" content="{{ $pImage }}" />
 
 <!-- Open Graph data -->

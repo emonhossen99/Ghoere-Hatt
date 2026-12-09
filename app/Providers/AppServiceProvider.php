@@ -192,6 +192,9 @@ class AppServiceProvider extends ServiceProvider
         // Only query admin header notifications on backend views
         View::composer('backEnd.*', function ($view) {
             $neworder = Order::where('order_status', '1')->count();
+            $unseenOrderCount = Schema::hasColumn('orders', 'is_seen')
+                ? Order::where('is_seen', false)->count()
+                : $neworder;
             $pendingorder = Order::where('order_status', '1')
                 ->latest()
                 ->limit(9)
@@ -206,6 +209,7 @@ class AppServiceProvider extends ServiceProvider
                 : collect();
 
             $view->with('neworder', $neworder)
+                ->with('unseenOrderCount', $unseenOrderCount)
                 ->with('pendingorder', $pendingorder)
                 ->with('unreadNotificationCount', $unreadNotificationCount)
                 ->with('headerNotifications', $headerNotifications);

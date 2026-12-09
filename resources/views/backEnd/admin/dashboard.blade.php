@@ -34,16 +34,16 @@
     <!-- Primary KPI Cards -->
     <div class="row g-3 mb-3">
         <div class="col-md-6 col-xl-3 anim-enter" style="--anim-delay: 60ms;">
-            <div class="card kpi-card mb-0">
+            <div class="card kpi-card kpi-card-indigo mb-0">
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
                             <p class="kpi-label mb-1">Total Orders</p>
                             <h3 class="kpi-value mb-1"><span class="count-up" data-target="{{ $total_order }}">{{ $total_order }}</span></h3>
-                            <span class="text-muted" style="font-size:12px;">Today: <strong>{{ $today_order }}</strong> new</span>
+                            <span class="kpi-subtext"><i class="fe-zap"></i> Today: <strong>{{ $today_order }}</strong> new</span>
                         </div>
-                        <div class="kpi-icon-badge kpi-bg-indigo">
-                            <i class="fe-shopping-cart"></i>
+                        <div class="kpi-icon-badge">
+                            <i class="fe-shopping-bag"></i>
                         </div>
                     </div>
                 </div>
@@ -54,15 +54,15 @@
             $baseCurrSym = $defaultCurrency->symbol ?? ($activeCurrency->symbol ?? '$');
         @endphp
         <div class="col-md-6 col-xl-3 anim-enter" style="--anim-delay: 120ms;">
-            <div class="card kpi-card mb-0">
+            <div class="card kpi-card kpi-card-emerald mb-0">
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
                             <p class="kpi-label mb-1">Total Revenue</p>
                             <h3 class="kpi-value mb-1">{{ $baseCurrSym }}<span class="count-up" data-target="{{ $total_revenue }}">{{ number_format($total_revenue) }}</span></h3>
-                            <span class="text-success fw-semibold" style="font-size:12px;">Today: {{ $baseCurrSym }}{{ number_format($today_revenue) }}</span>
+                            <span class="kpi-subtext"><i class="fe-arrow-up-right"></i> Today: <strong>{{ $baseCurrSym }}{{ number_format($today_revenue) }}</strong></span>
                         </div>
-                        <div class="kpi-icon-badge kpi-bg-emerald">
+                        <div class="kpi-icon-badge">
                             <i class="fe-trending-up"></i>
                         </div>
                     </div>
@@ -71,15 +71,15 @@
         </div>
 
         <div class="col-md-6 col-xl-3 anim-enter" style="--anim-delay: 180ms;">
-            <div class="card kpi-card mb-0">
+            <div class="card kpi-card kpi-card-orange mb-0">
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
                             <p class="kpi-label mb-1">Active Products</p>
                             <h3 class="kpi-value mb-1"><span class="count-up" data-target="{{ $total_product }}">{{ $total_product }}</span></h3>
-                            <span class="{{ $low_stock_count > 0 ? 'text-danger' : 'text-muted' }} fw-semibold" style="font-size:12px;">Low stock: {{ $low_stock_count }}</span>
+                            <span class="kpi-subtext"><i class="fe-alert-circle"></i> Low stock: <strong>{{ $low_stock_count }}</strong></span>
                         </div>
-                        <div class="kpi-icon-badge kpi-bg-orange">
+                        <div class="kpi-icon-badge">
                             <i class="fe-package"></i>
                         </div>
                     </div>
@@ -88,15 +88,15 @@
         </div>
 
         <div class="col-md-6 col-xl-3 anim-enter" style="--anim-delay: 240ms;">
-            <div class="card kpi-card mb-0">
+            <div class="card kpi-card kpi-card-sky mb-0">
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
                             <p class="kpi-label mb-1">Total Customers</p>
                             <h3 class="kpi-value mb-1"><span class="count-up" data-target="{{ $total_customer }}">{{ $total_customer }}</span></h3>
-                            <span class="text-muted" style="font-size:12px;">Delivered: <strong>{{ $total_delivery }}</strong></span>
+                            <span class="kpi-subtext"><i class="fe-check-circle"></i> Delivered: <strong>{{ $total_delivery }}</strong></span>
                         </div>
-                        <div class="kpi-icon-badge kpi-bg-sky">
+                        <div class="kpi-icon-badge">
                             <i class="fe-users"></i>
                         </div>
                     </div>
@@ -108,39 +108,51 @@
     <!-- Secondary Quick Metrics -->
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-lg-3 anim-enter" style="--anim-delay: 280ms;">
-            <div class="mini-stat-pill">
-                <div>
-                    <span class="text-muted d-block" style="font-size:12px;font-weight:600;">Today's Deliveries</span>
-                    <strong style="font-size:18px;">{{ $today_delivery }}</strong>
+            <div class="mini-stat-pill mini-grad-emerald">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="mini-stat-icon kpi-bg-emerald"><i class="fe-truck"></i></span>
+                    <div>
+                        <span class="text-muted d-block" style="font-size:12px;font-weight:600;">Today's Deliveries</span>
+                        <strong style="font-size:18px;">{{ $today_delivery }}</strong>
+                    </div>
                 </div>
-                <span class="status-pill status-pill-success"><i class="fe-check-circle"></i> Today</span>
+                <span class="status-pill status-pill-success">Today</span>
             </div>
         </div>
         <div class="col-sm-6 col-lg-3 anim-enter" style="--anim-delay: 320ms;">
-            <div class="mini-stat-pill">
-                <div>
-                    <span class="text-muted d-block" style="font-size:12px;font-weight:600;">This Week Delivered</span>
-                    <strong style="font-size:18px;">{{ $last_week }}</strong>
+            <div class="mini-stat-pill mini-grad-sky">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="mini-stat-icon kpi-bg-sky"><i class="fe-calendar"></i></span>
+                    <div>
+                        <span class="text-muted d-block" style="font-size:12px;font-weight:600;">This Week Delivered</span>
+                        <strong style="font-size:18px;">{{ $last_week }}</strong>
+                    </div>
                 </div>
-                <span class="status-pill status-pill-info"><i class="fe-calendar"></i> 7 Days</span>
+                <span class="status-pill status-pill-info">7 Days</span>
             </div>
         </div>
         <div class="col-sm-6 col-lg-3 anim-enter" style="--anim-delay: 360ms;">
-            <div class="mini-stat-pill">
-                <div>
-                    <span class="text-muted d-block" style="font-size:12px;font-weight:600;">Last Month Delivered</span>
-                    <strong style="font-size:18px;">{{ $last_month }}</strong>
+            <div class="mini-stat-pill mini-grad-indigo">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="mini-stat-icon kpi-bg-indigo"><i class="fe-bar-chart-2"></i></span>
+                    <div>
+                        <span class="text-muted d-block" style="font-size:12px;font-weight:600;">Last Month Delivered</span>
+                        <strong style="font-size:18px;">{{ $last_month }}</strong>
+                    </div>
                 </div>
-                <span class="status-pill status-pill-info"><i class="fe-bar-chart-2"></i> 30 Days</span>
+                <span class="status-pill status-pill-info">30 Days</span>
             </div>
         </div>
         <div class="col-sm-6 col-lg-3 anim-enter" style="--anim-delay: 400ms;">
-            <div class="mini-stat-pill">
-                <div>
-                    <span class="text-muted d-block" style="font-size:12px;font-weight:600;">Pending Queue</span>
-                    <strong style="font-size:18px;">{{ $pending_orders }}</strong>
+            <div class="mini-stat-pill mini-grad-amber">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="mini-stat-icon kpi-bg-orange"><i class="fe-clock"></i></span>
+                    <div>
+                        <span class="text-muted d-block" style="font-size:12px;font-weight:600;">Pending Queue</span>
+                        <strong style="font-size:18px;">{{ $pending_orders }}</strong>
+                    </div>
                 </div>
-                <span class="status-pill status-pill-pending"><i class="fe-clock"></i> Action</span>
+                <span class="status-pill status-pill-pending">Action</span>
             </div>
         </div>
     </div>

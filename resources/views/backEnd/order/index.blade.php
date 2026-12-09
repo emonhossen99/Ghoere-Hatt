@@ -79,7 +79,12 @@
                                     <button type="submit" title="Delete" class="delete-confirm"><i class="fe-trash-2"></i></button></form>
                                 </div>
                             </td>
-                            <td><span class="badge bg-light text-dark border fw-bold">#{{$value->invoice_id}}</span></td>
+                            <td>
+                                <span class="badge bg-light text-dark border fw-bold">#{{$value->invoice_id}}</span>
+                                @if(in_array($value->id, $unseenOrderIds ?? [], true))
+                                    <span class="badge bg-danger ms-1 sc-order-blink-sm">NEW</span>
+                                @endif
+                            </td>
                             <td>
                                 <span class="fw-semibold text-dark d-block">{{date('d M Y', strtotime($value->updated_at))}}</span>
                                 <small class="text-muted">{{date('h:i a', strtotime($value->updated_at))}}</small>
@@ -97,7 +102,14 @@
                                 @endif
                             </td>
                             <td><strong class="text-dark">{{ gh_price($value->amount, false) }}</strong></td>
-                            <td><span class="status-pill {{ $stPill }}">{{$value->status?$value->status->name:'Pending'}}</span></td>
+                            <td>
+                                <span class="status-pill {{ $stPill }}">{{$value->status?$value->status->name:'Pending'}}</span>
+                                @if(!empty($value->courier_name))
+                                    <small class="d-block text-muted mt-1" style="font-size:11px;">
+                                        <i class="fe-truck me-1"></i>{{ $value->courier_name }}@if($value->tracking_code): {{ $value->tracking_code }}@endif
+                                    </small>
+                                @endif
+                            </td>
                             
                         </tr>
                         @empty
@@ -189,43 +201,40 @@
         <h5 class="modal-title">Pathao Courier</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form action="{{route('admin.order.pathao')}}" id="order_sendto_pathao">
-
+      <form action="{{route('admin.order.pathao')}}" method="POST" id="order_sendto_pathao">
+        @csrf
       <div class="modal-body">
+        @if(!isset($pathao_info) || !$pathao_info)
+            <div class="alert alert-warning mb-3">
+                <strong>Pathao is currently disabled.</strong> Enable and configure it in <a href="{{ route('courierapi.manage') }}">Courier API Settings</a>.
+            </div>
+        @elseif(!empty($pathao_error))
+            <div class="alert alert-danger mb-3">
+                <strong>Pathao API Notice:</strong> {{ $pathao_error }}
+            </div>
+        @endif
         <div class="form-group">
-            <label for="pathaostore" class="form-label">Store</label>
-           <select name="pathaostore" id="pathaostore" class="pathaostore form-control" >
+            <label for="pathaostore" class="form-label">Store <span class="text-danger">*</span></label>
+           <select name="pathaostore" id="pathaostore" class="pathaostore form-control" required>
              <option value="">Select Store...</option>
              @if(isset($pathaostore['data']['data']))
              @foreach($pathaostore['data']['data'] as $key=>$store)
              <option value="{{$store['store_id']}}">{{$store['store_name']}}</option>
              @endforeach
-             @else
              @endif
            </select>
-            @if ($errors->has('pathaostore'))
-              <span class="invalid-feedback" role="alert">
-                <strong>{{ $errors->first('pathaostore') }}</strong>
-              </span>
-              @endif
         </div>
         <!-- form group end -->
         <div class="form-group mt-3">
-          <label for="pathaocity" class="form-label">City</label>
+          <label for="pathaocity" class="form-label">City <small class="text-muted">(Optional if full address includes city)</small></label>
            <select name="pathaocity" id="pathaocity" class="chosen-select pathaocity form-control" style="width:100%" >
              <option value="">Select City...</option>
              @if(isset($pathaocities['data']['data']))
              @foreach($pathaocities['data']['data'] as $key=>$city)
              <option value="{{$city['city_id']}}">{{$city['city_name']}}</option>
              @endforeach
-             @else
              @endif
            </select>
-            @if ($errors->has('pathaocity'))
-              <span class="invalid-feedback" role="alert">
-                <strong>{{ $errors->first('pathaocity') }}</strong>
-              </span>
-              @endif
         </div>
         <!-- form group end -->
         <div class="form-group mt-3">
@@ -393,35 +402,81 @@ $(document).ready(function(){
            }
         });
     });
-    // multiple courier
+    // multiple courier (Steadfast)
     $(document).on('click', '.multi_order_courier', function(e){
         e.preventDefault();
         var url = $(this).attr('href');
-        var order = $('input.checkbox:checked').map(function(){
+        var order_ids = $('input.checkbox:checked').map(function(){
           return $(this).val();
-        });
-        var order_ids=order.get();
-        
-        if(order_ids.length ==0){
+        }).get();
+
+        if(order_ids.length == 0){
             toastr.error('Please Select An Order First !');
-            return ;
+            return;
         }
-        
+
         $.ajax({
-           type:'POST',
-           url:url,
-           data:{_token: '{{ csrf_token() }}', order_ids},
-           success:function(res){
-               if(res.status=='success'){
-                toastr.success(res.message);
-                window.location.reload();
-                
-            }else{
-                toastr.error('Failed something wrong');
-            }
+           type: 'POST',
+           url: url,
+           data: {_token: '{{ csrf_token() }}', order_ids: order_ids},
+           success: function(res){
+               if(res && res.status == 'success'){
+                    toastr.success(res.message);
+                    window.location.reload();
+               } else {
+                    toastr.error((res && res.message) ? res.message : 'Courier placement failed');
+               }
+           },
+           error: function(xhr){
+               var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Steadfast courier request failed.';
+               toastr.error(msg);
            }
         });
-    
+    });
+
+    // send selected orders to Pathao
+    $(document).on('submit', 'form#order_sendto_pathao', function(e){
+        e.preventDefault();
+        var url = $(this).attr('action');
+        var order_ids = $('input.checkbox:checked').map(function(){
+          return $(this).val();
+        }).get();
+
+        if(order_ids.length == 0){
+            toastr.error('Please select at least one order first!');
+            return;
+        }
+
+        var pathaostore = $('#pathaostore').val();
+        if(!pathaostore){
+            toastr.error('Please select a Pathao store!');
+            return;
+        }
+
+        $.ajax({
+           type: 'POST',
+           url: url,
+           data: {
+               _token: '{{ csrf_token() }}',
+               order_ids: order_ids,
+               pathaostore: pathaostore,
+               pathaocity: $('#pathaocity').val(),
+               pathaozone: $('#pathaozone').val(),
+               pathaoarea: $('#pathaoarea').val()
+           },
+           success: function(res){
+               if(res && res.status == 'success'){
+                   toastr.success(res.message);
+                   window.location.reload();
+               } else {
+                   toastr.error((res && res.message) ? res.message : 'Pathao order failed.');
+               }
+           },
+           error: function(xhr){
+               var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Pathao courier request failed.';
+               toastr.error(msg);
+           }
+        });
     });
 })
 </script>

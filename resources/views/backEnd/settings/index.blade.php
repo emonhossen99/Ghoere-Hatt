@@ -47,7 +47,7 @@
                             <td>{{$loop->iteration}}</td>
                             <td>{{$value->name}}</td>
                             <td><img src="{{asset($value->white_logo)}}" class="backend-image" alt=""></td>
-                            <td><img src="{{asset($value->dark_logo)}}" class="backend-image" alt=""></td>
+                            <td><img src="{{asset($value->dark_logo)}}" class="backend-image" style="background:#1e293b;padding:4px 8px;border-radius:4px;" alt=""></td>
                             <td><img src="{{asset($value->favicon)}}" class="backend-image" alt=""></td>
                             <td>@if($value->status==1)<span class="badge bg-soft-success text-success">Active</span> @else <span class="badge bg-soft-danger text-danger">Inactive</span> @endif</td>
                             <td>

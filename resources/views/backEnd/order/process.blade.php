@@ -92,7 +92,7 @@
                                     <label for="area">Delivery Area *</label>
                                     <select type="area" id="area" class="form-control @error('area') is-invalid @enderror" name="area"   required>
                                         @foreach($shippingcharge as $key=>$value)
-                                        <option @if($data->shipping?$data->shipping->area:'' == $value->name) selected @endif value="{{$value->id}}">{{$value->name}}</option>
+                                        <option @if(($data->shipping ? $data->shipping->area : '') == $value->name) selected @endif value="{{$value->id}}">{{$value->name}}</option>
                                         @endforeach
                                     </select>
                                     @error('email')

@@ -139,6 +139,8 @@ Route::get('/ajax-product-childcategory', [ProductController::class, 'getChildca
 // auth route
 Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'ipcheck', 'check_refer'], 'prefix' => 'admin'], function () {
     Route::get('dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+    Route::get('profile', [DashboardController::class, 'profile'])->name('admin.profile');
+    Route::post('profile/update', [DashboardController::class, 'updateProfile'])->name('admin.profile.update');
     Route::post('header-visibility/toggle', [DashboardController::class, 'toggleHeaderBar'])->name('admin.header_bars.toggle');
     Route::get('change-password', [DashboardController::class, 'changepassword'])->name('change_password');
     Route::post('new-password', [DashboardController::class, 'newpassword'])->name('new_password');
@@ -215,6 +217,8 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'ipcheck'
     // courierapi
     Route::get('courierapi/manage', [ApiIntegrationController::class, 'courier_manage'])->name('courierapi.manage');
     Route::post('courierapi/save', [ApiIntegrationController::class, 'courier_update'])->name('courierapi.update');
+    Route::post('courierapi/pathao-token', [ApiIntegrationController::class, 'issuePathaoToken'])->name('courierapi.pathao_token');
+    Route::post('courierapi/test', [ApiIntegrationController::class, 'testCourier'])->name('courierapi.test');
 
     // orderstatus
     Route::get('orderstatus/manage', [OrderStatusController::class, 'index'])->name('orderstatus.index');
@@ -424,6 +428,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'ipcheck'
     Route::get('order/cart-clear', [OrderController::class, 'cart_clear'])->name('admin.order.cart_clear');
 
     // Order route
+    Route::get('orders/unseen-count', [OrderController::class, 'unseenCount'])->name('admin.orders.unseen_count');
     Route::get('order/{slug}', [OrderController::class, 'index'])->name('admin.orders');
     Route::get('order/edit/{invoice_id}', [OrderController::class, 'order_edit'])->name('admin.order.edit');
     Route::post('order/update', [OrderController::class, 'order_update'])->name('admin.order.update');

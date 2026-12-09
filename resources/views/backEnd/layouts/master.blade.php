@@ -137,8 +137,14 @@
                 </div>
 
                 <!-- item-->
-                <a href="{{route('dashboard')}}" class="dropdown-item notify-item">
+                <a href="{{ route('admin.profile') }}" class="dropdown-item notify-item">
                   <i class="fe-user"></i>
+                  <span>My Profile</span>
+                </a>
+
+                <!-- item-->
+                <a href="{{route('dashboard')}}" class="dropdown-item notify-item">
+                  <i class="fe-airplay"></i>
                   <span>Dashboard</span>
                 </a>
 
@@ -183,21 +189,19 @@
           <div class="logo-box">
             <a href="{{url('admin/dashboard')}}" class="logo logo-dark text-center">
               <span class="logo-sm">
-                <img src="{{asset($generalsetting->white_logo)}}" alt="" height="50" />
-                
+                <img src="{{asset($generalsetting->favicon ?? $generalsetting->white_logo)}}" alt="{{$generalsetting->name}}" height="34" />
               </span>
               <span class="logo-lg">
-                <img src="{{asset($generalsetting->dark_logo)}}" alt="" height="50" />
-                <!-- <span class="logo-lg-text-light">U</span> -->
+                <img src="{{asset($generalsetting->white_logo)}}" alt="{{$generalsetting->name}}" height="40" />
               </span>
             </a>
 
             <a href="{{url('admin/dashboard')}}" class="logo logo-light text-center">
               <span class="logo-sm">
-                <img src="{{asset($generalsetting->white_logo)}}" alt="" height="50" />
+                <img src="{{asset($generalsetting->favicon ?? $generalsetting->dark_logo)}}" alt="{{$generalsetting->name}}" height="34" />
               </span>
               <span class="logo-lg">
-                <img src="{{asset($generalsetting->white_logo)}}" alt="" height="50" />
+                <img src="{{asset($generalsetting->dark_logo ?? $generalsetting->white_logo)}}" alt="{{$generalsetting->name}}" height="40" />
               </span>
             </a>
           </div>
@@ -223,24 +227,24 @@
         <div class="h-100" data-simplebar>
           <!-- User box -->
           <div class="user-box text-center">
-            <img src="{{asset('public/backEnd/')}}/assets/images/users/user-1.jpg" alt="user-img" title="Mat Helme" class="rounded-circle avatar-md" />
+            <img src="{{ \App\Helpers\MediaHelper::url(Auth::user()?->image, 'avatar') }}" alt="user-img" title="{{ Auth::user()?->name }}" class="rounded-circle avatar-md" />
             <div class="dropdown">
               <a href="javascript: void(0);" class="text-dark dropdown-toggle h5 mt-2 mb-1 d-block" data-bs-toggle="dropdown">{{Auth::user()->name}}</a>
               <div class="dropdown-menu user-pro-dropdown">
                 <!-- item-->
-                <a href="javascript:void(0);" class="dropdown-item notify-item">
+                <a href="{{ route('admin.profile') }}" class="dropdown-item notify-item">
                   <i class="fe-user me-1"></i>
-                  <span>My Account</span>
+                  <span>My Profile</span>
                 </a>
 
                 <!-- item-->
-                <a href="javascript:void(0);" class="dropdown-item notify-item">
+                <a href="{{ route('settings.index') }}" class="dropdown-item notify-item">
                   <i class="fe-settings me-1"></i>
                   <span>Settings</span>
                 </a>
 
                 <!-- item-->
-                <a href="javascript:void(0);" class="dropdown-item notify-item">
+                <a href="{{ route('locked') }}" class="dropdown-item notify-item">
                   <i class="fe-lock me-1"></i>
                   <span>Lock Screen</span>
                 </a>
@@ -289,6 +293,7 @@
                 <a href="#sidebar-orders" data-bs-toggle="collapse" aria-expanded="{{ $navOrdersOpen ? 'true' : 'false' }}" class="{{ $navOrdersOpen ? '' : 'collapsed' }}">
                   <i data-feather="shopping-cart"></i>
                   <span> Orders </span>
+                  <span id="sidebarOrderBadge" class="sc-order-blink-badge {{ ($unseenOrderCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $unseenOrderCount ?? 0 }}</span>
                   <span class="menu-arrow"></span>
                 </a>
                 <div class="collapse {{ $navOrdersOpen ? 'show' : '' }}" id="sidebar-orders">
@@ -297,7 +302,10 @@
                       $isAllOrdersActive = (request()->routeIs('admin.orders') && request()->route('slug') === 'all') || request()->routeIs('admin.order.*');
                     @endphp
                     <li class="{{ $isAllOrdersActive ? 'menuitem-active' : '' }}">
-                      <a href="{{route('admin.orders',['slug'=>'all'])}}" class="{{ $isAllOrdersActive ? 'active' : '' }}"><i data-feather="file-plus"></i> All Order</a>
+                      <a href="{{route('admin.orders',['slug'=>'all'])}}" class="{{ $isAllOrdersActive ? 'active' : '' }} justify-content-between">
+                        <span><i data-feather="file-plus"></i> All Order</span>
+                        <span id="sidebarSubOrderBadge" class="sc-order-blink-badge sc-order-blink-sm {{ ($unseenOrderCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $unseenOrderCount ?? 0 }}</span>
+                      </a>
                     </li>
                     @foreach($orderstatus as $value)
                     @php $isOrderStatusActive = request()->routeIs('admin.orders') && request()->route('slug') === $value->slug; @endphp
@@ -562,7 +570,7 @@
         <footer class="footer">
           <div class="container-fluid">
             <div class="row">
-              <div class="col-md-12 text-end">&copy; {{$generalsetting->name}} <a href="https://wa.me/8801742982002" target="_blank">Z5Tech</a></div>
+              <div class="col-md-12 text-end">&copy; {{ date('Y') }} {{ $generalsetting->name }}</div>
             </div>
           </div>
         </footer>
@@ -827,54 +835,48 @@
         $(document).ready(function() {
             $('.pathaocity').change(function() {
                 var id = $(this).val();
+                $(".pathaoarea").empty().append('<option value="">Select Area...</option>');
+                $(".pathaozone").empty().append('<option value="">Select Zone...</option>');
                 if (id) {
                     $.ajax({
                         type: "GET",
-                        url: "{{ url('admin/pathao-city') }}?city_id=" + id,
+                        url: "{{ url('admin/pathao-city') }}?city_id=" + encodeURIComponent(id),
                         success: function(res) {
-                            if (res && res.data && res.data.data) {
-                                $(".pathaozone").empty();
-                                $(".pathaozone").append('<option value="">Select..</option>');
+                            if (res && res.data && Array.isArray(res.data.data)) {
                                 $.each(res.data.data, function(index, zone) {
                                     $(".pathaozone").append('<option value="' + zone.zone_id + '">' + zone.zone_name + '</option>');
-                                    $('.pathaozone').trigger("chosen:updated");
                                 });
-                            } else {
-                                 $(".pathaoarea").empty();
-                                $(".pathaozone").empty();
+                                $('.pathaozone').trigger("chosen:updated");
                             }
+                        },
+                        error: function(xhr) {
+                            var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Unable to load Pathao zones.';
+                            if (typeof toastr !== 'undefined') toastr.error(msg);
                         }
                     });
-                } else {
-                     $(".pathaoarea").empty();
-                    $(".pathaozone").empty();
                 }
             });
-        });
-    </script>
-    <script type="text/javascript"> 
-        $(document).ready(function() {
+
             $('.pathaozone').change(function() {
                 var id = $(this).val();
+                $(".pathaoarea").empty().append('<option value="">Select Area...</option>');
                 if (id) {
                     $.ajax({
                         type: "GET",
-                        url: "{{ url('admin/pathao-zone') }}?zone_id=" + id,
+                        url: "{{ url('admin/pathao-zone') }}?zone_id=" + encodeURIComponent(id),
                         success: function(res) {
-                            if (res && res.data && res.data.data) {
-                                $(".pathaoarea").empty();
-                                $(".pathaoarea").append('<option value="">Select..</option>');
+                            if (res && res.data && Array.isArray(res.data.data)) {
                                 $.each(res.data.data, function(index, area) {
                                     $(".pathaoarea").append('<option value="' + area.area_id + '">' + area.area_name + '</option>');
-                                    $('.pathaoarea').trigger("chosen:updated");
                                 });
-                            } else {
-                                $(".pathaoarea").empty();
+                                $('.pathaoarea').trigger("chosen:updated");
                             }
+                        },
+                        error: function(xhr) {
+                            var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Unable to load Pathao areas.';
+                            if (typeof toastr !== 'undefined') toastr.error(msg);
                         }
                     });
-                } else {
-                    $(".pathaoarea").empty();
                 }
             });
         });
@@ -964,6 +966,31 @@
               $('body').removeClass('sidebar-enable');
             }
           });
+
+          // Live poll unseen order count without triggering admin loader
+          (function pollUnseenOrders() {
+            var badgeMain = document.getElementById('sidebarOrderBadge');
+            var badgeSub = document.getElementById('sidebarSubOrderBadge');
+            if (!badgeMain) return;
+            setInterval(function () {
+              if (document.hidden) return;
+              fetch("{{ route('admin.orders.unseen_count') }}", {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+              })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (data) {
+                if (!data || typeof data.count === 'undefined') return;
+                var cnt = parseInt(data.count, 10) || 0;
+                [badgeMain, badgeSub].forEach(function (el) {
+                  if (!el) return;
+                  el.textContent = cnt;
+                  el.classList.toggle('d-none', cnt <= 0);
+                });
+              })
+              .catch(function () {});
+            }, 12000);
+          })();
         });
       })();
     </script>

@@ -73,8 +73,9 @@ class CustomerController extends Controller
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-        curl_exec($ch);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 4);
+        @curl_exec($ch);
         curl_close($ch);
     }
 
@@ -414,9 +415,11 @@ class CustomerController extends Controller
 
     public function order_save(Request $request)
     {
+        $isAjax = $request->ajax() || $request->wantsJson();
+
         $this->validate($request, [
             'name' => 'required|string|max:150',
-            'phone' => 'required|string|max:20',
+            'phone' => 'required|string|min:8|max:20',
             'address' => 'required|string|max:255',
             'area' => 'required|integer|exists:shipping_charges,id',
             'payment_method' => 'required|in:Cash On Delivery,bkash,shurjopay',
@@ -425,12 +428,29 @@ class CustomerController extends Controller
 
         $cartContent = Cart::instance('shopping')->content();
         if ($cartContent->count() <= 0) {
+            if ($isAjax) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Your shopping cart is empty. Please refresh the page and try again.',
+                ], 422);
+            }
             Toastr::error('Your shopping cart is empty', 'Failed!');
             return redirect()->back();
         }
 
         // Recalculate prices and shipping server-side from database records
-        $shipping_area = ShippingCharge::where('status', 1)->findOrFail($request->area);
+        $shipping_area = ShippingCharge::where('status', 1)->find($request->area);
+        if (!$shipping_area) {
+            if ($isAjax) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Selected delivery area is unavailable.',
+                    'errors' => ['area' => ['Selected delivery area is unavailable.']],
+                ], 422);
+            }
+            Toastr::error('Selected delivery area is unavailable.', 'Failed!');
+            return redirect()->back();
+        }
         $shippingfee = (float) $shipping_area->amount;
 
         $productIds = $cartContent->pluck('id')->unique()->all();
@@ -441,6 +461,12 @@ class CustomerController extends Controller
             $dbProduct = $dbProducts->get($cart->id);
             $qty = max(1, (int) $cart->qty);
             if (!$dbProduct) {
+                if ($isAjax) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'One or more products in your cart are currently unavailable.',
+                    ], 422);
+                }
                 Toastr::error('One or more products in your cart are unavailable.', 'Failed!');
                 return redirect()->route('cart.show');
             }
@@ -459,9 +485,10 @@ class CustomerController extends Controller
                     $customer_id = $exits_customer->id;
                 } else {
                     $password = bin2hex(random_bytes(8));
+                    $slugBase = Str::slug((string) $request->name) ?: 'customer';
                     $store = new Customer();
                     $store->name = $request->name;
-                    $store->slug = Str::slug($request->name . '-' . random_int(100, 999));
+                    $store->slug = $slugBase . '-' . random_int(100, 999);
                     $store->phone = $request->phone;
                     $store->password = bcrypt($password);
                     $store->verify = 1;
@@ -471,13 +498,18 @@ class CustomerController extends Controller
                 }
             }
 
+            do {
+                $invoiceId = (string) random_int(100000, 999999);
+            } while (Order::where('invoice_id', $invoiceId)->exists());
+
             $order = new Order();
-            $order->invoice_id = (string) random_int(100000, 999999);
+            $order->invoice_id = $invoiceId;
             $order->amount = (int) round($grandTotal);
             $order->discount = (int) round($discount);
             $order->shipping_charge = (int) round($shippingfee);
             $order->customer_id = $customer_id;
             $order->order_status = 1;
+            $order->is_seen = false;
             $order->note = $request->note;
             $order->save();
 
@@ -528,14 +560,26 @@ class CustomerController extends Controller
 
         Cart::instance('shopping')->destroy();
         Coupon::consumeSessionCoupon();
-        Toastr::success('Thanks, Your order place successfully', 'Success!');
+        if (!$isAjax) {
+            Toastr::success('Thanks, Your order place successfully', 'Success!');
+        }
 
         $site_setting = GeneralSetting::where('status', 1)->first();
         $siteName = $site_setting ? $site_setting->name : config('app.name');
         $this->sendSms($request->phone, "Dear {$request->name}!\r\nYour order #{$order->invoice_id} has been placed. Thank you for using {$siteName}", false, true);
 
         if ($request->payment_method === 'bkash') {
-            return redirect()->route('url-create', ['order_id' => $order->id]);
+            $redirectUrl = route('url-create', ['order_id' => $order->id]);
+            if ($isAjax) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Order placed! Redirecting to bKash...',
+                    'order_id' => $order->id,
+                    'invoice_id' => $order->invoice_id,
+                    'redirect_url' => $redirectUrl,
+                ]);
+            }
+            return redirect()->to($redirectUrl);
         }
 
         if ($request->payment_method === 'shurjopay') {
@@ -557,10 +601,34 @@ class CustomerController extends Controller
                 'value1' => $order->id,
             ];
             $shurjopay_service = new ShurjopayController();
-            return $shurjopay_service->checkout($info);
+            $spResponse = $shurjopay_service->checkout($info);
+            if ($isAjax) {
+                $targetUrl = $spResponse instanceof \Illuminate\Http\RedirectResponse
+                    ? $spResponse->getTargetUrl()
+                    : URL::signedRoute('customer.order_success', ['id' => $order->id]);
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Order placed! Redirecting to payment gateway...',
+                    'order_id' => $order->id,
+                    'invoice_id' => $order->invoice_id,
+                    'redirect_url' => $targetUrl,
+                ]);
+            }
+            return $spResponse;
         }
 
-        return redirect()->to(URL::signedRoute('customer.order_success', ['id' => $order->id]));
+        $successUrl = URL::signedRoute('customer.order_success', ['id' => $order->id]);
+        if ($isAjax) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Thanks! Your order has been placed successfully.',
+                'order_id' => $order->id,
+                'invoice_id' => $order->invoice_id,
+                'redirect_url' => $successUrl,
+            ]);
+        }
+
+        return redirect()->to($successUrl);
     }
 
     public function orders()
